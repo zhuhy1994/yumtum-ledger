@@ -1,0 +1,20 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Claude app frame (test)</title>
+<style>
+  /* Test stand-in for how the Claude iOS app shows an artifact: the page runs in a full-size, cross-origin frame, so it
+     can't see the outer viewport or the keyboard (localhost hosts, 127.0.0.1 frames: different origins). */
+  /* the Claude app's web view doesn't lift the page for the keyboard: the outer page here can't scroll either */
+  html, body { margin: 0; height: 100%; background: #111; overflow: hidden; position: fixed; inset: 0; overscroll-behavior: none; }
+  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+</style></head>
+<body>
+<script>
+  const q = location.search || "";
+  const f = document.createElement("iframe");
+  f.src = "http://127.0.0.1:8765/.audit/index-db.html" + (q ? q + "&" : "?") + "t=" + Date.now(); // never a cached build
+  // no sandbox attribute: a sandboxed frame never gets focus from a tap in iOS Safari (the Claude app grants it)
+  document.body.appendChild(f);
+</script>
+</body></html>

@@ -1,0 +1,14 @@
+<!doctype html>
+<!-- Test tool: opens the app's Add sheet without a tap, for screenshots in the iOS Simulator's Safari (which can't be
+     scripted). open-sheet.html?blocked=1&q=<the app's query, URL-encoded> loads index-db.html?<q> full screen, taps +,
+     and with blocked=1 also taps Blocked dates. Never part of the site. -->
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>YumTum test: open sheet</title>
+<style>html,body{margin:0;height:100%;background:#f6f5f1}iframe{border:0;width:100%;height:100%;display:block}</style>
+<iframe id="f"></iframe>
+<script>
+const p = new URLSearchParams(location.search), f = document.getElementById("f");
+f.src = "index-db.html?" + (p.get("q") || "");
+f.onload = () => setTimeout(() => { const d = f.contentDocument, fab = d.getElementById("fab"); if (fab) fab.click();
+  if (p.get("blocked")) setTimeout(() => { const b = d.querySelector(".blkmode"); if (b) b.click(); }, 500); }, 1800);
+</script>

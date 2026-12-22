@@ -1,0 +1,6 @@
+{
+  "members": [
+    { "email": "alex@example.com", "id": "u_alex_sample_0000000000", "name": "Alex", "person": "alex" },
+    { "email": "sam@example.com", "id": "u_sam_sample_00000000000", "name": "Sam", "person": "sam" }
+  ]
+}

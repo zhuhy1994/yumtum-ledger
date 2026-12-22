@@ -1,0 +1,30 @@
+# Tests
+
+Everything runs on made-up data. No test touches the live database.
+
+| What | Run | Needs |
+|---|---|---|
+| Core logic (`core.test.js`) | `npm run build` | Node 22+ |
+| Every browser suite, about 12 minutes | `npm test` | Google Chrome (or set `CHROME`) |
+| Some browser suites | `node .audit/run.mjs ui9 web-visitor` | a build first |
+| Security rules and the real Firebase SDK | see below | Java 21 |
+
+```bash
+npx firebase emulators:exec --only firestore --project demo-yumtum "node tests/rules.test.mjs && node tests/web-emulator.test.mjs"
+```
+
+## What covers what
+- **`core.test.js`:** merging two phones' changes, spelling matches, groups, backups, the change rules.
+- **`ui*`, `e2e`, `v1*`, `h1` to `h6`:** the app in a browser, on a stand-in database (`.audit/fake-db.js`). The names follow the version
+  or round that added them. `v136` covers saves that overlap.
+- **`web.test.js`, `demo.test.js`, `moved.test.js`:** the welcome card and sign-in (on a Firebase stand-in), the demo, and the closed copy
+  in the Claude app.
+- **`oracle-*`:** works out Summary's figures a second way and compares.
+- **`layout`, `sheet`, `design`:** nothing scrolls sideways, the Add sheet fits, and colours have enough contrast.
+- **`hunt-*`:** six bugs from the pre-launch hunt, one file each, so they can't return.
+- **`rules.test.mjs`:** who can read and write what. **`web-emulator.test.mjs`:** saves through the real SDK.
+
+The same file can run more than once, at different sizes or in dark mode. `SUITES` in `.audit/run.mjs` lists every run.
+
+## Adding one
+Write the test first and watch it fail. Add it to `SUITES`. For new made-up data, edit `.audit/make-seeds.mjs`, never the JSON files.

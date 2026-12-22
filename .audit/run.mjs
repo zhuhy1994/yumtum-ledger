@@ -1,0 +1,232 @@
+#!/usr/bin/env node
+// One command for every browser suite, in headless Chrome (no dependencies: Node 22+ and Google Chrome).
+//   node .audit/run.mjs              every suite, each on a fresh page with its own clock, data and screen
+//   node .audit/run.mjs ui99 ui9     just these
+//   node .audit/run.mjs --script path/to/scenario.js [--query "seed=seed-live.json&now=2026-11-01"] [--w 390 --h 844] [--dark] [--touch]
+// A script is evaluated in the page and may be an async IIFE returning JSON text or any value. window.__touch(...) and
+// window.__scroll(...) send real input through Chrome (see below). Uncaught page errors and console errors are always reported.
+//   node .audit/run.mjs --webkit [suite...]   the same suites in the booted iOS Simulator's Safari (real WebKit, real phone size);
+//     each page posts its result back here. No real-touch input there: tests that need it check window.__touch.
+// iOS keyboard and frame behaviour still needs hands on the simulator (.audit/frame.html).
+import { spawn } from "node:child_process";
+import { createServer } from "node:http";
+import { mkdtempSync, readFileSync, rmSync, existsSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, dirname, extname, resolve, normalize } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+// Chrome: CHROME=/path/to/chrome if it's set, else the usual places on a Mac, Windows or Linux
+const CHROME = process.env.CHROME || ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  ...["PROGRAMFILES", "PROGRAMFILES(X86)", "LOCALAPPDATA"].filter((k) => process.env[k]).map((k) => join(process.env[k], "Google", "Chrome", "Application", "chrome.exe")),
+  "/usr/bin/google-chrome", "/usr/bin/google-chrome-stable", "/usr/bin/chromium", "/usr/bin/chromium-browser", "/snap/bin/chromium"].find((f) => existsSync(f));
+const LIVE = "seed=seed-live.json", PHONE = { w: 390, h: 844 }, DESK = { w: 1000, h: 900 };
+// each suite's fixture: which data, which screen. (The calendar day comes from fake-db.js: ?now= or its defaults.)
+const SUITES = {
+  ui: { file: "tests/ui.test.js", w: 480, h: 900 },
+  ui75: { file: "tests/ui75.test.js", ...DESK },
+  ui8: { file: "tests/ui8.test.js", ...DESK },
+  ui8b: { file: "tests/ui8b.test.js", ...DESK },
+  ui9: { file: "tests/ui9.test.js", ...DESK },
+  ui95: { file: "tests/ui95.test.js", query: LIVE, ...PHONE },
+  ui99: { file: "tests/ui99.test.js", query: LIVE, ...PHONE },
+  e2e: { file: "tests/e2e.test.js", query: LIVE, ...PHONE, touch: true },
+  h2: { file: "tests/h2.test.js", query: "seed=seed-rc.json&now=2026-11-28", ...PHONE },
+  "design-light": { file: "tests/design.test.js", ...PHONE },
+  "design-dark": { file: "tests/design.test.js", ...PHONE, dark: true },
+  h3: { file: "tests/h3.test.js", query: "seed=seed-rc.json&now=2026-11-28", ...PHONE },
+  "sheet-402": { file: "tests/sheet.test.js", query: LIVE + "&now=2026-11-08", w: 402, h: 760, touch: true },
+  "sheet-840": { file: "tests/sheet.test.js", query: LIVE + "&now=2026-11-08", w: 440, h: 840, touch: true },
+  h4: { file: "tests/h4.test.js", query: "seed=seed-rc.json&now=2026-11-28", ...PHONE },
+  "layout-320": { file: "tests/layout.test.js", query: LIVE, w: 320, h: 700 },
+  "layout-402": { file: "tests/layout.test.js", query: LIVE, w: 402, h: 874 },
+  h5: { file: "tests/h5.test.js", query: "seed=seed-rc.json&now=2026-11-28", ...PHONE, touch: true },
+  "regress-future-trend": { file: "tests/hunt-entries-future-trend.js", query: LIVE + "&now=2026-11-14", w: 402, h: 874, kind: "regress" },
+  "regress-ghost-person": { file: "tests/hunt-entries-ghost-person.js", query: LIVE + "&now=2026-11-14", w: 402, h: 874, kind: "regress" },
+  "regress-sort-week": { file: "tests/hunt-entries-sort-week.js", query: LIVE + "&now=2026-11-14", w: 402, h: 874, kind: "regress" },
+  "regress-travel-flag": { file: "tests/hunt-entries-travel-flag.js", query: LIVE + "&now=2026-11-14", w: 402, h: 874, kind: "regress" },
+  "regress-trip-avg": { file: "tests/hunt-entries-trip-avg.js", query: LIVE + "&now=2026-11-14", w: 402, h: 874, kind: "regress" },
+  "regress-unsorted-note": { file: "tests/hunt-entries-unsorted-note.js", query: LIVE + "&now=2026-11-14", w: 402, h: 874, kind: "regress" },
+  h6: { file: "tests/h6.test.js", query: "seed=seed-rc.json&now=2026-11-28", ...PHONE, touch: true },
+  "v113-320": { file: "tests/v113.test.js", query: LIVE + "&now=2026-11-10", w: 320, h: 700 },
+  "v113-402": { file: "tests/v113.test.js", query: LIVE + "&now=2026-11-10", w: 402, h: 874 },
+  h1: { file: "tests/h1.test.js", query: "seed=seed-rc.json&now=2026-11-28", ...PHONE },
+  "v115-320": { file: "tests/v115.test.js", query: "seed=seed-v115.json&now=2026-11-10", w: 320, h: 700, touch: true },
+  "v115-402": { file: "tests/v115.test.js", query: "seed=seed-v115.json&now=2026-11-10", w: 402, h: 874, touch: true },
+  "v116-320": { file: "tests/v116.test.js", query: "seed=seed-v116.json&now=2026-11-10", w: 320, h: 700, touch: true },
+  "v116-402": { file: "tests/v116.test.js", query: "seed=seed-v116.json&now=2026-11-10", w: 402, h: 874, touch: true },
+  "v117-320": { file: "tests/v117.test.js", query: "seed=seed-v117.json&now=2026-11-11", w: 320, h: 700, touch: true },
+  "v117-402": { file: "tests/v117.test.js", query: "seed=seed-v117.json&now=2026-11-11", w: 402, h: 874, touch: true },
+  "v12-320": { file: "tests/v12.test.js", query: "seed=seed-v12.json&now=2026-11-12", w: 320, h: 700, touch: true },
+  "v12-402": { file: "tests/v12.test.js", query: "seed=seed-v12.json&now=2026-11-12", w: 402, h: 874, touch: true },
+  "v125-320": { file: "tests/v125.test.js", query: "seed=seed-v125.json&now=2026-11-12", w: 320, h: 700, touch: true },
+  "v125-402": { file: "tests/v125.test.js", query: "seed=seed-v125.json&now=2026-11-12", w: 402, h: 874, touch: true },
+  "v126-402": { file: "tests/v126.test.js", query: "seed=seed-rc.json&now=2026-11-13", w: 402, h: 874, touch: true },
+  moved: { file: "tests/moved.test.js", page: "index-moved.html", query: "seed=seed-rc.json&now=2026-11-13", w: 402, h: 874, touch: true },
+  // V14: the web suites run on the test copy of the whole site (.audit/site/), so shots/, favicon.svg and demo/ resolve as live
+  "web-visitor": { file: "tests/web.test.js", page: "site/index.html", query: "web=1&seed=../seed-rc.json&now=2026-11-13", w: 402, h: 874, touch: true },
+  "web-visitor-390": { file: "tests/web.test.js", page: "site/index.html", query: "web=1&seed=../seed-rc.json&now=2026-11-13", w: 390, h: 844, touch: true },
+  "web-visitor-320": { file: "tests/web.test.js", page: "site/index.html", query: "web=1&seed=../seed-rc.json&now=2026-11-13", w: 320, h: 700, touch: true },
+  "web-visitor-dark": { file: "tests/web.test.js", page: "site/index.html", query: "web=1&seed=../seed-rc.json&now=2026-11-13", w: 390, h: 844, touch: true, dark: true },
+  "web-offline": { file: "tests/web.test.js", page: "site/index.html", query: "web=1&seed=../seed-rc.json&now=2026-11-13&fbuser=alex&fbfail=people", w: 390, h: 844, touch: true },
+  "web-failed": { file: "tests/web.test.js", page: "site/index.html", query: "web=1&seed=../seed-rc.json&now=2026-11-13&fbuser=alex&fbsignin=fail", w: 390, h: 844, touch: true },
+  "web-member": { file: "tests/web.test.js", page: "site/index.html", query: "web=1&seed=../seed-rc.json&now=2026-11-13&fbuser=alex", w: 402, h: 874, touch: true },
+  "web-kept": { file: "tests/web.test.js", page: "site/index.html", query: "web=1&seed=../seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1&fblatency=1500", w: 402, h: 874, touch: true },
+  "v135-402": { file: "tests/v135.test.js", query: "seed=seed-rc.json&now=2026-11-28", w: 402, h: 874, touch: true },
+  "v135-320": { file: "tests/v135.test.js", query: "seed=seed-rc.json&now=2026-11-28", w: 320, h: 700, touch: true },
+  "v137-320": { file: "tests/v137.test.js", query: "seed=seed-catrow.json&now=2026-12-10", w: 320, h: 700, touch: true },
+  "v137-390": { file: "tests/v137.test.js", query: "seed=seed-catrow.json&now=2026-12-10", w: 390, h: 844, touch: true },
+  "v137-402": { file: "tests/v137.test.js", query: "seed=seed-catrow.json&now=2026-12-10", w: 402, h: 874, touch: true },
+  "v132-402": { file: "tests/v132.test.js", query: "seed=seed-rc.json&now=2026-11-13", w: 402, h: 874, touch: true },
+  "v132-320": { file: "tests/v132.test.js", query: "seed=seed-rc.json&now=2026-11-13", w: 320, h: 700, touch: true },
+  "v131-402": { file: "tests/v131.test.js", query: "seed=seed-rc.json&now=2026-11-13", w: 402, h: 874, touch: true },
+  "v136-402": { file: "tests/v136.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", w: 402, h: 874, touch: true },
+  "v136-320": { file: "tests/v136.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", w: 320, h: 700, touch: true },
+  "web-private": { file: "tests/web.test.js", page: "site/index.html", query: "web=1&seed=../seed-rc.json&now=2026-11-13&fbuser=stranger", w: 402, h: 874, touch: true },
+  "v126b-402": { file: "tests/v126b.test.js", query: "seed=seed-rc.json&now=2026-12-02", w: 402, h: 874, touch: true },
+  "v126-320": { file: "tests/v126.test.js", query: "seed=seed-rc.json&now=2026-11-13", w: 320, h: 700, touch: true },
+  "demo-390": { file: "tests/demo.test.js", page: "index-demo.html", query: "", w: 390, h: 844, touch: true },
+  "demo-320": { file: "tests/demo.test.js", page: "index-demo.html", query: "", w: 320, h: 700, touch: true },
+  accuracy: { file: ".audit/testcases.js", ...DESK, kind: "accuracy" },
+  "sweep-light": { file: ".audit/sweep-v5.js", w: 320, h: 700, kind: "sweep" },
+  "sweep-dark": { file: ".audit/sweep-v5.js", w: 320, h: 700, dark: true, kind: "sweep" },
+};
+
+const MIME = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json", ".css": "text/css", ".svg": "image/svg+xml" };
+const posted = { wait: null };
+const AUTORUN = (file) => `<script>(() => { const errs = []; addEventListener("error", (e) => errs.push("uncaught: " + e.message));
+  addEventListener("load", () => setTimeout(async () => { let value, crash;
+    try { value = await (0, eval)(await (await fetch("/${file}?" + Date.now())).text()); } catch (e) { crash = String(e && e.stack || e); }
+    fetch("/__result", { method: "POST", body: JSON.stringify({ value, crash, errs }) }); }, 300)); })();</script>`;
+const startServer = (host = "127.0.0.1") => new Promise((ok) => {
+  const srv = createServer((req, res) => {
+    if (req.url === "/__result") { let b = ""; req.on("data", (c) => { b += c; }); req.on("end", () => { res.end("ok"); if (posted.wait) posted.wait(JSON.parse(b)); }); return; }
+    const auto = new URL(req.url, "http://x").searchParams.get("autorun");
+    const autoPage = auto && ["index-db.html", "index-web.html", "index-moved.html", "index-demo.html", "site/index.html"].find((n) => req.url.startsWith("/.audit/" + n));
+    if (autoPage) { res.writeHead(200, { "content-type": "text/html", "cache-control": "no-store" }); res.end(readFileSync(join(ROOT, ".audit/" + autoPage), "utf8") + AUTORUN(auto)); return; }
+    const p = normalize(decodeURIComponent(req.url.split("?")[0])).replace(/^(\.\.[/\\])+/, ""), f = join(ROOT, p);
+    if (!f.startsWith(ROOT) || !existsSync(f) || statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
+    res.writeHead(200, { "content-type": MIME[extname(f)] || "application/octet-stream", "cache-control": "no-store" }); res.end(readFileSync(f));
+  }).listen(0, host, () => ok({ srv, port: srv.address().port }));
+});
+async function startChrome() {
+  const dir = mkdtempSync(join(tmpdir(), "ledger-chrome-"));
+  if (!CHROME || !existsSync(CHROME)) { console.error("Google Chrome wasn't found" + (process.env.CHROME ? " at " + CHROME : "") + ". Install it, or set CHROME to its full path, then run this again."); process.exit(2); }
+  const proc = spawn(CHROME, ["--headless=new", "--hide-scrollbars", "--remote-debugging-port=0", `--user-data-dir=${dir}`, "--no-first-run", "--no-default-browser-check", "--disable-background-timer-throttling", "--disable-renderer-backgrounding", "--disable-backgrounding-occluded-windows", "about:blank"], { stdio: "ignore" });
+  const portFile = join(dir, "DevToolsActivePort");
+  for (let i = 0; i < 100 && !existsSync(portFile); i++) await new Promise((r) => setTimeout(r, 100));
+  const port = +readFileSync(portFile, "utf8").split("\n")[0];
+  return { port, stop: () => { proc.kill(); setTimeout(() => { try { rmSync(dir, { recursive: true, force: true }); } catch (e) { /* a later run tidies its own */ } }, 500); } };
+}
+async function openPage(cport) {
+  const t = await (await fetch(`http://127.0.0.1:${cport}/json/new?about:blank`, { method: "PUT" })).json();
+  const ws = new WebSocket(t.webSocketDebuggerUrl);
+  await new Promise((r) => { ws.onopen = r; });
+  let id = 0; const wait = new Map(), errs = [], handlers = {};
+  ws.onmessage = (m) => {
+    const d = JSON.parse(m.data);
+    if (d.id && wait.has(d.id)) { const w = wait.get(d.id); wait.delete(d.id); d.error ? w.no(new Error(d.error.message)) : w.ok(d.result); return; }
+    if (d.method === "Runtime.exceptionThrown") { const x = d.params.exceptionDetails; errs.push("uncaught: " + ((x.exception && x.exception.description) || x.text).split("\n").slice(0, 3).join(" | ")); }
+    if (d.method === "Runtime.consoleAPICalled" && d.params.type === "error") errs.push("console.error: " + d.params.args.map((a) => a.value ?? a.description).join(" "));
+    if (d.method === "Runtime.bindingCalled" && handlers[d.params.name]) handlers[d.params.name](JSON.parse(d.params.payload));
+    if (d.method === "Page.loadEventFired" && handlers.load) handlers.load();
+  };
+  const send = (method, params = {}) => new Promise((ok, no) => { const n = ++id; wait.set(n, { ok, no }); ws.send(JSON.stringify({ id: n, method, params })); });
+  await send("Page.enable"); await send("Runtime.enable");
+  return { send, errs, handlers, close: () => { ws.close(); return fetch(`http://127.0.0.1:${cport}/json/close/${t.id}`).catch(() => {}); } };
+}
+// Real input for scenario scripts: await __touch([[x,y],[x,y]...], ms) drags a finger along the points; a single point taps.
+// await __scroll(x, y, dy) scrolls by a real gesture.
+async function wireInput(page) {
+  const { send, handlers } = page;
+  handlers.__input = async ({ id, kind, pts, ms, x, y, dy }) => {
+    try {
+      if (kind === "touch") {
+        await send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: pts[0][0], y: pts[0][1] }] });
+        for (let i = 1; i < pts.length; i++) { await new Promise((r) => setTimeout(r, (ms || 200) / pts.length)); await send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: pts[i][0], y: pts[i][1] }] }); }
+        await new Promise((r) => setTimeout(r, pts.length === 1 ? 30 : 10));
+        await send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      } else await send("Input.synthesizeScrollGesture", { x, y, yDistance: -dy, speed: 2400, gestureSourceType: "touch" });
+    } finally { await send("Runtime.evaluate", { expression: `window.__inputDone(${id})` }); }
+  };
+  handlers.__shotReq = async ({ id, name }) => {
+    const r = await send("Page.captureScreenshot", { format: "png" });
+    writeFileSync(join(process.env.SHOTS || tmpdir(), name + ".png"), Buffer.from(r.data, "base64"));
+    await send("Runtime.evaluate", { expression: `window.__inputDone(${id})` });
+  };
+  await send("Runtime.addBinding", { name: "__shotReq" });
+  await send("Runtime.addBinding", { name: "__input" });
+  await send("Page.addScriptToEvaluateOnNewDocument", { source: `(() => { let n = 0; const w = new Map();
+    window.__inputDone = (i) => { const r = w.get(i); w.delete(i); if (r) r(); };
+    const go = (o) => new Promise((r) => { const id = ++n; w.set(id, r); window.__input(JSON.stringify({ id, ...o })); });
+    window.__shot = (name) => new Promise((r) => { const id = ++n; w.set(id, r); window.__shotReq(JSON.stringify({ id, name })); });
+    window.__touch = (pts, ms) => go({ kind: "touch", pts, ms }); window.__scroll = (x, y, dy) => go({ kind: "scroll", x, y, dy }); })();` });
+}
+async function runOne(cport, sport, { file, query = "", w, h, dark, touch, script, page: pg = "index-db.html" }) {
+  const page = await openPage(cport), { send, errs, handlers } = page;
+  await send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: !!touch });
+  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: dark ? "dark" : "light" }] });
+  if (touch) await send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 2 });
+  await wireInput(page);
+  const loaded = new Promise((r) => { handlers.load = r; });
+  await send("Page.navigate", { url: `http://127.0.0.1:${sport}/.audit/${pg}${query ? "?" + query : ""}` });
+  await loaded;
+  if (process.env.LAB_CSS) await send("Runtime.evaluate", { expression: `document.head.insertAdjacentHTML("beforeend", ${JSON.stringify(`<style>${process.env.LAB_CSS}</style>`)})` }); // try a colour without touching the app
+  const src = script || readFileSync(join(ROOT, file), "utf8");
+  // a test leaves results as text; keep it simple and robust against long suites
+  const res = await send("Runtime.evaluate", { expression: src, awaitPromise: true, returnByValue: true, timeout: 600000 });
+  const out = res.exceptionDetails ? { crash: (res.exceptionDetails.exception && res.exceptionDetails.exception.description) || res.exceptionDetails.text } : { value: res.result.value };
+  await page.close();
+  return { ...out, errs };
+}
+const summarize = (name, kind, r) => {
+  if (r.crash) return { name, ok: false, line: `CRASH ${r.crash.split("\n").slice(0, 3).join(" | ")}` };
+  let v = r.value; try { if (typeof v === "string") v = JSON.parse(v); } catch (e) { /* plain text */ }
+  if (kind === "accuracy") { const a = v.filter((x) => x.pass === true || x.pass === false), f = a.filter((x) => !x.pass); return { name, ok: !f.length, line: `${a.length - f.length}/${a.length}`, fails: f.map((x) => `${x.id} ${x.name}: expected ${x.expected}, got ${x.actual}`) }; }
+  if (kind === "regress") return { name, ok: v.pass === true, line: v.pass === true ? "fixed" : "BROKEN", fails: v.pass === true ? [] : [JSON.stringify(v).slice(0, 300)] };
+  if (kind === "sweep") {
+    const real = (x) => x.error || x.sideways || (x.over || []).length || x.contrastFail || (x.tapSmall || []).some((q) => !/is a meal/.test(q.text)) || (x.unnamed || []).length || (x.tiny || []).length;
+    const f = v.filter(real); return { name, ok: !f.length, line: `${v.length - f.length}/${v.length} screens`, fails: f.map((x) => `${x.name}: ${JSON.stringify({ error: x.error, sideways: x.sideways, over: x.over, contrast: x.contrast, tap: (x.tapSmall || []).filter((q) => !/is a meal/.test(q.text)), unnamed: x.unnamed, tiny: x.tiny })}`) };
+  }
+  const f = v.failed || [];
+  return { name, ok: !f.length, line: `${v.passed}/${v.total}`, fails: f.map((x) => `${x.id} ${x.name} :: ${String(JSON.stringify(x.info)).slice(0, 240)}`) };
+};
+
+const args = process.argv.slice(2), opt = (k) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : undefined; };
+if (args.includes("--webkit")) {
+  const { execFileSync } = await import("node:child_process");
+  const { srv, port } = await startServer();
+  const names = args.filter((a) => !a.startsWith("--")), list = names.length ? names : Object.keys(SUITES).filter((n) => !n.startsWith("sweep"));
+  let bad = 0;
+  for (const n of list) {
+    const s = SUITES[n]; if (!s) { console.log(`no suite ${n}`); bad = 1; continue; }
+    const t0 = Date.now(), got = new Promise((ok) => { posted.wait = ok; setTimeout(() => ok({ crash: "no result in 240 s" }), 240000); });
+    execFileSync("xcrun", ["simctl", "openurl", "booted", `http://localhost:${port}/.audit/${s.page || "index-db.html"}?${s.query ? s.query + "&" : ""}autorun=${encodeURIComponent(s.file)}&t=${Date.now()}`]);
+    const r = await got, o = summarize(n, s.kind, r);
+    console.log(`${o.ok ? "ok  " : "FAIL"} ${n.padEnd(12)} ${o.line}  (${((Date.now() - t0) / 1000).toFixed(0)}s, WebKit)`);
+    (o.fails || []).forEach((f) => console.log("     " + f)); [...new Set(r.errs || [])].forEach((e) => console.log("     page: " + e));
+    if (!o.ok) bad = 1;
+  }
+  srv.close(); process.exit(bad);
+}
+const { srv, port: sport } = await startServer(), chrome = await startChrome();
+let code = 0;
+try {
+  if (opt("--script")) {
+    const r = await runOne(chrome.port, sport, { script: readFileSync(resolve(opt("--script")), "utf8"), query: opt("--query") || LIVE, w: +(opt("--w") || PHONE.w), h: +(opt("--h") || PHONE.h), dark: args.includes("--dark"), touch: args.includes("--touch"), page: opt("--page") || "index-db.html" });
+    console.log(r.crash ? "CRASH " + r.crash : typeof r.value === "string" ? r.value : JSON.stringify(r.value, null, 1));
+    if (r.errs.length) console.log("PAGE ERRORS:\n" + [...new Set(r.errs)].join("\n"));
+    code = r.crash ? 1 : 0;
+  } else {
+    const names = args.filter((a) => !a.startsWith("--")); const list = names.length ? names : Object.keys(SUITES);
+    for (const n of list) {
+      const s = SUITES[n]; if (!s) { console.log(`no suite ${n}`); code = 1; continue; }
+      const t0 = Date.now(), r = await runOne(chrome.port, sport, s), o = summarize(n, s.kind, r);
+      console.log(`${o.ok ? "ok  " : "FAIL"} ${n.padEnd(12)} ${o.line}  (${((Date.now() - t0) / 1000).toFixed(0)}s)`);
+      (o.fails || []).forEach((f) => console.log("     " + f));
+      [...new Set(r.errs)].forEach((e) => console.log("     page: " + e));
+      if (!o.ok) code = 1;
+    }
+  }
+} finally { chrome.stop(); srv.close(); }
+process.exit(code);

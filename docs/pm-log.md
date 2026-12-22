@@ -1,0 +1,280 @@
+# PM log
+
+Decisions, changes and open items, newest at the bottom. **Every session appends here before it ends** (see CLAUDE.md).
+No spending data in this file: no amounts, places or entries from the real ledger.
+
+## 14 Dec 2026
+- **Discovery (Helper 2, read-only):** architecture map, bugs B1–B8, Firebase setup check, tech debt, top fixes. Main findings:
+  - B1: a save could overwrite the other phone's (the lease wasn't atomic with the write).
+  - B2: the backup lock could be bypassed by moving `backup/meta.day`.
+  - B3/B4: refused saves were silent, and `invalid_argument` locked the app as View only.
+  - B5–B8: smaller ones, still open (below).
+- **Approved by the owner, built for review:** fixes 1–3 (B1–B4) on `fix/save-transaction-backup-lock`, and Helper 1's UX
+  items H1–H7 on `ux/helper1-handoffs`, one commit per item. Local preview at `.audit/preview.html`.
+
+## 15 Dec 2026
+- **Shipped V13.6** (the owner's yes, via the PM): fixes 1–3 and H1–H7.
+  - Gates before deploying: the real-SDK emulator test (`tests/web-emulator.test.mjs`) passed, and live `backup/meta.day`
+    was a real past date.
+  - Both branches merged into `main` locally. The version marker was added (`APP_VERSION`, `<meta name="yumtum-version">`,
+    the foot of Settings).
+  - Mac backup `backups/2026-12-15-firebase-v13.6-pre`.
+  - Deployed hosting and Firestore rules. Checked read-only: the live page is the V13.6 build, and the live rules match the repo.
+  - Still to do: the owner to save one entry on a phone and see "Synced" (Claude can't sign in, and doesn't write to live data).
+- **Category row in Add/Edit:** three variants previewed (`preview/category-row`, never to be merged).
+  - **Decision: the owner picked V1.** It's built as **V13.7, not live** on `feature/blocked-dates-switch`.
+  - V13.7: an Expense | Blocked dates switch under the title, and one joined row of four categories, 44 pt, no colour marks.
+  - Editing an existing blocked-dates total shows no switch (it can't become an expense).
+  - Set `APP_VERSION` to 13.7 when it ships. Not deployed: waiting for the owner's yes.
+- **iOS Simulator:** Xcode and `simctl` work on this Mac. The iPhone 17e (390 pt, iOS 27.2) is used for Safari screenshots.
+  `.audit/open-sheet.html` (on the V13.7 branch) opens the Add sheet without a tap.
+- **V14 demo (local only, not published):** `v14-demo` branch, `demo.js`.
+  - The app on a pretend in-browser database with made-up data, built into `demo/` (gitignored, never deployed).
+  - Served locally on its own port (8766) so its storage never mixes with the test pages.
+- **Handover:** CLAUDE.md and this log added.
+- **Shipped V13.7** (the owner's yes, via the PM): the Expense | Blocked dates switch and the joined Category row.
+  - Merged `feature/blocked-dates-switch` into `main` (never from `preview/all`), and set `APP_VERSION` 13.7.
+  - Mac backup `backups/2026-12-15-firebase-v13.7-pre`.
+  - All suites passed: core 255, browser 60, rules 91, real-SDK 6.
+  - Deployed **hosting only**: the rules didn't change, and the live ruleset is still the V13.6 one.
+  - Checked read-only: the live page is the V13.7 build byte for byte, and live `/demo/` doesn't exist yet.
+- **V14 decided (PM, from Helper 1's spec):**
+  - The demo goes at `/demo/` on the same site, with its own storage-key prefix and never loading Firebase.
+  - The welcome card gets two buttons, "Check the screenshots" (a gallery of real demo screenshots, made-up data only) and
+    "Try with the demo" (opens `/demo/`). The V13 in-memory demo is retired.
+  - New captions and ownership notice, an SVG favicon with a dark variant, light and dark theme colours, and a dark logo on
+    the welcome card. The home-screen icon stays as it is.
+  - Version V14.0. Built on a new branch from `main`; not deployed until the owner's yes.
+- **V14 decisions (the owner, via the PM):**
+  1. The demo lives at **`/demo/` on the same site** (not a second site). It never loads Firebase, and everything it keeps
+     in the browser is under its own `yumtum-demo:` key prefix, so it can't touch the owners' saved state at that address.
+  2. **A screenshot gallery replaces the V13 look-around demo:** five screenshots of the V14 demo (sample data only).
+  3. **The © line carries the owner's name for now.**
+  4. **The home-screen icon stays green.** The dark variant (black with a green smiley) appears only in browser tabs (SVG
+     favicon) and on the welcome card, because iOS gives a home-screen web app one icon.
+- **V14 copy set by the owner** (replaces Helper 1's): buttons Sign in with Google, Try the demo, View screenshots; caption,
+  footer, private and offline/failed cards, gallery captions and alt text, and the demo banner, word for word.
+- **V14 built on `v14`** (from `main`, with `v14-demo` merged; CLAUDE.md, this log and `tests/v137.test.js` kept). Not deployed.
+  - Screenshots and checks use the **iPhone 18 Pro Max simulator** (440 pt), at the owner's request.
+  - The footer's small print was really 15 px on V13 (a CSS rule clash); it's now 11.5 px as designed, with contrast checked.
+- **Shipped V14.0** (the owner's yes, via the PM): the new welcome card, the screenshot gallery and the demo at `/demo/`.
+  - Mac backup `backups/2026-12-15-firebase-v14.0-pre`.
+  - `v14` fast-forwarded into `main` (`e485b4a`), the same commit all suites passed on: core 255, browser 66, rules 91, real-SDK 6.
+  - Deployed **hosting only** (17 files); the rules didn't change, and the live ruleset is still the V13.6 one.
+  - Checked read-only:
+    - The live page is the V14.0 build byte for byte.
+    - `/demo/`, `/demo/manifest.webmanifest`, `/favicon.svg` and all five `/shots/*.jpg` load and match the build.
+    - Live `/demo/` holds no Firebase references.
+    - Rendered signed out, the welcome card shows Sign in with Google, Try the demo (`demo/`) and View screenshots,
+      with the owner's caption and footer, and no V13 demo button.
+  - Still to do: the owner to open the site on a phone, sign in, and see "Synced" after one save (Claude can't sign in).
+- **B5:** the daily backup clean-up deletes every `undo~` copy. A restore made on the other phone right then could lose its undo copy (small window).
+- **B6:** two phones taking the daily backup at once. The second one's writes are refused once meta moves on (logged as `backup-error`; nothing lost).
+- **B7:** `scripts/migrate-firebase.mjs --force` doesn't delete months that aren't in the backup, although `docs/releasing.md` presents it as the restore path.
+- **B8:** a note's `by` isn't tied to the signed-in account in the rules (one member could post as the other).
+- **GitHub remote: later.** There is no remote yet. Everything is local on this Mac (branches included).
+- **Real spending data is tracked in git:** `notes-2026.txt`, `seed-*.json` at the root, and most `.audit/seed-*.json`,
+  `.audit/db-seed*.json` files. Before any remote, take them out of git, which needs a history rewrite.
+- **From the 14 Dec recommendations, not started:**
+  - Restrict the web API key to the site's domains and consider App Check (needs console access).
+  - Better recovery: the paid plan with point-in-time recovery, or a scheduled weekly Mac backup. The owner's call.
+- **Stale doc:** `docs/beta-log.md` "What Claude checks each session" still says notes are read with ArtifactData. It should be `scripts/feedback.mjs`.
+- **Waiting for the owner:** a phone check of V14 signed in (above).
+
+## 20 Dec 2026
+- **GitHub export prepared, not committed or pushed** (Helper 2, from the PM; the owner approved a fresh history, code only).
+  - Clean copy at `../yumtum-ledger` (`git archive` of `main` at `6519be6`, new `git init`, remote `origin` =
+    `github.com/<owner>/yumtum-ledger`). This repo's history and branches are untouched and must never be pushed.
+  - Left out: `notes-2026.txt`, root `seed-*.json`, `.audit/db-seed-pre75.json`, `.audit/seed-scale5/15.json` (unused),
+    `migrations/` and `tests/migration_test.py`, `index.html` (a build output), `.firebase/`, and 13 docs that quote real
+    entries or totals (v4-fnb-types, v7, v7.5, v7.5-review, v8-plan, v9, v10-alert-thresholds, v10.7, v11.8 notes,
+    insights-engine, to-be-tested, test-report-v5, ux-audit). Code and three tests still link to some of them.
+  - Members' emails moved out of the repo: `firestore.rules` holds example emails; `build.mjs` writes
+    `firestore.deploy.rules` from gitignored `members.json`, and `firebase.json` deploys that file. The deploy rules equal the
+    live ones except one marker comment. `scripts/migrate-firebase.mjs` reads `members.json` too. Tests and `fb-mock.js` use
+    `@example.com` emails and a made-up user id.
+  - Fix: `build.mjs` now always writes `.audit/index-db.html` (before, a fresh clone had no browser test page).
+  - Seeds: amounts, unknown place names and remarks were replaced, and test totals updated to match. All suites passed on
+    the copy: core 255, browser 66/66, rules 91, real-SDK 6. Its site build is byte-identical to live V14.0.
+  - **On hold, not committed:** the owner's original session pointed out that the seeds still keep real ids, dates, categories,
+    most place names, remarks, voucher names and blocked-date ranges. That is still a real diary. Next step: seeds generated
+    from nothing (new ids, dates and places), test totals updated, then a check against the newest backup before the commit.
+- **Open, for the owner:** member emails as private config (done in the copy) or committed; a home-area name and other real place
+  names in code and tests; monthly budget figures in seeds; the welcome page's "may not be copied" notice versus a public
+  repo with run-your-own steps; restricting the web API key to the site's domains before going public.
+- **V14 phone check:** reported done by the owner's original session (saves from both accounts since V14.0, backup ran).
+- **Test data is now fully made up; still nothing committed or pushed** (the original session, now the builder; the PM's job,
+  approved by the owner).
+  - `.audit/make-seeds.mjs` (new) generates eight seeds from a fixed random seed: new ids, dates, amounts, places, remarks,
+    vouchers, blocked dates and budget. The people are Alex and Sam. `tests/oracle-seeds.js` builds the `seed-scen-*` files
+    from them. `seed-catrow.json` was already made up.
+  - Places: generic chain names stay. Local spots are invented, with random Singapore areas as notes.
+  - Tests: names, dates and totals updated. An independent recount of the seeds matched the app's October, September, July
+    and June report figures.
+  - Two checks (`web-member` H5, `v126` R19) found a new entry by its price, and the new seeds already held one at that
+    price. They now find it by its id.
+  - Against the newest backup (26 files, 862 ids, 463 date and place pairs), for 17,221 entries in all seed files: ids 0,
+    date + place 0, date + remark 0, date + amount + type + place 0. Date + amount alone matches 50 times by chance.
+  - Fresh clone: core 255, browser 66/66, rules 91, real-SDK 6. The first full browser run was 65/66 (H5); the suites
+    changed after it were run again in a second fresh clone. Regenerating the seeds there changes no file.
+  - `LICENSE` added: PolyForm Noncommercial 1.0.0, the official text.
+  - App code: comments, plus one visible change for the next release, the place field's example ("e.g. Din Tai Fung").
+  - `docs/history.md` (new): the timeline, decisions, lessons and reviews owed from before this log (Sep to Dec 2026).
+    `CLAUDE.md` points to it. `docs/beta-log.md` now says to read notes with `scripts/feedback.mjs`.
+- **Before the first commit:**
+  - The owners' names are still in `CLAUDE.md`, this log, about 15 other docs, `app.html` (default people), `build.mjs`,
+    `web.js` (the © line) and two tests. Decide: keep them, or replace them.
+  - The © line and the welcome page say no part may be copied, which contradicts the licence.
+  - The git author on this Mac is the GitHub user name with its no-reply address, with no real name or email.
+- **Overdue:** the review of the month-in-progress rule (mid November, early December). See `docs/history.md`.
+- **Check against what the owners use today** (the owner: the git setup shouldn't affect what they've been using). Nothing was
+  deployed or written to live data.
+  - **Code against `fnb-ledger` main:** app logic is unchanged. `app.html`, `core.js` and `web.js` differ in comments and one
+    example text in the Add sheet (now "e.g. Din Tai Fung"). `insights.js` and `demo.js` are identical.
+    The build also writes the deploy rules and always writes the test page. `firebase.json` points to those rules.
+    `migrate-firebase.mjs` reads `members.json`.
+  - **Built site against live V14.0: no longer byte-identical.** 15 of 17 files are. The app page differs in 10 lines of
+    6,062 and the demo page in 9: comments, plus that example text.
+  - **Deploy rules against the live ruleset** (read only): identical apart from comments.
+  - **Real data:** both versions ran on a private copy of the 15 Dec backup, at 402 pt: every month's Log, weeks, people,
+    Summary and Budget, all Settings pages, and adding, editing and deleting an entry. 131 snapshots. The only app difference
+    was the example text. The saved entries also carry a different made-up test user id, which comes from the test stand-in.
+- **`docs/backlog.md` (new)** is the one list of open items, including those of the two retired helper sessions. Their
+  transcripts aren't on this Mac, so it rests on the PM's handover plus checks in the code.
+- **Names and licence settled** (the owner, via the PM, 20 Dec): PolyForm Noncommercial is the owner's choice, and both
+  people's names come out of the repo, except in the © line.
+  - Docs say "the owner", or Alex and Sam where an example needs names. Tests, examples and the app's default people use
+    Alex and Sam.
+  - **The live site keeps the real names.** Entries and settings arrive separately, so made-up defaults would have shown the
+    wrong names for a moment on opening. `build.mjs` now puts the members' names from the private `members.json` into
+    `public/index.html` only, and stops if that file is incomplete.
+  - **Welcome page notice,** in the repo only, not live: "© 2026 [owner]" and "YumTum is licensed under the PolyForm
+    Noncommercial License 1.0.0. You may use, change and share it for noncommercial purposes. Any other use needs the
+    owner's permission." It replaces "All rights reserved" and the "may not be copied" text, so the owner should see it
+    before a release.
+  - **Real-data check, on a private copy of the 15 Dec backup:** live V14.0's code and the new site build gave the same 131
+    snapshots, apart from the example text. With settings held back, all 22 screens were identical. A control build with the
+    made-up names was caught on all 22.
+- The "before the first commit" list above is settled.
+- **Ready for the first commit; not committed or pushed.** Full run in a fresh clone after the name change: core 255, browser
+  66/66, rules 91, real-SDK 6. After it only the notice lost a full stop, and the nine welcome and sign-in suites passed again.
+- **Where this stands (20 Dec, parked):** the made-up seeds, names, licence notice and real-data check are all done.
+  - **Left, needs the owner's yes:** reading the new
+    licence notice before any release.
+  - **Left for the owner:** deleting the temporary folder on the Mac that holds the private test copy.
+- **Fresh Mac backup taken** (the owner's yes, via the PM): `2026-12-20-firebase-v14.0` in the archive's `backups/`, read only.
+  Every file reads back. Nothing was written to live data.
+- **First commit and push to the private GitHub repo** (the owner's yes). Nothing was deployed.
+- **Pushed:** first commit `d083e3b`, 151 files, to the private GitHub repo. This is the working repo from now on.
+- **Temporary files deleted by the owner** (all in the builder's temporary folder on the Mac; nothing from either repo, the
+  backups, GitHub or live data):
+  - `realcheck`: the private copy of the 15 Dec backup and the two builds used for the real-data check.
+  - `copy-before`: the clean copy as it was before the made-up seeds, with its private `members.json`.
+  - `members-before.json`, `memory-before.md`, `m.tmp`: old working copies that held members' emails.
+  - Checked after: all 45 backup folders and the repo's own `members.json` are still there.
+- **PM decisions on what's next:** the order is in `docs/backlog.md`. App Check moves to later.
+  - **README scope:** what YumTum is, demo link, screenshots, running it with the sample data (all made up), licence;
+    mobile-first, with native iOS and Android apps as the next step; tech stack and a short architecture sketch; how testing
+    works; how it was built (the owner as product owner and tech lead, Claude Code doing most of the implementation).
+    Skimmable. Not started: it waits for the reviewers' notes.
+  - The PM's list from the two retired sessions was compared with the backlog: every open item is there.
+- **Memory gaps filled for the PM** (asked by the owner). Some knowledge was only in the builder's notes or the archive on the Mac:
+  - New: `docs/ui-rules.md` (the owner's standing UI and data rules) and `docs/insights.md` (how Summary decides, why, and the
+    steps for the reviews owed). Neither holds real figures, shops or names.
+  - `docs/history.md`: where each record is, and what's easy to get wrong. `CLAUDE.md`: one builder, current branches.
+  - Corrected: the rules test count in `docs/releasing.md`, and `docs/native-app-plan.md` now says which steps are done.
+- **The PM's outside setup check of `d083e3b`:** the data scan passed. Three clean-ups are done: the temporary folder path in the two
+  palette scripts, the month-in-progress steps (now `docs/insights.md`), and the old "no GitHub remote" line.
+  - Blockers for a stranger were checked in the code. What to fix and what to document is proposed to the PM, not built.
+- **PM's nine questions answered** from the docs, the code, the owner's own requests and a read-only look at the project settings.
+  The lasting parts are in `docs/history.md` ("How the main features are meant to work"). New in the backlog: delete protection
+  and the `localhost` sign-in address.
+- **Stranger-setup split approved by the PM:** fix the sign-in address, single Firebase config, Chrome path and `npm ci` message;
+  document Java 21, the start month, "$" and Singapore formats. To be built on a branch. Not started.
+- **Native apps on hold** (the owner, via the PM, 20 Dec). The README shouldn't promise them as the next step until the owner says so.
+- **PM memory tests:** test 1 is void, because the PM can read the builder's whole session and saw its key. Test 2 has
+  new questions, and its key is written only after the PM's answers arrive.
+- **PM memory test 2:** 15 of 24. All four answers marked "sure" were right. Gaps: Everyday and Non-everyday, Name and Remarks,
+  groups and spellings, the V13.6 save fix, why Settings asks, Little patterns. All explained in the builder's reply.
+- **Found while marking:** two doc lines with a figure equal to a real budget or voucher total, and real shop names used as
+  examples. The earlier scans compared entries, not these. Now in `docs/backlog.md`, to fix before going public.
+- **Branch `public-prep`** (the PM's go-ahead, 20 Dec; pushed with the owner's yes, not merged into `main`):
+  - **Real traces removed:** the two doc figures, a few facts about the ledger in three old docs, and every real shop name in
+    the examples, tests and made-up seeds. Remarks were scanned as well as names. Only everyday food words still match.
+    In the app, only example text changes: the Add sheet's "e.g." names, for the next release.
+  - **Setup for strangers:** the project comes from `firebase.config.json` alone (sign-in addresses, the moved page, the demo's leak
+    check, the migrate script). Clear messages for missing packages, config or Chrome. `npm run build` and `npm test`.
+    This step leaves every built file byte-identical, and a copy with another project id builds for its own addresses only.
+  - **Docs matched to the code** (a cloud reader's eight points): colour in the Log, spelling folding, the visits band, the bubble
+    minimums, remarks and "Non-everyday", deploying rules only when changed, branches. The Settings prompts stay with the owner.
+  - **Also found:** the live site still shows a real place as the Add sheet's example, in the page and in the public Add
+    screenshot. The example was already replaced in the repo; the screenshot is now retaken from the demo. Both go live with
+    the next release (the owner's yes). Two tests used a figure equal to a real budget; now made up.
+  - **Tests:** core 255. All 66 browser suites passed: 64 in the full run, and `ui75` and `h4` after fixing wording and figures in
+    the tests themselves. The rules and real-SDK tests weren't rerun, because the rules and the built page's sign-in code are unchanged.
+- **Outside reviews of `public-prep`, round 1** (passed on by the PM, 20 Dec; committed locally, not pushed):
+  - **Brands:** every real chain in the seed generators, tests and spelling examples is now an invented name, and the seeds are
+    regenerated. The Add sheet's examples are neutral ("Noodle Bar", "Corner Coffee", "Gift card").
+  - **Stale pointers:** old run lines, `build.py`, the package name, and links to three docs that aren't in this repo.
+  - **Welcome card:** Try the demo is the main button, then View screenshots, with a quiet Sign in with Google last. The footer already
+    had the PolyForm notice. New: a description, link-preview tags and a preview picture (`web/og.png`).
+  - **Demo:** the pill says "Saved in this browser" instead of "Synced".
+  - **Screenshots:** all five retaken from the demo, each ending on a whole card. Repeat visits replaces Settings.
+  - **CI:** install, core tests and build on every push.
+  - **Also:** a map of `app.html`'s script, a 5-step "How a save works" above `Store`, `tests/README.md`, `docs/README.md`, the rules file's
+    comment matched to its rules (comments only), the native plan marked on hold, and a Required Notice line in `LICENSE`.
+  - **README:** built from the parts the owner chose in their write-up, which Claude had drafted, with each claim checked. Corrected: Little
+    patterns is rule-based, not AI; the demo keeps its data in the browser; 66 browser runs from 41 files, not about 47; restore
+    asks first. Left out: "scoped credentials" (the admin key is a broad one) and "no agent touches the live database"
+    (backups read it, and approved scripts have written to it).
+  - **Design rule breaks:** listed in `docs/backlog.md` as proposals only.
+  - **Tests:** core 255 passed. Full browser run: 64 of 66 suites passed; the other two (`ui`, `ui75`) still typed old brand names into
+    Search, and passed on a rerun once the tests were fixed. A fresh copy installs and builds with the README's three commands. The rules and
+    real-SDK tests weren't run: only comments changed in `firestore.rules`.
+  - **Open:** the owner's read-through of the README; repo description and topics; the design-rule proposals; GitHub may refuse a push that
+    adds `.github/workflows/` until the Mac's token also has "Workflows: write".
+- **The PM now owns the repo front page** (the owner, 20 Dec): `README.md`, the repo description and topics. The builder flags anything there
+  that a code change makes wrong, and edits it only when the PM sends the change.
+- **Push approved** (the owner, 20 Dec, passed on by the PM): all local commits on `public-prep`. No merge, no deploy.
+- **README edits from the PM, and two leftovers** (20 Dec; committed locally, not pushed):
+  - **README:** "Bugs get a test first" instead of "Tests first"; the data-not-instructions rule now belongs to the test brief, whose exact
+    words are quoted; full steps to run your own ledger; a simpler feature list; a link to line 967 of `app.html`; CI runs only the core tests.
+  - **Leftover brands:** one supermarket name in the oracle seeds is now "Green Basket", and one test search still typed an old burger brand.
+  - **The "After gym" remark** isn't in the real ledger, so it stays. A new scan of remarks found only everyday food words.
+  - **Tests:** core 255, `ui75` 45 and `accuracy` 123 passed. Oracle run: 355 month-screens, one $1 difference, which V14.0 has too (see the backlog).
+  - **Open:** the steps to run your own ledger come from the code and config and haven't been tried on a new Firebase project. The README's link to line 967 goes
+    stale if lines above it in `app.html` change, so the builder checks it with each change there.
+- **The README's opening line, and no phone brands** (the owner, via the PM, 20 Dec; committed locally, not pushed):
+  - **Opening line:** "A food and drinks budget app that two people use every day on their smartphones. I designed it as product owner; Claude
+    agents wrote the code to my rules."
+  - **No phone brands in public text:** say "smartphone" or "phone" in the README, repo description, topics and welcome card. The README and
+    the docs index each had one mention, now gone. The welcome card and link tags had none.
+  - **Future releases will work on Android and iOS.** It's a release goal in the backlog. The README says "a web app for phone browsers" and
+    doesn't promise native apps.
+- **Two more phone-brand mentions reworded** (the PM, 20 Dec; committed locally): the first line of `CLAUDE.md` and the beta guide's sign-in step. The
+  other iPhone and Safari mentions are technical facts or history, so they stay.
+- **V14.1 release started, then stopped at the tests** (the owner's go via the PM, 20 Dec). Nothing merged, pushed, backed up or deployed.
+  - **Passed:** core 255, rules 91, real SDK 6, Chrome 66 of 66 suites, Safari (iPhone 18 Pro Max simulator) 63 of 64. The two screen
+    sweeps run only in Chrome.
+  - **The one failure:** `ui` D15b in Safari, every time, and on V14.0's code too. It expects no writes when a month is too big to save. The
+    one write is the save trace (`diag/weekmove`), which V13.6 added on purpose for a refused save. The month itself isn't written, and the
+    message shows. The test is too strict; the app is right.
+  - **A gap in the test runner:** Safari mode never loaded its tests into the welcome and demo pages, so those suites had never run there. The
+    Safari run above used a scratch copy with the two pages added.
+  - **Proposed, not done:** let D15b ignore the trace, add the two pages to the runner, rerun, then go on with the release.
+- **V14.1 gate passed** (21 Dec, after the owner's yes to the fix): D15b now allows the save trace and still checks that nothing else is
+  written; the Safari runner covers the welcome and demo pages. Core 255, rules 91, real SDK 6, Safari 64 of 64, Chrome 66 of 66.
+- **No "two people"** (the owner, via the PM, 21 Dec, folded into V14.1): the README, `CLAUDE.md`'s first line, the welcome page's description and
+  link preview, the preview picture, the beta guide, and two lines in Backup and restore ("for both of you" is now "for everyone"). Past release
+  notes and history stay as they were. The changed suites passed again in Chrome and Safari.
+- **Shipped V14.1** (the owner's yes, via the PM, 21 Dec):
+  - `main` fast-forwarded to the release commit and pushed. Mac backup `backups/2026-12-21-firebase-v14.1-pre` in the archive. Hosting only: the rules had
+    only comment changes, so they weren't deployed.
+  - The first deploy also carried the retired Settings screenshot, left in `public/shots/` by older builds. It was deleted and the same build
+    deployed again. The live site now matches the build file for file (14 files), and the old shot returns 404.
+  - **Owed:** the owner saves one entry on a phone and checks for "Synced".
+  - **For the PM (the README is theirs):** "Safari runs are on record up to V12.6" is out of date. V14.1 ran every suite in Safari.
+- **V14.1 phone check done** (the owner, via the PM, 22 Dec): a saved entry showed "Synced".
+- **Fresh history before going public** (the owner's yes, via the PM, 22 Dec): `main` restarts as one commit holding the current files. The old history
+  stays on the owner's Mac only. The README's Safari line now gives the V14.1 result. Making the repo public and restricting the web key are the
+  owner's own steps.

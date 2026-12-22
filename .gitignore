@@ -1,0 +1,34 @@
+# Private: never in this repo
+# - the members' real emails and ids (members.example.json shows the shape), and the rules built from them
+members.json
+firestore.deploy.rules
+# - live data copies, exports and anything kept only on the owner's computer
+backups/
+private/
+*-export/
+notes-*.txt
+/seed-*.json
+# - keys and secrets (the admin key lives in ~/.yumtum/, outside the repo)
+.env
+.env.*
+*admin-key*.json
+*service-account*.json
+*-firebase-adminsdk-*.json
+
+# Build outputs, rebuilt by node build.mjs
+index.html
+claude-moved.html
+public/
+.audit/index-db.html
+.audit/index-web.html
+.audit/index-moved.html
+.audit/index-demo.html
+.audit/site/
+.audit/oracle-results-*.json
+
+# Tools
+node_modules/
+.firebase/
+firestore-debug.log
+*-debug.log
+.DS_Store

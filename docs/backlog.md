@@ -1,0 +1,86 @@
+# Backlog: every open item in one place
+
+The single list of what's open. `docs/pm-log.md` keeps the story of what happened, and `docs/history.md` covers Sep to Dec
+2026. When an item is done or dropped, remove it here and log it there. No spending data.
+
+Sources: the two retired helper sessions of 14 and 15 Dec (code audit, UX analysis), passed on by the PM on 20 Dec, and this
+builder's own records. Items marked **checked** were looked at again in the code on 20 Dec.
+
+## Bugs (none loses data in normal use)
+- **B5, checked:** the daily backup clean-up deletes every `undo~` copy. A restore made on the other phone at that moment
+  could lose its Undo. (`Core.backupPrune`)
+- **B6:** two phones can start the daily backup at once. The second is refused and logged; nothing is lost.
+- **B7, checked:** `scripts/migrate-firebase.mjs --force` leaves months that aren't in the backup, although
+  `docs/releasing.md` gives it as the way to restore.
+- **B8, checked:** a note's `by` isn't tied to the signed-in account in `firestore.rules`.
+- B1 to B4 were fixed in V13.6.
+
+## Decisions for the owner
+- **Recovery:** the paid plan with point-in-time recovery, or a scheduled weekly Mac backup.
+- **Weeks are set by hand,** on purpose (see `docs/history.md`). Ask before building automatic Monday to Sunday weeks.
+- **Next release:** the welcome page's new licence notice, the Add sheet's example text and the retaken Add screenshot go live
+  with it, and need the owner's yes. Until then, the live site shows one real place as an example.
+
+## Before the repo is public, in this order (PM, 20 Dec)
+1. The PM's read-only setup check (a stranger's clone, run from the docs) and outside tech-lead and design reviews.
+2. **The README:** a draft is on `public-prep`. It uses the parts the owner chose from their write-up and still needs their read-through,
+   above all "How it was built". A plain explanation at the top of `core.js`, `insights.js` and the scripts, where one is missing.
+3. Restrict the web API key to the site's domains. The owner does it in the console; the builder writes the steps.
+4. **A fresh history for the public repo.** The current files are clean on `public-prep`, but the first commits keep the old text
+   (two figures and some shop names). Needs its own yes from the owner.
+5. Public only after the setup check passes and the owner says yes.
+
+## Security, later
+- **Database delete protection is off** (read on 20 Dec). Turning it on guards against deleting the whole database by mistake.
+  Needs the owner's yes.
+- **`localhost` is an allowed sign-in address** in Firebase (the default). Decide whether to remove it when the web key is
+  restricted.
+- App Check. Not needed before going public: the rules already allow only the two accounts.
+
+## UX findings not started
+- The Add sheet is dense.
+- Summary is long and uses jargon.
+- Settings asks for confirmation a lot: about 41 prompts by the UX session's count (not recounted). The owner asked for
+  Save, Cancel and Undo on every Settings edit in V11, so check before removing any.
+
+## Release goal: Android and iOS
+- **Future releases work on both** (the owner, 20 Dec 2026), as a web app in the phone's browser. Native apps stay on hold.
+- **What the tests cover today:** Chrome on the Mac at phone sizes. Safari runs are on record up to V12.6. Nothing has run on an Android phone.
+- **To do:** test in a browser on Android (keyboard, sheets, back button, Add to Home Screen, sign-in), and run Safari again before
+  a release.
+
+## Small fix for the next change
+- **The build doesn't clear old screenshots** from `public/shots/`. V14.1 deployed the retired Settings shot until it was deleted by hand and
+  the site deployed again. `build.mjs` should empty the folder before copying.
+
+## Small bug, not fixed
+- **A $1 difference in a month in progress** (found 20 Dec, already there in V14.0). `node tests/oracle-run.mjs s3-burst`: the page's "about … by now in
+  October" figure is $1 lower than the separate check. It looks like rounding at half a dollar; the cause isn't traced. The oracle
+  run isn't part of `node .audit/run.mjs`, so run it before a release.
+
+## Design rules the app breaks (proposals, nothing changed; 20 Dec)
+- **Small text:** the rule is 13 pt. `app.html` sets 12 px 29 times, 12.5 px 6 times and 11 px once, and the welcome card's small
+  print is 11.5 px. Its own header comment says "nothing under 12px". Proposal: 13 px for anything read (legends, tags, table marks),
+  and write down the few exceptions.
+- **Colour in the Log:** the rule allows one exception, the category tag. Credit card tags (pink), voucher tags (amber) and the
+  coloured edge of name tags are there too. Proposal: allow payment tags in the rule, or make them neutral.
+- **Two change styles:** table marks use `.chg`, other lines use `.dl`, and legends use bare `.up` and `.down`. They share colours, but
+  sizes and spacing differ. In the Repeat visits legend the "new" pill touches its text. Proposal: one component.
+- **Budget words:** one idea has several names: "guide", "the week's share", "even pace", "On pace", "Recommended limit".
+  Proposal: pick one word each for a week's amount, where you'd be today, and the card limit.
+- **Singapore wording:** the "Everyday" note names coffeeshops, food courts and hawker centres. It's the owner's own wording, so it stays
+  unless the owner says otherwise.
+
+## Reviews
+- **Overdue: the rule for a month in progress** (mid November and early December). Steps are in `docs/insights.md`, and
+  the 20 Dec backup is ready for it.
+- **Around Feb 2027:** the total spend band, the visits band and the $20 minimum for a spend bubble.
+
+## Beta
+- The weekly log in `docs/beta-log.md` has been empty since its first row (16 Nov).
+
+## Closed, for the record
+- V13.6, V13.7 and V14.0 are live, and the V14 "Synced" check on a phone is done. V14.1 is live (21 Dec), and its phone check is done.
+- **Owners' notes:** the handover said notes after 13 Nov were never read. The 15 Dec backup shows five notes, from 13 to
+  20 Nov, all marked done with a reply. The 20 Dec backup shows the same five and no new ones.
+- `docs/beta-log.md` now says to read notes with `scripts/feedback.mjs`.

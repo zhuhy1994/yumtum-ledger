@@ -1,0 +1,17 @@
+# Docs: what to read for what
+
+| You want to | Read |
+|---|---|
+| Start working on the app | [`../CLAUDE.md`](../CLAUDE.md), then [`history.md`](history.md) |
+| See what's open | [`backlog.md`](backlog.md), the one list |
+| See what happened and who decided, since 14 Dec 2026 | [`pm-log.md`](pm-log.md) |
+| Change the screens or wording | [`ui-rules.md`](ui-rules.md) |
+| Change Summary's insights | [`insights.md`](insights.md) |
+| Release or roll back | [`releasing.md`](releasing.md) |
+| Use the app | [`beta-guide.md`](beta-guide.md) |
+| Run or add tests | [`../tests/README.md`](../tests/README.md) |
+
+**Older records,** kept for the reasons behind things and not updated:
+- **Release notes:** the `v*.md` files, V5 to V13.
+- **Testing:** `v12.5-prelaunch*.md` (the test round before launch), `test-report-v4.5.md`, `beta-log.md` and `bugbug/`.
+- **On hold:** `native-app-plan.md`, the native phone apps.

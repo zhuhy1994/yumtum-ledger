@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- YumTum V14: the tab icon, green as on the home screen; in dark mode black with a green smiley -->
+  <style>
+    .bg{fill:#1E7A4C} .ln{fill:none;stroke:#FFFFFF;stroke-width:28} .eye{fill:#FFFFFF}
+    @media (prefers-color-scheme: dark){ .bg{fill:#000000} .ln{stroke:#1E7A4C} .eye{fill:#1E7A4C} }
+  </style>
+  <rect class="bg" width="512" height="512" rx="112"/>
+  <circle class="ln" cx="256" cy="272" r="150"/>
+  <path class="ln" d="M176 272a80 80 0 0 0 160 0" stroke-linecap="round"/>
+  <circle class="eye" cx="206" cy="226" r="18"/>
+  <circle class="eye" cx="306" cy="226" r="18"/>
+</svg>

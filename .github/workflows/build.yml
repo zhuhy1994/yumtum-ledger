@@ -1,0 +1,22 @@
+# Every push and pull request: install, run the core tests and build the site. Nothing is deployed, and no secrets are used.
+# The browser suites (node .audit/run.mjs) and the security-rules tests run on the owner's Mac: see tests/README.md.
+name: Build and core tests
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run build
