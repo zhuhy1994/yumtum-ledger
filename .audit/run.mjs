@@ -93,6 +93,8 @@ const SUITES = {
   "bubbles-375": { file: "tests/bubbles.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", w: 375, h: 834, touch: true },
   "bubbles-360": { file: "tests/bubbles.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", w: 360, h: 834, touch: true },
   "gestures": { file: "tests/gestures.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", phone: true }, // the Android phone only
+  "late-keyboard": { file: "tests/late-keyboard.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", w: 440, h: 796, touch: true, keys: true },
+  "android": { file: "tests/android.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", phone: true },
   "gestures-buttons": { file: "tests/gestures.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", phone: true, nav: "buttons" },
   "keyboard": { file: "tests/keyboard.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", phone: true }, // the Android phone only
   "keyboard-360": { file: "tests/keyboard.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", phone: true, width: 360 }, // a narrow phone
@@ -159,7 +161,11 @@ async function wireInput(page) {
   const { send, handlers } = page;
   handlers.__input = async ({ id, kind, pts, ms, x, y, dy }) => {
     try {
-      if (kind === "touch") {
+      if (kind === "double") { // two quick taps on the runner's own clock: a page that's busy can't slow the second finger down
+        const go = (type) => send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] }).catch(() => {});
+        go("touchStart"); await new Promise((r) => setTimeout(r, 30)); go("touchEnd"); await new Promise((r) => setTimeout(r, ms || 90));
+        go("touchStart"); await new Promise((r) => setTimeout(r, 30)); await go("touchEnd");
+      } else if (kind === "touch") {
         await send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: pts[0][0], y: pts[0][1] }] });
         for (let i = 1; i < pts.length; i++) { await new Promise((r) => setTimeout(r, (ms || 200) / pts.length)); await send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: pts[i][0], y: pts[i][1] }] }); }
         await new Promise((r) => setTimeout(r, pts.length === 1 ? 30 : 10));
@@ -185,13 +191,13 @@ async function wireInput(page) {
     const go = (o) => new Promise((r) => { const id = ++n; w.set(id, r); window.__input(JSON.stringify({ id, ...o })); });
     window.__shot = (name) => new Promise((r) => { const id = ++n; w.set(id, r); window.__shotReq(JSON.stringify({ id, name })); });
     window.__key = (key) => new Promise((r) => { const id = ++n; w.set(id, r); window.__keyReq(JSON.stringify({ id, key })); });
-    window.__touch = (pts, ms) => go({ kind: "touch", pts, ms }); window.__scroll = (x, y, dy) => go({ kind: "scroll", x, y, dy }); })();` });
+    window.__touch = (pts, ms) => go({ kind: "touch", pts, ms }); window.__double = (x, y, ms) => go({ kind: "double", x, y, ms }); window.__scroll = (x, y, dy) => go({ kind: "scroll", x, y, dy }); })();` });
 }
 // V15, on the Android phone only: window.__phone(what) presses the real Back button, or says whether the keyboard is up and
 // which app is in front. A test that finds no window.__phone is on a computer or in Safari.
 async function wirePhone({ send, handlers }, phone) {
   handlers.__phoneReq = async ({ id, what, name }) => { // name: a picture's name, or how to swipe
-    let v = null; try { v = what === "back" ? phone.pressBack() : what === "swipe" ? await phone.swipeBack(name) : what === "keyboard" ? phone.keyboardUp() : what === "front" ? phone.inFront() : what === "nav" ? phone.navMode() : what === "top" ? phone.pageTop() : what === "height" ? phone.screenHeight() : what === "shot" ? phone.shot(join(process.env.SHOTS || tmpdir(), name + ".png")) : null; } catch (e) { v = "error: " + e.message; }
+    let v = null; try { v = what === "back" ? phone.pressBack() : what === "swipe" ? await phone.swipeBack(name) : what === "keyboard" ? phone.keyboardUp() : what === "front" ? phone.inFront() : what === "nav" ? phone.navMode() : what === "rotate" ? phone.rotate(name) : what === "nokeys" ? phone.noKeys(name) : what === "ime" ? phone.actionKey() : what === "enter" ? phone.pressEnter() : what === "top" ? phone.pageTop() : what === "height" ? phone.screenHeight() : what === "shot" ? phone.shot(join(process.env.SHOTS || tmpdir(), name + ".png")) : null; } catch (e) { v = "error: " + e.message; }
     await send("Runtime.evaluate", { expression: `window.__phoneDone(${id}, ${JSON.stringify(v === undefined ? null : v)})` }).catch(() => {});
   };
   await send("Runtime.addBinding", { name: "__phoneReq" });
@@ -236,7 +242,7 @@ const summarize = (name, kind, r) => {
 
 // What --android runs when no suite is named: the ones a real phone can answer differently from Chrome on a computer
 // (the Back suites need Chrome 126, so the Android 14 phone, with the Chrome it came with, leaves them out)
-const ON_PHONE = ["back", "back-welcome", "gestures", "gestures-buttons", "keyboard", "keyboard-360", "keyboard-buttons", "bubbles-411", "bubbles-phone-360", "web-visitor-390", "web-member", "h1", "e2e", "waiting-402", "demo-390"];
+const ON_PHONE = ["back", "back-welcome", "android", "gestures", "gestures-buttons", "keyboard", "keyboard-360", "keyboard-buttons", "bubbles-411", "bubbles-phone-360", "web-visitor-390", "web-member", "h1", "e2e", "waiting-402", "demo-390"];
 const args = process.argv.slice(2), opt = (k) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : undefined; };
 if (args.includes("--webkit")) {
   const { execFileSync } = await import("node:child_process");
@@ -272,7 +278,7 @@ try {
     const names = args.filter((a, i) => !a.startsWith("--") && !["--device", "--nav", "--width"].includes(args[i - 1])); const list = names.length ? names : onPhone ? ON_PHONE.filter((n) => parseInt(info.chrome) >= 126 || !SUITES[n].keys) : Object.keys(SUITES).filter((n) => !SUITES[n].phone);
     for (const n of list) {
       const s = SUITES[n]; if (!s) { console.log(`no suite ${n}`); code = 1; continue; }
-      if (onPhone) await phone.shape({ nav: s.nav || opt("--nav"), width: s.width || +(opt("--width") || 0) });
+      if (onPhone && await phone.shape({ nav: s.nav || opt("--nav"), width: s.width || +(opt("--width") || 0) })) chrome.port = await phone.phoneChrome(sport);
       const t0 = Date.now(), r = await runOne(chrome.port, sport, s, phone), o = summarize(n, s.kind, r);
       console.log(`${o.ok ? "ok  " : "FAIL"} ${n.padEnd(12)} ${o.line}  (${((Date.now() - t0) / 1000).toFixed(0)}s${onPhone ? ", Android" : ""})`);
       (o.fails || []).forEach((f) => console.log("     " + f));

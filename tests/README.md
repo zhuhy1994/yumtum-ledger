@@ -22,6 +22,8 @@ npx firebase emulators:exec --only firestore --project demo-yumtum "node tests/r
 - **`back.test.js`:** Android's Back button closes one thing at a time. The real button on the Android phone, Escape on a computer.
 - **`gestures.test.js`:** swiping Back from both sides, swipes by accident, the three buttons, and what sits near the edges and the foot. Android phone only.
 - **`keyboard.test.js`:** the Android phone's keyboard never hides the field or its Save button; also at 360 wide and with three buttons. Android phone only.
+- **`android.test.js`:** turning the phone, no on-screen keyboard, the Done key, the address bar, the icon. Android phone only.
+- **`late-keyboard.test.js`:** a keyboard that comes late or grows never covers the field, on any phone. Played on the Mac.
 - **`bubbles.test.js`:** the Add sheet's bubbles keep the rows of a 440-wide iPhone, from 360 wide up, in each phone's own font.
 - **`web.test.js`, `demo.test.js`, `moved.test.js`:** the welcome card and sign-in (on a Firebase stand-in), the demo, and the closed copy
   in the Claude app.

@@ -22,6 +22,12 @@
   if (!(await until(() => $$(".entry").length > 5, 6000))) {
     await tap($('[data-g="shots"]')); t("G0", "the screenshots open", await until(() => $("#shots") && !$("#shots").hidden));
     await press(); t("G1", "Back closes the screenshots and shows the welcome card", $("#shots").hidden && !$("#gate").hidden && left === 0, [$("#shots").hidden, left]);
+    if (phone) { // two quick swipes, as people do in a gallery: the second doesn't leave
+      await wait(500); await tap($('[data-g="shots"]')); await until(() => !$("#shots").hidden); left = 0;
+      await phone("swipe", { side: "right" }); await phone("swipe", { side: "right" }); await wait(500);
+      t("G1b", "two quick swipes close the screenshots and don't leave", $("#shots").hidden && left === 0, [$("#shots").hidden, left]); await wait(500);
+      await tap($("#gate h1"));
+    }
     if (phone) { left = 0; await press(); t("G2", "on the welcome card, Back leaves as usual", left === 1, left); }
     return done();
   }

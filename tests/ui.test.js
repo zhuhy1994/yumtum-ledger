@@ -36,7 +36,7 @@
   t("D1c", "no tier / legacy v key", !("tier" in e) && !("v" in e), JSON.stringify(e));
   t("D1d", "write carries schema 46", F.writes.slice(before).every((w) => !w.path.startsWith("months/") || w.body.schema === 46), JSON.stringify(F.writes.slice(before).map((w) => [w.path, w.body.schema])));
   // (on a day no week covers yet, the sheet's default "Add <day> to <latest week>" also writes config/weeks, by design)
-  t("D1e", "only this month was written (plus the week, and the day's first snapshot)", F.writes.slice(before).every((w) => w.path === "months/" + ym || w.path === "config/weeks" || w.path.startsWith("snap/")), JSON.stringify(F.writes.slice(before).map((w) => w.path)));
+  t("D1e", "only this month was written (plus the week, and the day's first snapshot)", F.writes.slice(before).every((w) => w.path === "months/" + ym || w.path === "config/weeks" || w.path.startsWith("snap/") || w.path.startsWith("backup/")), JSON.stringify(F.writes.slice(before).map((w) => w.path)));
   t("D1f", "name is the brand", e.n === "Test Tea House", e.n);
 
   // D2 known brand chip brings its style (Flint Coffee -> coffee) without asking

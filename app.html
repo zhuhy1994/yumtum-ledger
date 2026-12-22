@@ -568,6 +568,7 @@ textarea.inp{min-height:140px;font-family:ui-monospace,"SF Mono",Menlo,monospace
 @media (prefers-reduced-transparency:reduce){ .glass{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none} }
 @media (prefers-contrast:more){ .glass{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 0 0 2px var(--ink)} }
 /* sits where iOS puts its tab bar: just above the home indicator, not a full safe-area higher */
+html.android{-webkit-tap-highlight-color:transparent} /* Android: Chrome flashes a blue box over anything that can be tapped */
 html.android{--foot:max(10px,env(safe-area-inset-bottom,0px))} /* Android: its bar sits higher in a shallower space, so the dock stays above all of it; with three buttons the space is 0 */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;justify-content:center;align-items:center;gap:8px;padding:8px 16px var(--foot);pointer-events:none;transform-origin:50% 100%}
 .tabgroup{pointer-events:auto;display:flex;gap:2px;border-radius:999px;padding:4px}
@@ -2367,7 +2368,8 @@ function settleTrend() {
 }
 // redraw the open trend for the new width when the window changes size (rotation, split view)
 let trendResizeT = 0;
-window.addEventListener("resize", () => { clearTimeout(trendResizeT); trendResizeT = setTimeout(() => { if (view.tab === "summary" && view.trend && $(".trend-scroll")) { trendCW = 0; keepSplitCard(() => renderSummary()); } }, 150); });
+let trendWinW = innerWidth; // only a change of width matters: the browser's bars hiding on a scroll change the height alone (V15)
+window.addEventListener("resize", () => { if (innerWidth === trendWinW) return; trendWinW = innerWidth; clearTimeout(trendResizeT); trendResizeT = setTimeout(() => { if (view.tab === "summary" && view.trend && $(".trend-scroll")) { trendCW = 0; keepSplitCard(() => renderSummary()); } }, 150); });
 function donut(parts, total, P) {
   const r = 52, C = 2 * Math.PI * r; let off = 0;
   const segs = parts.map((p) => {
@@ -3003,7 +3005,7 @@ function setPageHtml(page) {
         ${open ? voucherPanel(v, i) : ""}</div>`;
     }).join("") : `<div class="muted" style="font-size:13.5px;padding:6px 0">No vouchers yet.</div>`) +
     `<div class="lbl" style="margin-top:14px">New voucher</div><div class="vform" style="margin-top:0"><input class="inp" id="nv-name" placeholder="Name, e.g. Gift card" aria-label="Voucher name">
-      <input class="inp num" id="nv-total" inputmode="decimal" placeholder="Amount" aria-label="Voucher amount">
+      <input class="inp num" id="nv-total" inputmode="decimal" enterkeyhint="done" placeholder="Amount" aria-label="Voucher amount">
       <input class="inp" type="date" id="nv-date" value="${TODAY}" aria-label="Start date"></div>
     <div class="btnrow" style="margin-top:8px"><button class="btn sm" data-add="voucher">+ Add voucher</button><span class="warn" id="nv-err"></span></div>${hiddenList("vouchers")}</div>`;
   if (page === "backup") {
@@ -3350,7 +3352,7 @@ function voucherPanel(v, i) {
         : `<div class="hint" style="margin:0">Nothing yet. Add what the voucher paid for that isn't in your log, like household items. It only lowers the balance and stays out of the log and summary.</div>`}
     </div>
     <div class="vedit">
-      <input class="inp num" id="vs-amt" inputmode="decimal" placeholder="Amount" aria-label="Amount spent">
+      <input class="inp num" id="vs-amt" inputmode="decimal" enterkeyhint="done" placeholder="Amount" aria-label="Amount spent">
       <input class="inp" type="date" id="vs-date" value="" ${v.created ? `min="${esc(v.created)}"` : ""} aria-label="Date spent (optional)" title="Optional">
       <input class="inp" id="vs-note" placeholder="What (optional)" aria-label="What it was for">
     </div>
@@ -3575,7 +3577,7 @@ function openSheet(entry) {
   $("#sheetroot").innerHTML = `<div class="scrim" id="scrim"><form class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-title" novalidate>
     <div class="sh"><div><h2 id="sh-title">${e ? "Edit expense" : "Add expense"}</h2>${e && e.u ? `<div class="hint" id="f-hist" style="margin-top:2px">${esc(changedLine(e))}</div>` : ""}</div><button type="button" class="x" data-act="close" aria-label="Close">×</button></div>
     <div class="catmode" id="f-mode" hidden></div>
-    <div><div class="amtwrap"><span class="cur">$</span><input id="f-amt" inputmode="decimal" autocomplete="off" placeholder="0.00" value="${e ? Number(e.a).toFixed(2) : ""}" aria-label="Amount"></div>
+    <div><div class="amtwrap"><span class="cur">$</span><input id="f-amt" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="0.00" value="${e ? Number(e.a).toFixed(2) : ""}" aria-label="Amount"></div>
       <div class="calc" id="f-calc"></div></div>
     <div id="f-catwrap"><div class="lbl">Category</div><div class="chips" id="f-cats" role="group" aria-label="Category"></div></div>
     <div id="f-blk" class="fblk" hidden></div>
@@ -4025,11 +4027,13 @@ function updateSheetHints() {
 const typing = () => { const a = document.activeElement; return a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA") && !["date", "checkbox", "radio", "button"].includes(a.type) ? a : null; };
 // Android: always touch. Some phones say their screen is a mouse, which switched all of the keyboard handling off (V15).
 const touchUI = matchMedia("(pointer: coarse)").matches || ANDROID;
-const KB = { on: false, h: 0, measured: false, away: false }; // away: see "Android:" below
+const KB = { on: false, h: 0, measured: false };
 // iPhone keyboard with its suggestion row and the form toolbar ≈ 43% of the screen in portrait (measured on 6.1"–6.9")
 const kbEstimate = () => Math.round(Math.min(440, Math.max(290, (screen.height || innerHeight) * 0.43)));
 let fullH = window.visualViewport ? visualViewport.height : innerHeight; // the visible height with no keyboard
-const kbMeasured = () => { const vv = window.visualViewport; if (!vv) return 0; const shrink = fullH - vv.height; return shrink > 120 ? Math.round(shrink) : 0; };
+// Android: the page's own height doesn't change with the keyboard, so the difference is the keyboard, whichever way the phone
+// is turned. iPhone: that height changes too, so it's compared with the last height seen without a keyboard.
+const kbMeasured = () => { const vv = window.visualViewport; if (!vv) return 0; const shrink = ANDROID ? innerHeight - vv.height * vv.scale : fullH - vv.height; return shrink > 120 ? Math.round(shrink) : 0; };
 // where the visible area starts, in the page's own (client) coordinates; a fixed probe says where the page's frame is
 const visibleTop = () => {
   const probe = $("#vvprobe") || document.body.appendChild(Object.assign(document.createElement("div"), { id: "vvprobe", style: "position:fixed;top:0;left:0;width:0;height:0;visibility:hidden;pointer-events:none" }));
@@ -4037,7 +4041,7 @@ const visibleTop = () => {
 };
 // the visible band, in the page's own (client) coordinates
 // Android: Chrome moves the visible area down to show a field, so the band starts at visibleTop.
-// iPhone: from 0. Safari's figures are still moving while the keyboard slides up; following them scrolled the field away.
+// iPhone: from 0, as it has always been; that puts a field a little higher than it needs to be, never too low.
 function visibleBand() {
   const vv = window.visualViewport;
   if (KB.measured && vv) { const top = ANDROID ? visibleTop() : 0; return { top, bottom: top + vv.height }; }
@@ -4067,9 +4071,9 @@ function holdCushions(pageOnly) {
   });
 }
 function kbUpdate() {
-  const m = typing() && touchUI ? kbMeasured() : 0;
-  if (m) KB.away = false;
-  const on = !!typing() && touchUI && !KB.away;
+  // Android: a keyboard that can't be measured isn't there: put away with Back (the field stays selected), floating, or a real one.
+  // iPhone: a selected field always means a keyboard; inside another app's frame it can't be measured, so its size is estimated.
+  const m = typing() && touchUI ? kbMeasured() : 0, on = !!typing() && touchUI && (!ANDROID || m > 0);
   if (!on && KB.on && (ANDROID || !KB.measured)) holdCushions(KB.measured);
   KB.on = on; KB.measured = m > 0; KB.h = on ? m || kbEstimate() : 0;
   const root = document.documentElement;
@@ -4107,7 +4111,7 @@ let kbT = null;
 // already visible and doesn't shift the whole page itself (in a frame it would, and a second scroll would overshoot).
 document.addEventListener("focusin", (ev) => {
   if (!touchUI || !typing()) return;
-  KB.away = false; kbUpdate(); showField(ev.target);
+  kbUpdate(); showField(ev.target);
 });
 function showField(el) {
   const room = ["f-venue", "f-name"].includes(el.id) ? 3 * 44 + 8 : 0; // a name field: room for 3 suggestions under it, made now, not while typing
@@ -4128,16 +4132,13 @@ document.addEventListener("focusout", (ev) => {
   }, 60);
 });
 if (window.visualViewport) {
-  let awayT = null;
   visualViewport.addEventListener("resize", () => {
     if (!typing()) fullH = visualViewport.height;
-    // Android: Back puts the keyboard away but leaves the field selected, so a keyboard that was measured and has gone is "away".
-    // Tapping the field brings both back into view. iPhone: closing the keyboard deselects the field (focusout, above).
-    clearTimeout(awayT);
-    if (ANDROID && typing() && KB.measured && !kbMeasured()) { awayT = setTimeout(() => { if (typing() && !kbMeasured()) { KB.away = true; kbUpdate(); } }, 100); return; }
-    const was = KB.away;
+    const was = KB.on && KB.measured ? KB.h : 0;
     if (KB.on || typing()) kbUpdate();
-    if (was && KB.on) showField(typing());
+    // The keyboard has arrived, or grown: show the field now, however long that took. (V15; until then only 350 ms after the
+    // tap, so a slower keyboard covered it, on iPhones too.) Android: also when a field that was still selected is tapped again.
+    if (KB.on && KB.measured && KB.h > was + 8) showField(typing());
   });
   visualViewport.addEventListener("scroll", () => { if (KB.on) fitPanels(); });
 }
@@ -4187,9 +4188,9 @@ function lockBehindSheet(on) {
 // The second tap of a double tap must not land on whatever just appeared or was uncovered (Save twice opening a new sheet,
 // or changing "From" on the next one). Real taps are ignored briefly after a sheet, confirm or search opens or closes.
 let tapShield = 0;
-const shieldTaps = () => { tapShield = Date.now(); };
+const shieldTaps = () => { tapShield = performance.now(); }; // V15: against when the finger tapped (timeStamp), not when a busy phone got round to it
 document.addEventListener("click", (ev) => {
-  if (ev.isTrusted && Date.now() - tapShield < 300) { ev.preventDefault(); ev.stopPropagation(); return; }
+  if (ev.isTrusted && tapShield && ev.timeStamp - tapShield < 300) { ev.preventDefault(); ev.stopPropagation(); return; }
   const g = toastGone;
   if (ev.isTrusted && g && Date.now() - g.at < 700 && ev.clientX >= g.r.left - 10 && ev.clientX <= g.r.right + 10 && ev.clientY >= g.r.top - 10 && ev.clientY <= g.r.bottom + 10) { ev.preventDefault(); ev.stopPropagation(); }
 }, true);

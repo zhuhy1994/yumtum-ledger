@@ -176,7 +176,7 @@
     }
     shotAt = 0; paintShot(); shotsEl.hidden = false; gate.inert = true;
     // Android: Back closes the screenshots (V15). iPhone: off, as in app.html ("iPhone and Android")
-    if (window.CloseWatcher && !shotsW && /Android|Chrome\//.test(navigator.userAgent)) { shotsW = new CloseWatcher(); shotsW.onclose = () => { shotsW = null; closeShots(); }; }
+    if (window.CloseWatcher && !shotsW && /Android|Chrome\//.test(navigator.userAgent)) { shotsW = new CloseWatcher(); shotsW.onclose = () => { shotsW = null; closeShots(); const again = new CloseWatcher(); setTimeout(() => again.destroy(), 400); }; } // again: catches a second quick swipe
     shotsEl.querySelector('[data-s="close"]').focus({ preventScroll: true });
   }
   function stepShot(d) { const n = shotAt + d; if (n >= SHOTS.length || n < 0) return; shotAt = n; paintShot(); }

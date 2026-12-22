@@ -29,7 +29,7 @@
   try {
   // ---- the Add sheet
   await tap($("#fab")); await tap("#f-amt");
-  t("A1", "the number keyboard comes up for the amount, which stays in view", await until(up) && seen($("#f-amt")), at($("#f-amt")));
+  t("A1", "the number keyboard comes up for the amount, which stays in view", await until(up) && await until(() => seen($("#f-amt")), 1500), at($("#f-amt")));
   t("A2", "the sheet's title and × stay in view too", seen($("#sh-title")) && seen($('#sheetroot [aria-label="Close"]')), at($("#sh-title")));
   setVal($("#f-amt"), "3.21");
   await hide();
@@ -42,7 +42,7 @@
     t("A5", "the name being typed stays in view, with its first suggestion", seen(name) && (!first || seen(first)), [at(name), first && at(first)]);
     setVal(name, ""); await wait(300);
   }
-  await tap($("#f-rm")); t("A6", "Remarks, low on the sheet, is lifted above the keyboard", await until(up) && seen($("#f-rm")), at($("#f-rm")));
+  await tap($("#f-rm")); t("A6", "Remarks, low on the sheet, is lifted above the keyboard", await until(up) && await until(() => seen($("#f-rm")), 1500), at($("#f-rm")));
   const again = [];
   for (let i = 0; i < 3; i++) { await hide(); await still($("#f-rm")); await tapAt($("#f-rm")); await until(up); await wait(600); again.push(up() && seen($("#f-rm")) ? "ok" : at($("#f-rm"))); }
   t("A6b", "put away and tapped again, three times over, it's lifted above the keyboard each time", again.every((x) => x === "ok"), again);
@@ -67,10 +67,10 @@
   // ---- Settings: a name, then the note box with its Send button
   await tap($('[data-tab="settings"]')); await tap('[data-setpage="people"]');
   const who = $$('#main input[type="text"], #main input:not([type])').filter((e) => e.offsetParent).pop();
-  await tap(who); t("P1", "a person's name stays in view while it's edited", await until(up) && seen(who), at(who));
+  await tap(who); t("P1", "a person's name stays in view while it's edited", await until(up) && await until(() => seen(who), 1500), at(who));
   await hide(); t("P2", "Back puts the keyboard away and the bar at the foot comes back", !root.classList.contains("kb") && dockThere(), [root.className, dockThere()]);
   scrollTo(0, 0); await wait(200); await out("#main .backlink"); await until(() => !!$('[data-setpage="report"]')); await tap('[data-setpage="report"]'); await tap("#fb-text");
-  t("P3", "the note box shows with its Send button above the keyboard", await until(up) && seen($("#fb-send")), at($("#fb-send")));
+  t("P3", "the note box shows with its Send button above the keyboard", await until(up) && await until(() => seen($("#fb-send")), 1500), at($("#fb-send")));
   await hide(); t("P4", "and the page goes back to normal afterwards", !root.classList.contains("kb") && dockThere(), [root.className, dockThere()]);
   scrollTo(0, 0); await wait(200); await out("#main .backlink"); $('[data-tab="log"]').click(); await wait(200);
   } catch (e) { t("X", "the run finishes", false, String((e && e.stack) || e).slice(0, 200)); }

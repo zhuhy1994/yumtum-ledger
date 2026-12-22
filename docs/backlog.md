@@ -52,6 +52,12 @@ builder's own records. Items marked **checked** were looked at again in the code
 - **Known limit:** Chrome before 126 (2024) can't tell a page about Back, so there it still leaves the app. Phones update Chrome by themselves; the native app will
   hear Back its own way.
 
+- **For the owner, from the Android review (22 Dec):** the status bar stays bright green in light mode, also behind an open sheet. Branding, or match the page?
+- **Later, small:** Remarks has word suggestions switched off (`autocomplete="off"`), on both phones; the day strip's blur in the Log costs work on every scroll and barely shows
+  (measure on a mid-range phone).
+- **For the native app (step 3):** Back reaches the app before the page there, so `CloseWatcher` won't hear it: call the same closing code from Capacitor's Back event.
+  `web.js` does nothing unless the page is on the site's own address, so a bundled app would have no sign-in as it stands.
+
 ## Small fix for the next change
 - **The build doesn't clear old screenshots** from `public/shots/`. V14.1 deployed the retired Settings shot until it was deleted by hand and
   the site deployed again. `build.mjs` should empty the folder before copying.

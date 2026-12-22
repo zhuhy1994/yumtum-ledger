@@ -92,14 +92,15 @@ const dpr = () => +(/(\d+)\s*$/.exec(adb("shell", "wm", "density")) || [, DPI])[
 export const screenHeight = () => 2400 / dpr();
 export const pageTop = () => { adb("shell", "uiautomator", "dump", "/sdcard/ui.xml"); const m = /class="android\.webkit\.WebView"[^>]*bounds="\[\d+,(\d+)\]/.exec(adb("shell", "cat", "/sdcard/ui.xml")); return m ? +m[1] / dpr() : 80; };
 export const setWidth = (w) => (w ? adb("shell", "wm", "density", String(Math.round((PX * 160) / w))) : adb("shell", "wm", "density", "reset"));
-// The way round and the width a suite asks for, changed only when they differ
+// The way round and the width a suite asks for, changed only when they differ. True when Chrome has to be started again: it
+// looks at the way round only when it starts
 export async function shape({ nav = "gestures", width = 0 }) {
   const w = width ? String(Math.round((PX * 160) / width)) : String(DPI), now = (/(\d+)\s*$/.exec(adb("shell", "wm", "density")) || [])[1];
-  if (navMode() === nav && now === w) return;
-  setNav(nav); setWidth(width); await wait(1200);
+  const turned = navMode() !== nav; if (!turned && now === w) return false;
+  setNav(nav); setWidth(width); await wait(1200); return turned;
 }
 // The phone as it's usually left: swiping, at its own width
-export const restore = () => { setNav("gestures"); setWidth(0); };
+export const restore = () => { setNav("gestures"); setWidth(0); rotate(0); noKeys(false); };
 // A Back swipe from one side: from the very edge inwards, at height y (0 to 1 down the screen). Stopping short changes nothing.
 export async function swipeBack({ side = "left", y = 0.5, far = 0.45, returns = false } = {}) {
   const X = (f) => Math.round(side === "left" ? 2 + f * PX : PX - 3 - f * PX), Y = Math.round(y * 2400);
@@ -142,6 +143,13 @@ export async function phoneChrome(serverPort) {
 export const frontChrome = async () => { if (!popup()) return; adb("shell", "am", "start", "-n", "com.android.chrome/com.google.android.apps.chrome.Main"); await until("putting Chrome in front", () => !popup(), 15000); };
 export const pressBack = () => adb("shell", "input", "keyevent", "KEYCODE_BACK");
 export const keyboardUp = () => /mInputShown=true/.test(adb("shell", "dumpsys", "input_method"));
+export const rotate = (way) => { adb("shell", "settings", "put", "system", "accelerometer_rotation", "0"); adb("shell", "settings", "put", "system", "user_rotation", String(way)); }; // 0 upright, 1 on its side
+// What the bottom right key of the number keyboard does (the phone lists every field it has served: the last number field), and pressing it
+export const actionKey = () => { const all = [...adb("shell", "dumpsys", "input_method").matchAll(/inputType=0x([0-9a-f]+) imeOptions=0x([0-9a-f]+)/gi)].filter((m) => (parseInt(m[1], 16) & 15) === 2), m = all.pop(); return { 2: "go", 3: "search", 4: "send", 5: "next", 6: "done" }[m ? parseInt(m[2], 16) & 255 : 0] || "other"; };
+export const pressEnter = () => adb("shell", "input", "keyevent", "KEYCODE_ENTER");
+// A phone whose keys aren't on the screen: the on-screen keyboard is switched off, then back on
+const KEYS = "com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME", VOICE = "com.google.android.tts/com.google.android.apps.speech.tts.googletts.settings.asr.voiceime.VoiceInputMethodService";
+export const noKeys = (off) => { for (const id of [VOICE, KEYS]) tryAdb("shell", "ime", off ? "disable" : "enable", id); if (!off) tryAdb("shell", "ime", "set", KEYS); };
 export const inFront = () => (/(?:mResumedActivity|topResumedActivity|ResumedActivity).*?\s([\w.]+)\//.exec(adb("shell", "dumpsys", "activity", "activities")) || [])[1] || "";
 export const shot = (file) => writeFileSync(file, execFileSync(ADB, ["-s", SERIAL, "exec-out", "screencap", "-p"], { maxBuffer: 64e6 }));
 export async function stopPhone() { if (!running()) return; tryAdb("emu", "kill"); await until("stopping", () => !running(), 60000); }

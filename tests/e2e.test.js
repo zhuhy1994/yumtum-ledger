@@ -130,6 +130,14 @@
   const c = centre(save), n0 = nov();
   await __touch([c], 0); await wait(50); await __touch([c], 0); await wait(420); await settle();
   t("G1", "double-tapping Save: one entry, and no new sheet opens underneath", nov() === n0 + 1 && !$("#sheet"), [n0, nov(), !!$("#sheet")]);
+  // V15: the same on a slow phone, busy for 0.4 s after the first tap: the second was still made right after the first
+  $("#fab").click(); await wait(400); setVal("#f-amt", "1.55"); $('[data-f-type="lunch"]').click(); await wait(650);
+  const saveB = $('#sheet button[type="submit"]'); saveB.scrollIntoView({ block: "center" }); await wait(350);
+  const cB = centre(saveB), nB = nov(), busy = () => setTimeout(() => { const end = performance.now() + 400; while (performance.now() < end) { /* busy */ } }, 0);
+  document.addEventListener("submit", busy, { once: true, capture: true });
+  await __double(cB[0], cB[1], 90); await wait(900); await settle();
+  t("G1b", "double-tapping Save on a slow phone: one entry, and nothing opens underneath", nov() === nB + 1 && !$("#sheet"), [nB, nov(), !!$("#sheet")]);
+  if ($("#sheet")) { $('#sheetroot [aria-label="Close"]').click(); await wait(500); }
   $("#fab").click(); await wait(400); setVal("#f-amt", "1.6"); $('[data-f-type="lunch"]').click(); await wait(650);
   const more = $('[data-act="saveadd"]'); more.scrollIntoView({ block: "center" }); await wait(350);
   const c2 = centre(more), who0 = (() => $('[data-f-who][aria-pressed="true"]').dataset.fWho)();

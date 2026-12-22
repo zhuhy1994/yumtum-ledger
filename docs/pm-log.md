@@ -333,7 +333,7 @@ No spending data in this file: no amounts, places or entries from the real ledge
     only when nothing is open. It uses the browser's `CloseWatcher`, for Android only: an iPhone has no Back button, and Safari only gets one from 27.3
     (MDN), which hasn't been tried. Chrome before version 126 and Firefox before 149 have none, and there Back still leaves.
   - **The keyboard (tests first):** after Back put it away, the app acted as if it were still up: the bar at the foot stayed hidden and a gap was left. Fields could also end up
-    just under it. Both rules are on for Android only: on the iPhone simulator, following the same figures scrolled Remarks out of sight, so the iPhone keeps V14.4's behaviour.
+    just under it. Remarks also went out of sight on the iPhone simulator that day; the reason first given here was wrong, see "A late keyboard" below.
   - **The test runner** now empties the browser's storage before each suite, so suites pass in any order.
 - **"Newest edit wins"** (B10) is the PM's pick for step 1b, still open to the owner's veto (22 Dec). 1b stays unbuilt until after step 2.
 - **Step 2, second round** (the owner's notes, 22 Dec; on `feature/android`, not pushed or released). Tests first, each seen to fail:
@@ -348,3 +348,14 @@ No spending data in this file: no amounts, places or entries from the real ledge
   - **Android 14** (image downloaded with the owner's yes, 1.5 GB): "YumTum Android 14". It has the Chrome it came with (113), which can't hear Back, so the Back suites are left out there.
   - **Comments:** where the phones differ, they now start with "iPhone:" or "Android:".
   - **The runner** uses a test phone that's already open, closes only its own tabs, and gives up after 150 s if another app is in front.
+- **Step 2, third round: a second pair of eyes** (22 Dec; same branch, not pushed or released). An agent read the code for Android problems (the owner's go-ahead for agents);
+  each claim was then tried on the phone, and only what the phone confirmed was changed:
+  - **Fixed:** turning the phone with the keyboard up; a phone with its own or a floating keyboard (no empty space is kept any more); the amount's key says Done instead of
+    jumping past the type; two quick swipes in the screenshots left the site; the address bar redrew an open trend; a blue flash on taps; the home-screen icon now fills Android's shapes.
+  - **Not a problem here:** large system text doesn't push the dock off (the page keeps its width), and a name redrawn mid-word keeps every letter (typed on the real keys).
+  - **A late keyboard, live since before V14.4, iPhones too:** the field was scrolled into view 350 ms after the tap. A keyboard that came later covered it (in the simulator,
+    617 ms hid Remarks and 346 ms didn't). Now the field is shown when the keyboard arrives or grows. `late-keyboard.test.js` plays both on the Mac.
+  - **A double tap on Save on a slow phone, also live:** the second tap could open something underneath, because the 0.3 s guard counted from when a busy phone handled the
+    tap. It now counts from when the finger tapped.
+  - **Tests:** core 263. Mac Chrome: all 78 runs before the double-tap fix, and the suites with taps again after it. Android 17: all 16 suites, on the last build. Android 14: all but the Back suites,
+    `web-*`, `h1` and `waiting` on the last build (they passed earlier the same day). Safari: the suites this touches, and the real keyboard by hand.
