@@ -282,3 +282,14 @@ No spending data in this file: no amounts, places or entries from the real ledge
   site's two addresses, and with `no-referrer` loading and saving entries didn't tell Google which site they came from. Other sites see only the site's
   address, never page details. The build now stops if this is set back. The app's files are unchanged. No localhost entry is needed on the key: the
   tests use a stand-in or the emulator. Next, the owner limits the key and checks for "Synced" on a phone; if it fails, remove the limit.
+- **The repo is public** (the owner, 22 Dec), and the web key is limited to the site's addresses. The owner's phone synced afterwards.
+- **V14.2 built, not released** (the owner's "proceed with bugs B5,6,7", via the PM): on the local branch `fix/b5-b7`, tests written first.
+  - B5: an older Undo is cleared before the day's new copy counts, when nobody can restore yet. The clean-up afterwards removes older days only.
+  - B6: a phone renews its turn while it copies, and steps aside if the other phone takes over or finishes first.
+  - B7: the restore script removes months the backup doesn't have, after writing the rest. Its test runs on the emulator only and reads no key.
+  - No rules change and no data migration.
+  - Full test run: core 255, rules 91, real SDK 6, restore script 6, Safari 65 of 65 suites, Chrome 65 of 67 at first. The two others (`web-failed`,
+    `web-member`) failed the same way on `main`: the run was split in three, and a suite inherits the last tab of the one before it. In the normal
+    order both pass. See the backlog.
+- **Changelog drafted** (`CHANGELOG.md`, the owner's request): one file at the root for V1 onward. V1 to V3.5 come from the first session's own messages on
+  the owner's Mac. Open: whether the old `docs/v*.md` files move to `docs/archive/`.

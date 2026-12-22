@@ -10,7 +10,7 @@ Everything runs on made-up data. No test touches the live database.
 | Security rules and the real Firebase SDK | see below | Java 21 |
 
 ```bash
-npx firebase emulators:exec --only firestore --project demo-yumtum "node tests/rules.test.mjs && node tests/web-emulator.test.mjs"
+npx firebase emulators:exec --only firestore --project demo-yumtum "node tests/rules.test.mjs && node tests/web-emulator.test.mjs && node tests/restore-script.test.mjs"
 ```
 
 ## What covers what
@@ -23,6 +23,7 @@ npx firebase emulators:exec --only firestore --project demo-yumtum "node tests/r
 - **`layout`, `sheet`, `design`:** nothing scrolls sideways, the Add sheet fits, and colours have enough contrast.
 - **`hunt-*`:** six bugs from the pre-launch hunt, one file each, so they can't return.
 - **`rules.test.mjs`:** who can read and write what. **`web-emulator.test.mjs`:** saves through the real SDK.
+  **`restore-script.test.mjs`:** putting a computer backup back.
 
 The same file can run more than once, at different sizes or in dark mode. `SUITES` in `.audit/run.mjs` lists every run.
 

@@ -19,7 +19,7 @@ The app (code) and the ledger (data) are separate. An update replaces the code. 
 
 ## If an update goes wrong
 - **The code:** Firebase keeps every earlier release. Roll back in the console (Hosting → Release history → the previous one → Rollback), or tell me and I'll run it. It takes a minute and doesn't touch the data.
-- **The data:** the app's own Backup and restore (Settings) goes back to the end of the previous day, and the Mac backups go back further (`scripts/migrate-firebase.mjs <folder> --write --force`, only on purpose).
+- **The data:** the app's own Backup and restore (Settings) goes back to the end of the previous day, and the Mac backups go back further (`scripts/migrate-firebase.mjs <folder> --write --force`, only on purpose: it also removes months added since that backup, so take a fresh backup and do a dry run with `--force` first).
 - **The rules:** an earlier `firestore.rules` from git, built (`node build.mjs` writes `firestore.deploy.rules` from `members.json`) and deployed again.
 
 ## Other things worth knowing

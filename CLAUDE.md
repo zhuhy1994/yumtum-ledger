@@ -63,7 +63,7 @@ Mac, which is never pushed.
   Firebase stand-in (`.audit/fb-mock.js`), never the live database.
 - **CI:** `.github/workflows/build.yml` installs, runs the core tests and builds on every push. It deploys nothing and has no secrets.
 - **Rules and real-SDK tests (emulator):** set `JAVA_HOME` to the JDK 21 in `~/.local/jdk`, then
-  `npx firebase emulators:exec --only firestore --project demo-yumtum "node tests/rules.test.mjs && node tests/web-emulator.test.mjs"`
+  `npx firebase emulators:exec --only firestore --project demo-yumtum "node tests/rules.test.mjs && node tests/web-emulator.test.mjs && node tests/restore-script.test.mjs"`
 - **Local preview:** `python3 -m http.server 8765 --bind 127.0.0.1` in the repo, then open http://127.0.0.1:8765/.audit/preview.html.
 - **Site preview** (V14): `node build.mjs` writes a test copy of the whole site to `.audit/site/`, with the Firebase stand-in.
   Serve the repo (above) and open http://127.0.0.1:8765/.audit/site/?web=1 for the welcome card, and `.audit/site/demo/` for

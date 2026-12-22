@@ -84,6 +84,7 @@ const SUITES = {
   "v136-320": { file: "tests/v136.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", w: 320, h: 700, touch: true },
   "web-private": { file: "tests/web.test.js", page: "site/index.html", query: "web=1&seed=../seed-rc.json&now=2026-11-13&fbuser=stranger", w: 402, h: 874, touch: true },
   "v126b-402": { file: "tests/v126b.test.js", query: "seed=seed-rc.json&now=2026-12-02", w: 402, h: 874, touch: true },
+  "v142-402": { file: "tests/v142.test.js", query: "seed=seed-rc.json&now=2026-11-13", w: 402, h: 874, touch: true },
   "v126-320": { file: "tests/v126.test.js", query: "seed=seed-rc.json&now=2026-11-13", w: 320, h: 700, touch: true },
   "demo-390": { file: "tests/demo.test.js", page: "index-demo.html", query: "", w: 390, h: 844, touch: true },
   "demo-320": { file: "tests/demo.test.js", page: "index-demo.html", query: "", w: 320, h: 700, touch: true },

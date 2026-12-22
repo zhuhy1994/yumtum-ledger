@@ -684,7 +684,8 @@
     const m = /^(\d{4}-\d{2}-\d{2}|undo)~(months~\d{4}-\d{2}|config~settings|config~weeks)$/.exec(id || "");
     return m ? { day: m[1], path: m[2].replace("~", "/") } : null;
   }
-  const backupPrune = (ids, keepDay) => ids.filter((id) => id !== "meta" && !id.startsWith(keepDay + "~"));
+  // the older days' copies. Never an Undo (V14.2): the other phone may have restored in the meantime
+  const backupPrune = (ids, keepDay) => ids.filter((id) => ISO_DAY.test(id.split("~")[0]) && !id.startsWith(keepDay + "~"));
   // An entry found in two months (a move whose second write never landed) counts once: in the month its date says.
   function dedupeMonths(months) {
     const where = {};

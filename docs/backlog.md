@@ -7,13 +7,8 @@ Sources: the two retired helper sessions of 14 and 15 Dec (code audit, UX analys
 builder's own records. Items marked **checked** were looked at again in the code on 20 Dec.
 
 ## Bugs (none loses data in normal use)
-- **B5, checked:** the daily backup clean-up deletes every `undo~` copy. A restore made on the other phone at that moment
-  could lose its Undo. (`Core.backupPrune`)
-- **B6:** two phones can start the daily backup at once. The second is refused and logged; nothing is lost.
-- **B7, checked:** `scripts/migrate-firebase.mjs --force` leaves months that aren't in the backup, although
-  `docs/releasing.md` gives it as the way to restore.
 - **B8, checked:** a note's `by` isn't tied to the signed-in account in `firestore.rules`.
-- B1 to B4 were fixed in V13.6.
+- B1 to B4 were fixed in V13.6. B5 to B7 are fixed in V14.2 (22 Dec, on the local branch `fix/b5-b7`, not released yet).
 
 ## Decisions for the owner
 - **Recovery:** the paid plan with point-in-time recovery, or a scheduled weekly Mac backup.
@@ -50,6 +45,8 @@ builder's own records. Items marked **checked** were looked at again in the code
   a release.
 
 ## Small fix for the next change
+- **Test suites share the browser's storage.** The app remembers the last tab, so `web-failed` and `web-member` fail if they run after a suite that ends
+  on Settings. The normal order is fine. Clear the storage before each suite in `.audit/run.mjs`, so runs can be split safely.
 - **The build doesn't clear old screenshots** from `public/shots/`. V14.1 deployed the retired Settings shot until it was deleted by hand and
   the site deployed again. `build.mjs` should empty the folder before copying.
 

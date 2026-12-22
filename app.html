@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="YumTum">
 <meta name="theme-color" content="#1E7A4C" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<meta name="yumtum-version" content="V14.1">
+<meta name="yumtum-version" content="V14.2">
 <!--TAGS-->
 <title>YumTum</title>
 <style>
@@ -981,7 +981,7 @@ const clone = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)
 // "Attempted to assign to readonly property" (the V11.6/11.7 week move failed exactly there, after the answer).
 // The page always works on its own copy, taken the moment a document arrives.
 const own = (v) => clone(v);
-const APP_VERSION = "14.1"; // also in <meta name="yumtum-version">; shown at the foot of Settings, sent with each note
+const APP_VERSION = "14.2"; // also in <meta name="yumtum-version">; shown at the foot of Settings, sent with each note
 const PENDING_KEY = "yumtum-pending-v8";
 const SAVE_SHOW_AFTER = 2; // failed saves in a row before the pill says so
 // A short trace of week moves and save errors, kept in the ledger's own db (diag/weekmove) so a failure on a phone can be read.
@@ -1253,38 +1253,64 @@ const Store = {
     for (const p of ["config/settings", "config/weeks"]) { const d = await this.db.doc(p).get(); if (d.exists) out.push([p, own(d.data())]); }
     return out;
   },
+  // One phone keeps the day's copy (V14.2): it holds a lease on backup/meta, renewed while it copies. If the other phone
+  // takes over, or its copy gets in first, this one steps aside and uses that copy; that isn't an error.
   async takeBackup(today) {
     const metaRef = this.db.doc("backup/meta"), read = async () => { const m = await metaRef.get(); return m.exists ? own(m.data()) : null; };
+    const hold = async () => { // take the lease or renew it; false while the other phone has it
+      if (typeof metaRef.acquire !== "function") return true;
+      try { return (await metaRef.acquire({ holder: DEVICE, ttlMs: 20000 })).acquired; }
+      catch (e) { if (e && /capability_removed|capability_disabled|transform_error/.test(e.code)) return true; throw e; }
+    };
     let meta = await read();
-    if (Core.backupDue(meta, today)) { // only then take the lease (it would hold up the other phone's first save), and look again
-      // while the other phone holds it (taking its copy), stop waiting as soon as that copy is in
-      for (let i = 0; i < 40; i++) {
-        let r; try { r = typeof metaRef.acquire === "function" ? await metaRef.acquire({ holder: DEVICE, ttlMs: 20000 }) : { acquired: true }; }
-        catch (e) { if (e && /capability_removed|capability_disabled|transform_error/.test(e.code)) break; throw e; }
-        if (r.acquired) break;
-        await new Promise((ok) => setTimeout(ok, 500));
-        meta = await read(); if (!Core.backupDue(meta, today)) break;
-        if (i === 39) throw { code: "unavailable", message: "backup lease busy" };
-      }
+    // only a copy that's due takes the lease (it would hold up the other phone's first save). While the other phone holds
+    // it, stop waiting as soon as its copy is in
+    for (let i = 0; Core.backupDue(meta, today); i++) {
+      if (i === 40) throw { code: "unavailable", message: "backup lease busy" };
+      if (await hold()) {
+        meta = await read(); const want = Core.backupDue(meta, today); if (!want) break;
+        const next = await this.copyDay(want, today, metaRef, async () => (await hold()) && Core.backupDue(await read(), today) === want);
+        if (next) { meta = next; break; }
+      } else await new Promise((ok) => setTimeout(ok, 500));
       meta = await read();
     }
-    const want = Core.backupDue(meta, today);
-    if (want) {
-      const docs = await this.readAll();
-      const copy = async () => { for (const [path, doc] of docs) await this.db.doc("backup/" + Core.backupId(want, path)).set({ path, day: want, doc }); };
-      const dropJournal = async () => { for (const d of (await this.db.collection("snap").get()).docs) await this.db.doc("snap/" + d.id).delete(); };
-      try { await copy(); } catch (e) { if (!(e && e.code === "quota_exceeded")) throw e; await dropJournal(); await copy(); } // room first, if storage is full
-      // taken after a save today (a first try that failed, or the other phone's early save): it holds some of today, so it says when
-      const since = new Date(today + "T00:00:00").toISOString(), late = docs.some(([p, d]) => p.startsWith("months/") && (d.entries || []).some((e) => (e.u || "") >= since));
-      const next = { day: want, at: nowIso(), by: ME, paths: docs.map(([p]) => p), n: docs.reduce((n, [p, d]) => n + (p.startsWith("months/") ? (d.entries || []).length : 0), 0), late };
-      await metaRef.set(next); this.bmeta = next; // the new copy counts only once it is complete
-      // only that day is kept: older copies, an older undo copy, and the daily journal of V8 to V12.5 (snap/)
-      // the clean-up runs on its own: the day's first save waits only for the copy
-      (async () => { for (const id of Core.backupPrune((await this.db.collection("backup").get()).docs.map((d) => d.id), want)) await this.db.doc("backup/" + id).delete(); await dropJournal(); })().catch(() => {});
-      Diag.add("backup", { day: want, docs: docs.length, late });
-    } else this.bmeta = meta;
+    this.bmeta = meta;
     this.backedUp = today; this.backupErr = null;
     if (view.tab === "settings" && view.setPage === "backup") renderSettings();
+  },
+  // The copy itself. mine() renews the lease and says whether this copy is still wanted. Returns the new meta, or null if
+  // the other phone has taken over.
+  async copyDay(want, today, metaRef, mine) {
+    let turn = Date.now();
+    const [docs, old] = await Promise.all([this.readAll(), this.db.collection("backup").get().then((c) => c.docs.map((d) => d.id))]);
+    const copy = async () => {
+      for (const [path, doc] of docs) {
+        if (Date.now() - turn > 5000) { if (!(await mine())) return false; turn = Date.now(); }
+        await this.db.doc("backup/" + Core.backupId(want, path)).set({ path, day: want, doc });
+      }
+      return true;
+    };
+    const dropJournal = async () => { for (const d of (await this.db.collection("snap").get()).docs) await this.db.doc("snap/" + d.id).delete(); };
+    let whole;
+    try {
+      try { whole = await copy(); } catch (e) { if (!(e && e.code === "quota_exceeded")) throw e; await dropJournal(); whole = await copy(); } // room first, if storage is full
+    } catch (e) { // refused because the other phone's copy is already in (the rules lock it)? Then ours isn't needed
+      const m = await metaRef.get(); if (m.exists && !Core.backupDue(own(m.data()), today)) return null;
+      throw e;
+    }
+    if (!whole || !(await mine())) return null;
+    // An older Undo ends with its day. It goes before the new copy counts: until then nobody can restore (see restore), so
+    // this can't remove the Undo of a restore made today
+    await Promise.all(old.filter((id) => id.startsWith("undo~")).map((id) => this.db.doc("backup/" + id).delete().catch(() => {})));
+    // taken after a save today (a first try that failed, or the other phone's early save): it holds some of today, so it says when
+    const since = new Date(today + "T00:00:00").toISOString(), late = docs.some(([p, d]) => p.startsWith("months/") && (d.entries || []).some((e) => (e.u || "") >= since));
+    const next = { day: want, at: nowIso(), by: ME, paths: docs.map(([p]) => p), n: docs.reduce((n, [p, d]) => n + (p.startsWith("months/") ? (d.entries || []).length : 0), 0), late };
+    await metaRef.set(next); // the new copy counts only once it is complete
+    // only that day is kept: older copies go, and the daily journal of V8 to V12.5 (snap/)
+    // the clean-up runs on its own: the day's first save doesn't wait for it
+    (async () => { for (const id of Core.backupPrune(old, want)) await this.db.doc("backup/" + id).delete(); await dropJournal(); })().catch(() => {});
+    Diag.add("backup", { day: want, docs: docs.length, late });
+    return next;
   },
   // Before a restore: this phone's saves are all out (so none lands on top of it, and the undo copy has them).
   // false if one can't go out now (offline): nothing is restored then.
