@@ -5,7 +5,7 @@
      this file only asks. Each person keeps the id their entries already carry (config/people maps email to id).
    - Any other Google account: "This YumTum is private", with nothing read.
    - Anyone (V14): "Try the demo" opens /demo/, the V14 demo (demo.js), a page of its own that never loads Firebase;
-     "View screenshots" shows the demo in a full-screen gallery.
+     "View screenshots" shows the demo in a full-screen gallery; "See the code on GitHub" (V14.3) opens the public repo.
    Tests: tests/web.test.js on .audit/index-web.html and .audit/site/ (.audit/fb-mock.js stands in for Firebase). */
 (() => {
   "use strict";
@@ -22,14 +22,16 @@
   const W = (window.YumTumWeb = { email: null, demo: false, signOut: () => {} });
 
   /* ---------- the gate ---------- */
+  const REPO = "github.com/zhuhy1994/yumtum-ledger"; // the public code, shown as written here
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  const css = `#gate{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px calc(20px + env(safe-area-inset-bottom,0px));background:var(--bg,#f6f5f1);overflow-y:auto}
+  const css = `#gate{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;padding:24px 16px calc(20px + env(safe-area-inset-bottom,0px));background:var(--bg,#f6f5f1);overflow-y:auto}
 #gate[hidden]{display:none}
-#gate .gfoot{width:100%;max-width:330px;margin:22px 0 0;text-align:center;font-size:11.5px;line-height:1.55;color:var(--ink-2,#5f6862)}
+#gate::before,#gate::after{content:"";margin:auto} /* centred, and on a short screen the top can still be scrolled to */
+#gate .gfoot{width:100%;max-width:330px;margin:22px 0 0;text-align:center;font-size:13px;line-height:1.5;color:var(--ink-2,#5f6862)}
 #gate .gfoot p{margin:0;font-size:inherit;line-height:inherit;color:inherit} /* not the card's 15 px #gate p */
 #gate .gfoot p+p{margin-top:6px}
 #gate .gfoot hr{width:40px;border:0;border-top:1px solid var(--line-2,#d4d8d4);margin:0 auto 10px}
-#gate .gfoot .c{font-size:12px;letter-spacing:.04em;font-variant-caps:small-caps;font-weight:600;color:var(--ink,#1a1a1a);margin-bottom:6px}
+#gate .gfoot .c{font-size:13px;letter-spacing:.04em;font-variant-caps:small-caps;font-weight:600;color:var(--ink,#1a1a1a);margin-bottom:6px}
 #gate .gcard{width:100%;max-width:380px;background:var(--surface,#fff);border-radius:24px;padding:28px 22px;box-shadow:var(--lift,0 8px 30px rgba(0,0,0,.08));text-align:center}
 #gate .glogo{display:block;width:64px;height:64px;margin:0 auto 12px}
 #gate .glogo .bg{fill:#1E7A4C}
@@ -41,12 +43,13 @@
 :root[data-theme="dark"] #gate .glogo .eye{fill:#1E7A4C}
 #gate h1{margin:0 0 6px;font-size:30px;font-weight:700;letter-spacing:-.01em;color:var(--ink,#1a1a1a)}
 #gate h1 span{color:var(--accent,#1f7a4d)}
-#gate p{margin:0 0 18px;color:var(--ink-2,#555);font-size:15px;line-height:1.45}
+#gate p{margin:0 0 18px;color:var(--ink-2,#555);font-size:15px;line-height:1.45;text-wrap:balance}
 #gate .gbtns{display:flex;flex-direction:column;gap:10px}
-#gate .gbtns .btn{min-height:48px;width:100%;justify-content:center;font-size:16px;text-decoration:none;box-sizing:border-box}
+#gate .gbtns .btn{display:flex;align-items:center;min-height:48px;width:100%;justify-content:center;font-size:16px;text-decoration:none;box-sizing:border-box}
 #gate .gbtns .btn.gquiet{background:transparent;border-color:transparent;color:var(--ink-2,#555);font-weight:600}
 #gate .gnote{margin:16px 0 0;font-size:13px;color:var(--ink-2,#666)}
 #gate .gnote b{display:block;color:var(--ink,#1a1a1a);font-weight:600}
+#gate .gnote .gaddr{display:block;overflow-wrap:anywhere}
 #gate .gwho{font-weight:600;color:var(--ink,#1a1a1a);overflow-wrap:anywhere}
 #shots{position:fixed;inset:0;z-index:120;display:flex;flex-direction:column;background:var(--bg,#f6f5f1);overflow:hidden;padding:calc(8px + env(safe-area-inset-top,0px)) 16px calc(12px + env(safe-area-inset-bottom,0px))}
 #shots[hidden]{display:none}
@@ -74,11 +77,12 @@
     // V14: on every card a visitor can see the app without signing in: the screenshots, or the demo at /demo/
     // (the main button, unless the card is about trying again), and signing in, for the two owners only, is quiet and last
     const tryBtn = (main) => `<a class="btn${main ? " primary" : ""}" href="demo/" data-g="try">Try the demo</a>`, tryA = tryBtn(false), shotsB = `<button type="button" class="btn" data-g="shots">View screenshots</button>`;
+    const codeA = `<a class="btn" href="https://${REPO}" target="_blank" rel="noopener" data-g="code">See the code on GitHub</a>`;
     const body = {
-      out: `<p>Our shared food and drinks ledger.</p><div class="gbtns">${tryBtn(true)}${shotsB}<button type="button" class="btn gquiet" data-g="signin">Sign in with Google</button></div>
-        <p class="gnote"><b>Only the owners can sign in.</b>Try the demo with sample data, or view screenshots of the app.</p>`,
+      out: `<p>A food and drinks budget app, used every day.</p><div class="gbtns">${tryBtn(true)}${shotsB}${codeA}<button type="button" class="btn gquiet" data-g="signin">Sign in with Google</button></div>
+        <p class="gnote"><b>Only the owners can sign in.</b>The code is public at <span class="gaddr">${REPO}</span></p>`,
       checking: `<p>Signing in…</p>`,
-      private: `<p>This YumTum is private.<br><span class="gwho">${esc(info)}</span> is not an authorised account.</p><div class="gbtns">${tryBtn(true)}${shotsB}<button type="button" class="btn" data-g="signout">Sign out</button></div>`,
+      private: `<p>This YumTum is private.<br><span class="gwho">${esc(info)}</span> is not an authorised account.</p><div class="gbtns">${tryBtn(true)}${shotsB}${codeA}<button type="button" class="btn" data-g="signout">Sign out</button></div>`,
       offline: `<p>Can't connect right now.<br>Check your connection and try again.</p><div class="gbtns"><button type="button" class="btn primary" data-g="retry">Try again</button>${tryA}</div>`,
       failed: `<p>Can't connect right now.<br>Check your connection and try again.</p><div class="gbtns"><button type="button" class="btn primary" data-g="signin">Try again</button>${tryA}</div>`,
     }[state];

@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="YumTum">
 <meta name="theme-color" content="#1E7A4C" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<meta name="yumtum-version" content="V14.2">
+<meta name="yumtum-version" content="V14.3">
 <!--TAGS-->
 <title>YumTum</title>
 <style>
@@ -981,7 +981,7 @@ const clone = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)
 // "Attempted to assign to readonly property" (the V11.6/11.7 week move failed exactly there, after the answer).
 // The page always works on its own copy, taken the moment a document arrives.
 const own = (v) => clone(v);
-const APP_VERSION = "14.2"; // also in <meta name="yumtum-version">; shown at the foot of Settings, sent with each note
+const APP_VERSION = "14.3"; // also in <meta name="yumtum-version">; shown at the foot of Settings, sent with each note
 const PENDING_KEY = "yumtum-pending-v8";
 const SAVE_SHOW_AFTER = 2; // failed saves in a row before the pill says so
 // A short trace of week moves and save errors, kept in the ledger's own db (diag/weekmove) so a failure on a phone can be read.
@@ -2745,7 +2745,7 @@ function renderSettings() {
   const bm = Store.bmeta, fbOpen = (Store.feedback || []).filter((x) => x.status !== "done").length;
   if (window.YumTumWeb && YumTumWeb.email) h += `<div class="card"><h2>Account</h2><div class="vrow"><div style="min-width:0;overflow-wrap:anywhere">Signed in as <b>${esc(YumTumWeb.email)}</b></div><button type="button" class="btn" data-act="signout">Sign out</button></div></div>`;
   h += `<div class="card setlinks">${link("backup", "Backup and restore", bm && bm.day ? `end of ${dayName(bm.day)}` : "")}${link("report", "Report bugs and ideas", Store.feedback ? (fbOpen ? `${fbOpen} open` : "None open") : "")}</div>`;
-  h += `<p class="muted appver" style="text-align:center;font-size:12px;margin:14px 0 0">YumTum V${APP_VERSION}</p>`;
+  h += `<p class="muted appver" style="text-align:center;font-size:13px;margin:14px 0 0">YumTum V${APP_VERSION}</p>`;
   h += `</div>`;
   $("#main").innerHTML = h;
   keep();

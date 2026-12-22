@@ -7,6 +7,15 @@ entry. Skipped numbers (such as V13.3) were never released.
 The app was called Makan Ledger until V13. V1 to V12.6 ran as a private page inside the Claude app.
 Some versions have longer notes in [`docs/archive/`](docs/archive/).
 
+## Unreleased: V14.3, the code is one tap away
+
+**The welcome page links to this repo,** so anyone who opens the app from a shared address can find the code too.
+
+- The private page, shown to accounts that aren't members, has the same link.
+- The first line now says what the app is: a food and drinks budget app, used every day.
+- The licence note and the version number in Settings are easier to read.
+- On a short screen, the top of the welcome page can always be scrolled to.
+
 ## V14.2 (22 Dec 2026): safer backups
 
 **The daily backup and Undo restore no longer trip over each other** when two phones are in use at the same moment.

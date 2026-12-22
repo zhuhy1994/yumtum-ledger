@@ -14,7 +14,7 @@
     t("O-" + n, `${n}: no weeks, period box or budget card`, !shown("#weeks") && !shown("#weekinfo") && !shown("#budget"), ["#weeks", "#weekinfo", "#budget"].map(shown));
     t("M-" + n, `${n}: the month line stays, with its arrows`, shown("#mlabel") && /November 2026/.test($("#mlabel").textContent) && shown("#prev") && shown("#next"));
   }
-  t("V1", "the foot of Settings says YumTum V14.2", (($(".appver") || {}).textContent || "") === "YumTum V14.2" && document.querySelector('meta[name="yumtum-version"]').content === "V14.2", ($(".appver") || {}).textContent);
+  t("V1", "the foot of Settings says YumTum V14.3, at 13 px or more", (($(".appver") || {}).textContent || "") === "YumTum V14.3" && parseFloat(getComputedStyle($(".appver")).fontSize) >= 13 && document.querySelector('meta[name="yumtum-version"]').content === "V14.3", ($(".appver") || {}).textContent);
   $("#prev").click(); await wait(250);
   t("M2", "the month arrows still change the month off the Log", /October 2026/.test($("#mlabel").textContent) && !shown("#budget"), $("#mlabel").textContent);
   await tab("log");
