@@ -359,3 +359,12 @@ No spending data in this file: no amounts, places or entries from the real ledge
     tap. It now counts from when the finger tapped.
   - **Tests:** core 263. Mac Chrome: all 78 runs before the double-tap fix, and the suites with taps again after it. Android 17: all 16 suites, on the last build. Android 14: all but the Back suites,
     `web-*`, `h1` and `waiting` on the last build (they passed earlier the same day). Safari: the suites this touches, and the real keyboard by hand.
+- **V14.5 released** (the owner's go-ahead via the PM, 22 Dec, after signing in, saving and syncing on their own Android phone): the three Android rounds above. Hosting only: no
+  rules change. Mac backup taken first.
+  - **Status bar** (the PM's call): brand green on the main screens; behind a sheet or a question it dims with the page. Android only, read off the phone's screen in the tests. In dark mode
+    Chrome uses its own dark grey, so nothing glows.
+  - **Tests:** core 263, rules 91, real SDK 6, restore script 6. Mac Chrome 78 of 78, Safari 73 of 73, Android 17 16 of 16, Android 14 14 of 14 (one check there had too tight a limit for
+    its dark grey; corrected and passed on both phones).
+  - The live site matches the build file for file (18 files).
+  - **README:** the PM approved one edit for this release: the Testing section's numbers, and a line on the Android phones.
+  - **Owed:** the owner checks "Synced" and V14.5 in Settings on both phones, and Add to Home Screen on Android.
