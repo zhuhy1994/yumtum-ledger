@@ -1,4 +1,4 @@
-// V15 (written before the fix): a keyboard that takes its time. Up to V14.4 the field was scrolled into view 350 ms after the tap;
+// V14.5 (written before the fix): a keyboard that takes its time. Up to V14.4 the field was scrolled into view 350 ms after the tap;
 // on an iPhone whose keyboard came later than that, Remarks stayed behind it (seen in the simulator: 617 ms hidden, 346 ms fine).
 // A computer has no on-screen keyboard, so this plays one: the visible area shrinks, early or late, as Safari reports it.
 (async () => {

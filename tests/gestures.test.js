@@ -1,4 +1,4 @@
-// V15 (written before the fix): Android's two ways round, swiping and the three buttons. Only on the Android phone:
+// V14.5 (written before the fix): Android's two ways round, swiping and the three buttons. Only on the Android phone:
 //   node .audit/run.mjs --android gestures                 swiping (Back from either side, Home from the bar at the foot)
 //   node .audit/run.mjs --android --nav buttons gestures   three buttons at the foot
 // Google's rule: nothing to drag inside the Back zones (30 px a side), nothing to tap under the bar at the foot.

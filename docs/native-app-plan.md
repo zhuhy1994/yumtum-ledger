@@ -78,8 +78,8 @@ Each step has its own branch, with tests first. Nothing is released without the 
 1. **Waiting entries.**
    - **1a, live in V14.4:** the app asks the browser to protect its storage, and says so when a change can't be kept on the phone.
    - **1b, scoped below, not built:** opening offline while signed in. It waits until after step 2 (the PM, 22 Dec).
-2. **Android, on `feature/android`:** `node .audit/run.mjs --android` runs the suites on an Android 17 emulator, and on Android 14 with `--device android-14`.
-   Back (button and swipe), the keyboard, the dock and the bubbles are fixed there. Still to do: Add to Home Screen and Google sign-in on the owner's phone.
+2. **Android, live in V14.5:** `node .audit/run.mjs --android` runs the suites on an Android 17 emulator, and on Android 14 with `--device android-14`.
+   Back (button and swipe), the keyboard, the dock and the bubbles are fixed there. Google sign-in, saving and syncing work on the owner's own Android phone (22 Dec). Still to do there: Add to Home Screen.
 3. **The Capacitor apps:** projects, then free builds on the owner's devices and on emulators. Sign in with Apple, a privacy policy page and data
    deletion are prepared, so the stores need only the fee and the form.
 

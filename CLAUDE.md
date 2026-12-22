@@ -61,7 +61,7 @@ Mac, which is never pushed.
 - **Browser tests:** `node .audit/run.mjs` runs every suite in headless Chrome (about 12 minutes; set `CHROME` if it's installed somewhere unusual); `node .audit/run.mjs h1 v137-390`
   runs just those. Suites are listed in `SUITES` in `.audit/run.mjs`. Test pages use a fake db (`.audit/fake-db.js`) or a
   Firebase stand-in (`.audit/fb-mock.js`), never the live database.
-- **Android phone (V15):** `node .audit/run.mjs --android` runs the suites a real phone can answer differently, in Chrome on an Android emulator, with
+- **Android phone (V14.5):** `node .audit/run.mjs --android` runs the suites a real phone can answer differently, in Chrome on an Android emulator, with
   real taps, the real keyboard and the real Back; it covers swiping, the three buttons and a 360-wide phone. Add suite names to pick, `--window` to watch, or
   `--device android-14` for the older phone. `.audit/android.mjs` makes the phones from Android Studio's SDK, sets them up so nothing pops up over the page, and
   starts and stops them (one you opened yourself is used, and left open). No Google account goes on them.
@@ -86,7 +86,7 @@ Mac, which is never pushed.
 ## Versions and branches
 - **Version:** `APP_VERSION` in `app.html`, plus `<meta name="yumtum-version">` in the head. Both are shown at the foot of
   Settings and sent with each note. What changed in each version is in `CHANGELOG.md`; the older, longer notes are in `docs/archive/`.
-- **Live:** V14.4 (22 Dec 2026), on `main`.
+- **Live:** V14.5 (22 Dec 2026), on `main`.
 - **Branches:** `main` is on GitHub. One branch per piece of work, merged into `main` only for a release the owner approved.
   The branches and commits named in `docs/pm-log.md` up to 21 Dec 2026 aren't on GitHub: `main` was restarted as one clean commit on
   22 Dec, before going public. The old history is only on the owner's Mac, and is never pushed.

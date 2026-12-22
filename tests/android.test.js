@@ -1,4 +1,4 @@
-// V15 (written before the fixes): the rest of what an Android phone does differently: turning it with the keyboard up, no
+// V14.5 (written before the fixes): the rest of what an Android phone does differently: turning it with the keyboard up, no
 // on-screen keyboard at all, the keyboard's action key, the address bar, the flash on a tap, and the home-screen icon.
 // Only on the Android phone: node .audit/run.mjs --android android
 (async () => {
@@ -50,7 +50,23 @@
   t("K2", "Done puts the keyboard away and stays on the form", !up() && !!$("#sheet") && !root.classList.contains("kb"), [up(), !!$("#sheet"), root.className]);
   $('#sheetroot [aria-label="Close"]').click(); await wait(500);
 
-  // ---- 4. smaller things
+  // ---- 4. the status bar: brand green, and dimmed with the page behind a sheet or a question, so it never glows above them
+  const dims = [["green", 1], ["a sheet", 0.6], ["a question over it", 0.6 * 0.65]], near = (a, b) => a.every((v, i) => Math.abs(v - b[i]) <= 6);
+  try {
+    for (const [mode, base] of [["light", [30, 122, 76]], ["dark", null]]) {
+      if (mode === "dark") { await phone("night", true); await until(() => matchMedia("(prefers-color-scheme: dark)").matches); await wait(900); }
+      const want = base && dims.map(([, d]) => base.map((v) => Math.round(v * d))), got = [], look = async () => { await wait(900); got.push(await phone("bar")); };
+      await look(); await tap("#fab"); await look();
+      $("#f-amt").value = "3.30"; $("#f-amt").dispatchEvent(new Event("input", { bubbles: true })); $('#sheetroot [aria-label="Close"]').click(); await until(() => $(".confirm")); await look();
+      $('.confirm [data-c="0"]').click(); await until(() => !$(".confirm")); await look();
+      $('#sheetroot [aria-label="Close"]').click(); await until(() => $(".confirm")); await wait(350); $('.confirm [data-c="1"]').click(); await until(() => !$("#sheet")); await look();
+      if (base) t("T1", "light: the bar is brand green, dims with a sheet, more with a question, and comes back step by step", [0, 1, 2, 1, 0].every((k, i) => near(got[i], want[k])), { got, want });
+      else t("T2", "dark: it's dark at every step and never glows (in a tab, Chrome picks its own dark grey here)", got.length === 5 && got.every((c) => Math.max(...c) <= 48), got);
+      await wait(400);
+    }
+  } finally { await phone("night", false); await until(() => !matchMedia("(prefers-color-scheme: dark)").matches); await wait(600); }
+
+  // ---- 5. smaller things
   t("H1", "a tap flashes no box over charts and switches", /rgba\(0, 0, 0, 0\)|transparent/.test(getComputedStyle($(".wrap")).webkitTapHighlightColor), getComputedStyle($(".wrap")).webkitTapHighlightColor);
   $('[data-tab="summary"]').click(); await wait(500);
   const key = $("#main .legend [data-trend]"); if (key) { key.scrollIntoView({ block: "center" }); await wait(200); key.click(); await wait(700); }

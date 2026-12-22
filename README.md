@@ -110,8 +110,9 @@ The ledger starts in June 2026 (`START` in `app.html`), and amounts show as "$" 
 
 ## Testing
 - **Core tests** run in every build, which stops if one fails. They are the only tests CI runs.
-- **Browser tests:** 67 runs from 42 test files, in headless Chrome, at phone sizes and in light and dark. For V14.2, all 65
-  runs that work in Safari also passed there, on a phone simulator.
+- **Browser tests:** 78 runs from 46 test files, in headless Chrome, at phone sizes and in light and dark. For V14.5, all 73
+  runs that work in Safari also passed there, on a phone simulator, as did 16 suites on an Android 17 emulator and 14 on Android 14.
+- The web app is tested on Android 14 and 17 emulators and on a real Android phone (sign-in and sync).
 - **Security rules** are tested on the Firestore emulator, and saves with the real Firebase SDK.
 - [`tests/README.md`](tests/README.md) says what covers what.
 

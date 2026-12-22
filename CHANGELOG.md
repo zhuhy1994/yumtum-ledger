@@ -13,8 +13,18 @@ Some versions have longer notes in [`docs/archive/`](docs/archive/).
 stay one codebase.
 
 1. Protect entries that haven't synced yet, so the phone can't clear them. Done in V14.4, where the browser allows it.
-2. Fix and test the web app on Android, starting with the Back button and the keyboard.
+2. Fix and test the web app on Android, starting with the Back button and the keyboard. Done in V14.5.
 3. Build the two app projects and test them on emulators and phones before release.
+
+## V14.5 (22 Dec 2026): at home on Android
+
+**YumTum is now tested and fixed on Android, with both navigation styles:** swiping and the three buttons. Back closes one thing
+at a time, and leaves the app only when nothing is open.
+
+- On every phone: a keyboard that's slow to appear no longer covers the field you tapped, and a double tap on Save no longer opens
+  something underneath on a slow phone.
+- "Bites" stays in its row on phones from 360 wide.
+- The tests now run on Android 14 and 17 emulators too. Android 14's own Chrome is too old to hear Back, so Back is tested on 17.
 
 ## V14.4 (22 Dec 2026): entries waiting to sync
 

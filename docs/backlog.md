@@ -46,13 +46,12 @@ builder's own records. Items marked **checked** were looked at again in the code
 - **Future releases work on both** (the owner, 20 Dec 2026). Since 22 Dec the goal is an iOS and Android app to show, built with Capacitor; the
   steps are in `docs/native-app-plan.md`.
 - **Opening offline while signed in** (step 1b): scoped there, not built. It waits until after the Android step, and goes with B10.
-- **What the tests cover today:** Chrome on the Mac at phone sizes, Safari in the iPhone simulator, and (V15) Chrome on an Android 17 emulator: Back, the keyboard,
+- **What the tests cover today:** Chrome on the Mac at phone sizes, Safari in the iPhone simulator, and (V14.5) Chrome on Android 14 and 17 emulators: Back, the keyboard,
   everyday use, the welcome page and the demo.
-- **To do on Android:** Add to Home Screen and Google sign-in, on the owner's own phone (the emulators have no account).
+- **To do on Android:** Add to Home Screen, on the owner's own phone. Sign-in and syncing work there (22 Dec).
 - **Known limit:** Chrome before 126 (2024) can't tell a page about Back, so there it still leaves the app. Phones update Chrome by themselves; the native app will
   hear Back its own way.
 
-- **For the owner, from the Android review (22 Dec):** the status bar stays bright green in light mode, also behind an open sheet. Branding, or match the page?
 - **Later, small:** Remarks has word suggestions switched off (`autocomplete="off"`), on both phones; the day strip's blur in the Log costs work on every scroll and barely shows
   (measure on a mid-range phone).
 - **For the native app (step 3):** Back reaches the app before the page there, so `CloseWatcher` won't hear it: call the same closing code from Capacitor's Back event.

@@ -1,4 +1,4 @@
-// V15 (written before the fix): the on-screen keyboard on Android never hides what's being typed or the button that saves it,
+// V14.5 (written before the fix): the on-screen keyboard on Android never hides what's being typed or the button that saves it,
 // and when Back puts the keyboard away the screen goes back to normal, although Android leaves the field selected.
 // Only on the Android phone, with its real keyboard and real taps: node .audit/run.mjs --android keyboard
 (async () => {

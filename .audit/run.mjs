@@ -173,7 +173,7 @@ async function wireInput(page) {
       } else await send("Input.synthesizeScrollGesture", { x, y, yDistance: -dy, speed: 2400, gestureSourceType: "touch" });
     } finally { await send("Runtime.evaluate", { expression: `window.__inputDone(${id})` }); }
   };
-  // V15: a key press as the browser itself gets it (Escape is also what closes things on a computer)
+  // V14.5: a key press as the browser itself gets it (Escape is also what closes things on a computer)
   handlers.__keyReq = async ({ id, key }) => {
     for (const type of ["rawKeyDown", "keyUp"]) await send("Input.dispatchKeyEvent", { type, key, code: key, windowsVirtualKeyCode: { Escape: 27 }[key] });
     await send("Runtime.evaluate", { expression: `window.__inputDone(${id})` });
@@ -193,11 +193,11 @@ async function wireInput(page) {
     window.__key = (key) => new Promise((r) => { const id = ++n; w.set(id, r); window.__keyReq(JSON.stringify({ id, key })); });
     window.__touch = (pts, ms) => go({ kind: "touch", pts, ms }); window.__double = (x, y, ms) => go({ kind: "double", x, y, ms }); window.__scroll = (x, y, dy) => go({ kind: "scroll", x, y, dy }); })();` });
 }
-// V15, on the Android phone only: window.__phone(what) presses the real Back button, or says whether the keyboard is up and
+// V14.5, on the Android phone only: window.__phone(what) presses the real Back button, or says whether the keyboard is up and
 // which app is in front. A test that finds no window.__phone is on a computer or in Safari.
 async function wirePhone({ send, handlers }, phone) {
   handlers.__phoneReq = async ({ id, what, name }) => { // name: a picture's name, or how to swipe
-    let v = null; try { v = what === "back" ? phone.pressBack() : what === "swipe" ? await phone.swipeBack(name) : what === "keyboard" ? phone.keyboardUp() : what === "front" ? phone.inFront() : what === "nav" ? phone.navMode() : what === "rotate" ? phone.rotate(name) : what === "nokeys" ? phone.noKeys(name) : what === "ime" ? phone.actionKey() : what === "enter" ? phone.pressEnter() : what === "top" ? phone.pageTop() : what === "height" ? phone.screenHeight() : what === "shot" ? phone.shot(join(process.env.SHOTS || tmpdir(), name + ".png")) : null; } catch (e) { v = "error: " + e.message; }
+    let v = null; try { v = what === "back" ? phone.pressBack() : what === "swipe" ? await phone.swipeBack(name) : what === "keyboard" ? phone.keyboardUp() : what === "front" ? phone.inFront() : what === "nav" ? phone.navMode() : what === "rotate" ? phone.rotate(name) : what === "nokeys" ? phone.noKeys(name) : what === "ime" ? phone.actionKey() : what === "bar" ? phone.barColour() : what === "night" ? phone.night(name) : what === "enter" ? phone.pressEnter() : what === "top" ? phone.pageTop() : what === "height" ? phone.screenHeight() : what === "shot" ? phone.shot(join(process.env.SHOTS || tmpdir(), name + ".png")) : null; } catch (e) { v = "error: " + e.message; }
     await send("Runtime.evaluate", { expression: `window.__phoneDone(${id}, ${JSON.stringify(v === undefined ? null : v)})` }).catch(() => {});
   };
   await send("Runtime.addBinding", { name: "__phoneReq" });
@@ -206,12 +206,12 @@ async function wirePhone({ send, handlers }, phone) {
 }
 async function runOne(cport, sport, { file, query = "", w, h, dark, touch, script, page: pg = "index-db.html" }, phone) {
   const page = await openPage(cport, phone), { send, errs, handlers } = page;
-  if (phone) { await phone.frontChrome(); await send("Page.bringToFront"); await wirePhone(page, phone); } // V15: a real phone screen: its own size, its own touch
+  if (phone) { await phone.frontChrome(); await send("Page.bringToFront"); await wirePhone(page, phone); } // V14.5: a real phone screen: its own size, its own touch
   else await send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: !!touch });
   await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: dark ? "dark" : "light" }] });
   if (touch && !phone) await send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 2 });
   await wireInput(page);
-  // V15: each suite starts with this browser's storage empty, so suites can run in any order, or split between runs
+  // V14.5: each suite starts with this browser's storage empty, so suites can run in any order, or split between runs
   await send("Storage.clearDataForOrigin", { origin: `http://127.0.0.1:${sport}`, storageTypes: "local_storage,indexeddb" });
   const loaded = new Promise((r) => { handlers.load = r; });
   await send("Page.navigate", { url: `http://127.0.0.1:${sport}/.audit/${pg}${query ? "?" + query : ""}` });
@@ -260,7 +260,7 @@ if (args.includes("--webkit")) {
   }
   srv.close(); process.exit(bad);
 }
-// V15: --android runs the same suites in Chrome on the Android test phone (.audit/android.mjs), with real touches, the real
+// V14.5: --android runs the same suites in Chrome on the Android test phone (.audit/android.mjs), with real touches, the real
 // keyboard and the real Back button. The suite's own width and height are left out: the phone has its own.
 const onPhone = args.includes("--android"), phone = onPhone ? await import("./android.mjs") : null;
 const { srv, port: sport } = await startServer();

@@ -1,4 +1,4 @@
-// V15 (written before the fix): Android's Back button closes what's open, one thing at a time, and only then leaves the app.
+// V14.5 (written before the fix): Android's Back button closes what's open, one thing at a time, and only then leaves the app.
 // On the Android phone (node .audit/run.mjs --android back) it presses the real Back button. On a computer it presses Escape,
 // which the browser sends the same way, so the order is checked in every run. Runs signed in as Alex, or on the welcome page.
 (async () => {
@@ -34,7 +34,9 @@
   await tap($('[data-tab="log"]'));
 
   // ---- 1. the Add sheet
+  const tint = () => $$('meta[name="theme-color"]').map((m) => m.content).join(), tint0 = tint();
   await tap($("#fab")); t("A0", "the Add sheet opens", !!$("#sheet"));
+  if (!phone) t("A0b", "only Android's status bar follows the sheet: elsewhere the colour is left alone", tint() === tint0 && tint0 === "#1E7A4C,#000000", [tint0, tint()]);
   await hideKeys(); await press(); await until(() => !$("#sheet"), 1000);
   t("A1", "Back closes an empty Add sheet and stays in the app", !$("#sheet") && left === 0, [!!$("#sheet"), left]);
   if (!$("#sheet")) await tap($("#fab"));

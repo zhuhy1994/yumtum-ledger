@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="YumTum">
 <meta name="theme-color" content="#1E7A4C" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<meta name="yumtum-version" content="V14.4">
+<meta name="yumtum-version" content="V14.5">
 <!--TAGS-->
 <title>YumTum</title>
 <style>
@@ -105,7 +105,7 @@ mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 1px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:1px solid var(--line-2);background:var(--surface);border-radius:999px;min-height:36px;padding:6px 13px;font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:6px;max-width:100%;color:var(--ink)}
 .chip.snug{padding-left:10px;padding-right:10px} /* packChips: a line a few points short (V13.5) */
-.chips.tight{gap:6px} .chips.tight .chip{font-size:13px;padding-inline:6px;gap:5px} /* packChips: a whole row on a narrow phone (V15) */
+.chips.tight{gap:6px} .chips.tight .chip{font-size:13px;padding-inline:6px;gap:5px} /* packChips: a whole row on a narrow phone (V14.5) */
 .chip small{font-size:13px;color:var(--ink-2);font-variant-numeric:tabular-nums}
 .ncchip .nct{display:grid;text-align:left;line-height:1.15}
 .ncchip .ncn{font-size:12px;font-weight:600;color:var(--ink-2);letter-spacing:.01em}
@@ -652,7 +652,7 @@ html:not(.kb) .sheet > .btnrow:last-child{position:sticky;z-index:3;background:v
    A page that exactly fits isn't a scroll area: touches would pass to the locked page and the host's web view. */
 .sheet::after{content:"";position:absolute;top:0;left:0;width:1px;height:calc(100% + 1px);pointer-events:none;visibility:hidden} /* an empty slot (no week question) leaves no gap */
 .scrim{transition:background-color .28s ease}
-/* Type: the four meals share the first row; the rest pack below. V15: a long word may take a little more than its quarter, so
+/* Type: the four meals share the first row; the rest pack below. V14.5: a long word may take a little more than its quarter, so
    the dots stay on narrower phones; where even that doesn't fit, packChips sets .bare and the dots go */
 .chips.meals{display:grid;grid-template-columns:repeat(4,minmax(max-content,1fr));gap:6px}
 .chips.meals.bare{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -988,7 +988,7 @@ const clone = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)
 // "Attempted to assign to readonly property" (the V11.6/11.7 week move failed exactly there, after the answer).
 // The page always works on its own copy, taken the moment a document arrives.
 const own = (v) => clone(v);
-const APP_VERSION = "14.4"; // also in <meta name="yumtum-version">; shown at the foot of Settings, sent with each note
+const APP_VERSION = "14.5"; // also in <meta name="yumtum-version">; shown at the foot of Settings, sent with each note
 const PENDING_KEY = "yumtum-pending-v8";
 const SAVE_SHOW_AFTER = 2; // failed saves in a row before the pill says so
 // A short trace of week moves and save errors, kept in the ledger's own db (diag/weekmove) so a failure on a phone can be read.
@@ -2368,7 +2368,7 @@ function settleTrend() {
 }
 // redraw the open trend for the new width when the window changes size (rotation, split view)
 let trendResizeT = 0;
-let trendWinW = innerWidth; // only a change of width matters: the browser's bars hiding on a scroll change the height alone (V15)
+let trendWinW = innerWidth; // only a change of width matters: the browser's bars hiding on a scroll change the height alone (V14.5)
 window.addEventListener("resize", () => { if (innerWidth === trendWinW) return; trendWinW = innerWidth; clearTimeout(trendResizeT); trendResizeT = setTimeout(() => { if (view.tab === "summary" && view.trend && $(".trend-scroll")) { trendCW = 0; keepSplitCard(() => renderSummary()); } }, 150); });
 function donut(parts, total, P) {
   const r = 52, C = 2 * Math.PI * r; let off = 0;
@@ -3457,7 +3457,7 @@ function packChips(root) {
     const maxRows = +box.dataset.maxrows || Infinity, rank = box.dataset.pack === "rank" || box.dataset.pack === "order"; // order: in order, like rank, nothing left out
     const items = kids.filter((k) => !k.hidden).map((el, i) => ({ el, i: el.dataset.rank !== undefined ? +el.dataset.rank : i, w: el.getBoundingClientRect().width, pin: el.hasAttribute("data-pin") }))
       .sort((a, b) => a.i - b.i);
-    // V15: "order" bubbles stay on one row, as on a wide phone, if giving up some room does it: snug first, then tight
+    // V14.5: "order" bubbles stay on one row, as on a wide phone, if giving up some room does it: snug first, then tight
     if (box.dataset.pack === "order") {
       const need = () => items.reduce((n, x) => n + x.el.getBoundingClientRect().width, parseFloat(getComputedStyle(box).columnGap) * (items.length - 1));
       if (need() > W) {
@@ -3492,7 +3492,7 @@ function packChips(root) {
 let packT = null;
 addEventListener("resize", () => { clearTimeout(packT); packT = setTimeout(() => packChips(), 120); });
 
-/* ---------- iPhone and Android (V15) ---------- */
+/* ---------- iPhone and Android (V14.5) ---------- */
 // One app for both. Where they differ, the comment starts with "iPhone:" or "Android:".
 const ANDROID = /Android/.test(navigator.userAgent);
 document.documentElement.classList.toggle("android", ANDROID);
@@ -3506,7 +3506,19 @@ const hearsBack = !!window.CloseWatcher && (ANDROID || /Chrome\//.test(navigator
 let confirmEnd = null, backW = null, backHold = 0; // the question's Cancel; the watcher; until when a second swipe is caught
 const backLayer = () => confirmEnd || (sheet ? requestCloseSheet : search.open ? closeSearch : $("#tip.show.dock") ? hideTip
   : view.tab === "settings" && view.setPage && $("#main .backlink") ? () => $("#main .backlink").click() : null);
+// Android: the status bar takes the page's colour. Behind a sheet or a question it dims with the page (.scrim and .confirm: 40%
+// and 35% black), so it doesn't glow above them. iPhone: left alone.
+const barMetas = [...document.querySelectorAll('meta[name="theme-color"]')].map((m) => ({ m, own: m.content }));
+function tintBar() {
+  if (!ANDROID) return;
+  const light = (sheet ? 0.6 : 1) * (confirmEnd ? 0.65 : 1);
+  barMetas.forEach(({ m, own }) => {
+    const c = light === 1 ? own : "#" + [1, 3, 5].map((i) => Math.round(parseInt(own.slice(i, i + 2), 16) * light).toString(16).padStart(2, "0")).join("");
+    if (m.content !== c) m.content = c;
+  });
+}
 function backSync() {
+  tintBar();
   if (!touchUI || !hearsBack) return;
   const on = !!backLayer() || Date.now() < backHold;
   if (on && !backW) { backW = new CloseWatcher(); backW.onclose = () => { backW = null; const close = backLayer(); if (close) { close(); backHold = Date.now() + 400; setTimeout(backSync, 420); } backSync(); }; }
@@ -4025,7 +4037,7 @@ function updateSheetHints() {
 // sheet/search panel follow the visible area (measured); the field being typed in is kept in the visible part; the dock
 // steps aside; and dragging a finger down into the keyboard puts it away (iOS keyboardDismissMode .interactive).
 const typing = () => { const a = document.activeElement; return a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA") && !["date", "checkbox", "radio", "button"].includes(a.type) ? a : null; };
-// Android: always touch. Some phones say their screen is a mouse, which switched all of the keyboard handling off (V15).
+// Android: always touch. Some phones say their screen is a mouse, which switched all of the keyboard handling off (V14.5).
 const touchUI = matchMedia("(pointer: coarse)").matches || ANDROID;
 const KB = { on: false, h: 0, measured: false };
 // iPhone keyboard with its suggestion row and the form toolbar ≈ 43% of the screen in portrait (measured on 6.1"–6.9")
@@ -4136,7 +4148,7 @@ if (window.visualViewport) {
     if (!typing()) fullH = visualViewport.height;
     const was = KB.on && KB.measured ? KB.h : 0;
     if (KB.on || typing()) kbUpdate();
-    // The keyboard has arrived, or grown: show the field now, however long that took. (V15; until then only 350 ms after the
+    // The keyboard has arrived, or grown: show the field now, however long that took. (V14.5; until then only 350 ms after the
     // tap, so a slower keyboard covered it, on iPhones too.) Android: also when a field that was still selected is tapped again.
     if (KB.on && KB.measured && KB.h > was + 8) showField(typing());
   });
@@ -4188,7 +4200,7 @@ function lockBehindSheet(on) {
 // The second tap of a double tap must not land on whatever just appeared or was uncovered (Save twice opening a new sheet,
 // or changing "From" on the next one). Real taps are ignored briefly after a sheet, confirm or search opens or closes.
 let tapShield = 0;
-const shieldTaps = () => { tapShield = performance.now(); }; // V15: against when the finger tapped (timeStamp), not when a busy phone got round to it
+const shieldTaps = () => { tapShield = performance.now(); }; // V14.5: against when the finger tapped (timeStamp), not when a busy phone got round to it
 document.addEventListener("click", (ev) => {
   if (ev.isTrusted && tapShield && ev.timeStamp - tapShield < 300) { ev.preventDefault(); ev.stopPropagation(); return; }
   const g = toastGone;
@@ -5024,7 +5036,7 @@ document.addEventListener("input", (ev) => {
 });
 document.addEventListener("submit", (ev) => { ev.preventDefault(); if (ev.target.id === "sheet") saveSheet(false); else if (ev.target.id === "wsheet") saveWeek(); });
 document.addEventListener("keydown", (ev) => {
-  if (ev.key === "Escape" && backW) return; // V15: the watcher gets it next (backSync)
+  if (ev.key === "Escape" && backW) return; // V14.5: the watcher gets it next (backSync)
   if (ev.key === "Escape" && sheet) { requestCloseSheet(); return; }
   if (ev.key === "Escape" && search.open) { closeSearch(); return; }
   // "/" opens search from anywhere that isn't a text field (desktop habit; the round button does it on phones)

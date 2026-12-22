@@ -175,7 +175,7 @@
       fig.addEventListener("pointercancel", () => { swipeX = null; });
     }
     shotAt = 0; paintShot(); shotsEl.hidden = false; gate.inert = true;
-    // Android: Back closes the screenshots (V15). iPhone: off, as in app.html ("iPhone and Android")
+    // Android: Back closes the screenshots (V14.5). iPhone: off, as in app.html ("iPhone and Android")
     if (window.CloseWatcher && !shotsW && /Android|Chrome\//.test(navigator.userAgent)) { shotsW = new CloseWatcher(); shotsW.onclose = () => { shotsW = null; closeShots(); const again = new CloseWatcher(); setTimeout(() => again.destroy(), 400); }; } // again: catches a second quick swipe
     shotsEl.querySelector('[data-s="close"]').focus({ preventScroll: true });
   }

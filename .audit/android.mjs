@@ -1,4 +1,4 @@
-// The Android test phone (V15, step 2): made, started and stopped from here, so it can be rebuilt the same way on any Mac.
+// The Android test phone (V14.5, step 2): made, started and stopped from here, so it can be rebuilt the same way on any Mac.
 // It uses Android Studio's own SDK folder and downloads nothing: a missing part is named, and you add it in Android Studio.
 //   node .audit/run.mjs --android [suites]     run suites in Chrome on the test phone (started, and stopped again, if it's off)
 //     --window          the phone in a window of its own. One you've already opened yourself is used as it is, and left open
@@ -100,7 +100,7 @@ export async function shape({ nav = "gestures", width = 0 }) {
   setNav(nav); setWidth(width); await wait(1200); return turned;
 }
 // The phone as it's usually left: swiping, at its own width
-export const restore = () => { setNav("gestures"); setWidth(0); rotate(0); noKeys(false); };
+export const restore = () => { setNav("gestures"); setWidth(0); rotate(0); noKeys(false); night(false); };
 // A Back swipe from one side: from the very edge inwards, at height y (0 to 1 down the screen). Stopping short changes nothing.
 export async function swipeBack({ side = "left", y = 0.5, far = 0.45, returns = false } = {}) {
   const X = (f) => Math.round(side === "left" ? 2 + f * PX : PX - 3 - f * PX), Y = Math.round(y * 2400);
@@ -140,6 +140,9 @@ export async function phoneChrome(serverPort) {
   if (mine[0]) await at("activate/" + mine[0].id);
   return port;
 }
+// The colour behind the clock, read off the screen itself: [red, green, blue], from the raw picture (16 bytes, then 4 a pixel)
+export const barColour = () => { const b = execFileSync(ADB, ["-s", SERIAL, "exec-out", "screencap"], { maxBuffer: 64e6 }), w = b.readUInt32LE(0), i = 16 + (6 * w + Math.round(w * 0.42)) * 4; return [b[i], b[i + 1], b[i + 2]]; };
+export const night = (on) => adb("shell", "cmd", "uimode", "night", on ? "yes" : "no");
 export const frontChrome = async () => { if (!popup()) return; adb("shell", "am", "start", "-n", "com.android.chrome/com.google.android.apps.chrome.Main"); await until("putting Chrome in front", () => !popup(), 15000); };
 export const pressBack = () => adb("shell", "input", "keyevent", "KEYCODE_BACK");
 export const keyboardUp = () => /mInputShown=true/.test(adb("shell", "dumpsys", "input_method"));
