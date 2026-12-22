@@ -113,7 +113,7 @@ No spending data in this file: no amounts, places or entries from the real ledge
     and June report figures.
   - Two checks (`web-member` H5, `v126` R19) found a new entry by its price, and the new seeds already held one at that
     price. They now find it by its id.
-  - Against the newest backup (26 files, 862 ids, 463 date and place pairs), for 17,221 entries in all seed files: ids 0,
+  - Against the newest backup, for 17,221 entries in all seed files: ids 0,
     date + place 0, date + remark 0, date + amount + type + place 0. Date + amount alone matches 50 times by chance.
   - Fresh clone: core 255, browser 66/66, rules 91, real-SDK 6. The first full browser run was 65/66 (H5); the suites
     changed after it were run again in a second fresh clone. Regenerating the seeds there changes no file.
@@ -370,8 +370,14 @@ No spending data in this file: no amounts, places or entries from the real ledge
   - **Owed:** the owner checks "Synced" and V14.5 in Settings on both phones, and Add to Home Screen on Android.
 
 ## 23 Dec 2026
-- **Design write-up drafted** (the owner's "Start the write-up", via the PM; branch `feature/design-notes`, not pushed). New folder `design/`: the rules with their reason, release and
+- **Design write-up drafted** (the owner's "Start the write-up", via the PM). New folder `design/`: the rules with their reason, release and
   check, a part for other people's AIs, how the rules were found, and credits.
-  - Reasons come from the release notes, the first audit, the code and the owner's own requests. Six rules say "Not recorded".
+  - Reasons come from the release notes, the first audit, the code and the owner's own requests. Six had none on record: four are now the owner's dated words plus guidance, and
+    two (charts by keyboard, screen readers) are guidance only.
   - Nothing is packaged as a skill, and the pages say so.
-  - **Found while writing:** the five `.audit/probe-*.js` scripts are unchanged copies of an MIT-licensed skill and carried no notice. `design/credits.md` now has it.
+- **Fixed with it** (the owner's "Go with all", 23 Dec):
+  - Figures that weren't needed are gone from two old release notes and one line of this log.
+  - The five `.audit/probe-*.js` scripts are unchanged copies of an MIT-licensed skill and had no notice. It's now beside them and in `design/credits.md`.
+  - The README's "How a save works" link points to line 972: V14.5 had moved it. The builder checks it with each change to `app.html`, and missed it there.
+  - `docs/ui-rules.md` and `docs/history.md` now say that people's name tags keep their colours in the Log (the owner's request in V7).
+  - `design/` is under CC BY 4.0, with credit to Huaying. Everything else stays PolyForm Noncommercial.

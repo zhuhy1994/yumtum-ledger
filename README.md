@@ -32,7 +32,7 @@ use, to learn what matters before making anything more general.
 ## Under the hood
 - **Two phones, no lost entries.** Each phone queues its changes per entry, so they survive a reload or no signal. A save reads the
   latest copy, applies the changes and writes it back in one Firestore transaction. Read
-  ["How a save works"](app.html#L967), just above `Store`.
+  ["How a save works"](app.html#L972), just above `Store`.
 - **Typos, without rewriting anyone.** What you type is saved as typed. Spellings are matched only when the app reads them, with
   word-by-word typo limits that keep "Iced tea" and "Iced coffee" apart, and only while a misspelling is rare. See `placeKey` and `samePlace` in [`core.js`](core.js).
 - **Insights that know when to keep quiet.** Small counts wobble, so a change has to be bigger than the usual swing for its size
@@ -118,5 +118,7 @@ The ledger starts in June 2026 (`START` in `app.html`), and amounts show as "$" 
 
 ## Licence and data
 [PolyForm Noncommercial 1.0.0](LICENSE): you may use, change and share it for noncommercial purposes. © 2026 Huaying.
+
+The [design notes](design/README.md) are the exception: they're under [CC BY 4.0](design/LICENSE), so you may also use them commercially, with credit to Huaying.
 
 All the data here is made up: the people (Alex and Sam), the places and the amounts, in the demo, tests and screenshots.

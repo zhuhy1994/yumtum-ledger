@@ -9,7 +9,8 @@ Every design rule in force in V14.5. Most came from daily use of the app on a ph
     screens and states at 320 px, in light and dark.
   - **Part** means a test covers some places, not all.
   - **By eye** means no test fails if it breaks. Someone has to look.
-- **Why** comes from the release notes, the first design audit, the code or the owner's own requests. **Not recorded** means nobody wrote the reason down.
+- **Why** comes from the release notes, the first design audit, the code or the owner's own requests. A dated quote is the owner's own words. **Guidance** is
+  someone else's, with a link. Six rules had no written reason (L3, L7, N7, W5, A3, A5). Theirs were filled in on 23 Dec 2026, after the rules were already in use.
 - Sizes are CSS px, the same as points on a phone.
 
 The owner's own short list is [`docs/ui-rules.md`](../docs/ui-rules.md). If the two ever differ, that one wins.
@@ -20,11 +21,11 @@ The owner's own short list is [`docs/ui-rules.md`](../docs/ui-rules.md). If the 
 |---|---|---|---|---|
 | L1 | Nothing scrolls sideways. Bubbles and rows wrap. One exception: a zoomed trend chart scrolls inside its own card | The owner's rule from the first version. It also ruled out paged cards, which need sideways swipes | V1, V5 | `sweep`, `layout`, `bubbles Z1`, `ui X7b` |
 | L2 | Check at 320 wide and at the 440-wide phone it was designed on, and on Android at 360 and 411 | A row that fits one width wraps on another. “Bites” fitted at 440 and dropped to a new line on everything narrower | V5, V14.5 | `layout`, `bubbles` |
-| L3 | One spacing scale: 4, 8, 12, 16 | Not recorded | V10 | By eye |
+| L3 | One spacing scale for sheets, fields, labels and tiles: gaps of 4, 8, 12 or 16 | The owner, 1 Nov: “check around your spacings and wrappings used to see which are the settings that need to be universally applied”. Guidance: a small set of steps keeps spacing consistent across layouts ([Atlassian](https://atlassian.design/foundations/spacing)) | V10 | By eye |
 | L4 | Bubbles fill the width in as few rows as possible. A row gives up side padding, then goes to 13 px text, before it wraps | The owner asked for the fewest rows, and for narrow phones to match the wide one | V9, V14.5 | `ui9 A3`, `ui9 L4`, `bubbles T1` |
 | L5 | One component per job: one week tile, one calendar, one table builder | A new pairing becomes a one-line change | V6.5, V9.9 | By eye |
 | L6 | What you tapped stays under your finger. A redraw never moves it | Sheets jumped while a choice was being tapped | V9.5 | `ui95 P1`, `v12 T1` |
-| L7 | You come back to where you were: each tab, the page behind a sheet, and Settings after an inner page | Not recorded | V6.5, V11.6 | `ui Y5a`, `ui X8c`, `v116 S8` |
+| L7 | You come back to where you were: each tab, the page behind a sheet, and Settings after an inner page | The owner, 1 Nov, when an opening calendar pushed the page away: “user flow wont be broken abruptly”. Guidance: people expect a screen to be as they left it, until they dismiss it ([Android](https://developer.android.com/topic/libraries/architecture/saving-states)) | V6.5, V11.6 | `ui Y5a`, `ui X8c`, `v116 S8` |
 | L8 | The main actions sit at the foot: tabs, search, Add | The first audit found that controls at the top need a change of grip. The month arrows are still up there | V5 | By eye |
 | L9 | A long label stays on one line with its value after it, rather than wrapping to make figures line up | The owner preferred the words unbroken | V10.6 | By eye |
 | L10 | Every part stays inside its card | Tables ran past their cards at 320, and long month names past their space | V6.5, V10.5 | `layout`, `ui Y1a` |
@@ -105,7 +106,7 @@ that isn't settled: see [`docs/backlog.md`](../docs/backlog.md).
 | N4 | A month in progress is compared with the same point last month. It's never projected | Multiplying a few early days gave about five times the false alarms | V10.6 | `e2e V10p`, `core` |
 | N5 | Legends are written by the rules in the code, and never show a real figure | A real figure is too specific to explain a rule, and a legend typed by hand drifts from the code | V10.5 | `e2e V10h3` |
 | N6 | A chart's tooltip docks in one place, clear of the finger. The same tap again, or a tap elsewhere, clears it | On a tap, the box covered the chart beside it | V6.5 | `ui X6a`, `ui X6c`, `ui X6d` |
-| N7 | Chart labels never overlap. If there's no room, the less important ones go | Not recorded | V6.5 | `ui X7a`, `ui X7d`, `v113 A7` |
+| N7 | Chart labels never overlap. If there's no room, the less important ones go | The owner, 18 Oct, asking for the trend graph: “simple but clear”. Guidance: on a small screen, hide the least important labels ([Datawrapper](https://www.datawrapper.de/blog/text-in-data-visualizations)) | V6.5 | `ui X7a`, `ui X7d`, `v113 A7` |
 | N8 | Facts that explain each other stay in one list | Shares add up to a whole, so splitting them over pages hides why one moved | V7 | By eye |
 | N9 | A short reading about habits must be countable from the entries, fair to each person, and not repeat a card above | Early drafts guessed from side notes, or read a change in logging as a change in habit | V10.7 | `core` |
 | N10 | A rounded figure says “~” | The owner asked for it | V9.5 | `ui95 N1` |
@@ -120,7 +121,7 @@ The thresholds behind N2 to N5, and the reasons, are in [`docs/insights.md`](../
 | W2 | Never change what someone typed. Offer the usual spelling, and fold spellings only when reading | Tidying names on save could overwrite what someone had typed | V5, V8 | `ui D3b`, `ui75 E5b` |
 | W3 | Headers in sentence case. Legends, one point per line, instead of captions in prose | Wordy captions were hard to read, so they were skipped | V6.5 | `ui X4a`, `ui X4b` |
 | W4 | A message asks only for what the phone can do | An error listed + and ×, which the number keyboard doesn't have | V11 | `e2e K2` |
-| W5 | Questions name the thing and the result. Buttons say the action: “Discard expense”, “Keep editing” | Not recorded | V9 | `ui9 A11`, `v12 S5` |
+| W5 | Questions name the thing and the result. Buttons say the action: “Discard expense”, “Keep editing” | The owner, 1 Nov, on adding a date back to a week: “letting user know that "the logged record will be added"”. Guidance: say what will happen, and label the buttons with the result instead of Yes and No ([Nielsen Norman Group](https://www.nngroup.com/articles/confirmation-dialog/)) | V9 | `ui9 A11`, `v12 S5` |
 | W6 | Text buttons are never underlined. Underlines are for web links | The owner's rule: a button shouldn't look like a link | V11.1 | `e2e V11z6`, `web G1e` |
 | W7 | A name is never saved blank. It comes back, and says why | Cleared names were saved as empty | V9.10 | `e2e E1`, `e2e E2` |
 | W8 | A field you edit starts with the text in use. Placeholders are for empty fields, with made-up examples | So you edit a text instead of typing it again | V11, V14.1 | Part: `e2e` (group names) |
@@ -160,9 +161,9 @@ One app serves both. Where they differ, the code comment starts with “iPhone:�
 |---|---|---|---|---|
 | A1 | Every control has a name, and repeated controls say which one they are | Five switches all called “Counts” can't be told apart | V3.5 | `sweep` for missing names. By eye for repeats |
 | A2 | A sheet or dialog holds the focus and hands it back when it closes | The focus wandered to the list behind | V3.5 | `ui V7b`, `ui V7n`, `web G4` |
-| A3 | Charts work from a keyboard: arrows step, Escape closes | Not recorded | V5 | `ui V6d`, `ui V6e` |
+| A3 | Charts work without touch or a mouse: the arrow keys step along, Escape closes | Guidance: people who are blind or have limited movement often use only a keyboard ([WCAG 2.1.1](https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html)) | V5 | `ui V6d`, `ui V6e` |
 | A4 | Movement stops when the phone asks for less motion | It's the phone's own setting | V3.5, V9.9 | By eye |
-| A5 | Changes are announced to screen readers, and dialogs are marked as dialogs | Not recorded | V5 | Part: `web G4` |
+| A5 | Changes are read out by screen readers, which speak the screen for people who can't see it. Dialogs are marked as dialogs | Guidance: people should learn of a change they can't see, without being interrupted ([WCAG 4.1.3](https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html)) | V5 | Part: `web G4` |
 
 C3, C10, C11, T1 and T2 belong here too.
 

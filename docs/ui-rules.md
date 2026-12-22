@@ -30,9 +30,9 @@ Check a design or a wording against this page before proposing it. Why the app w
 - Use people's names, not pronouns.
 
 ## Colour and shape
-- No colour in the Log: neutral line shapes and plain name tags. Colour belongs to Summary.
-- The one exception: an entry that isn't food or drink always shows its colour-filled category tag, even when its name is the
-  category.
+- No food colours in the Log: neutral line shapes. Colour belongs to Summary.
+- Two exceptions: people's name tags use each person's own colour (the owner's request, V7), and an entry that isn't food or
+  drink always shows its colour-filled category tag, even when its name is the category.
 - Change language, one look each: red ▲ up, green ▼ down, teal "Maintained", a filled ink pill for "new", a dashed neutral pill
   for too few visits. Never add a second style. The short "same" uses the exact "Maintained" colours.
 - Never underline text buttons. Underlines are for web links.

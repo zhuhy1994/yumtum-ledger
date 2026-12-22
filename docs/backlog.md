@@ -70,8 +70,8 @@ builder's own records. Items marked **checked** were looked at again in the code
 - **Small text:** the rule is 13 pt. `app.html` sets 12 px 29 times, 12.5 px 6 times and 11 px once, and the welcome card's small
   print is 11.5 px. Its own header comment says "nothing under 12px". Proposal: 13 px for anything read (legends, tags, table marks),
   and write down the few exceptions.
-- **Colour in the Log:** the rule allows one exception, the category tag. Credit card tags (pink), voucher tags (amber) and the
-  coloured edge of name tags are there too. Proposal: allow payment tags in the rule, or make them neutral.
+- **Colour in the Log:** the rule allows category tags and people's name tags. Credit card tags (pink) and voucher tags (amber) are
+  there too. Proposal: allow payment tags in the rule, or make them neutral.
 - **Two change styles:** table marks use `.chg`, other lines use `.dl`, and legends use bare `.up` and `.down`. They share colours, but
   sizes and spacing differ. In the Repeat visits legend the "new" pill touches its text. Proposal: one component.
 - **Budget words:** one idea has several names: "guide", "the week's share", "even pace", "On pace", "Recommended limit".

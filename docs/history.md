@@ -28,8 +28,8 @@ Before V13 the app ran in the Claude app with the Claude app's own database. Tha
   “Non-everyday” meals, Specialty drinks.
 - **Name and remarks:** Name holds the item or the place. Areas and side notes are remarks. Only Name decides: a shop
   written in Remarks never makes a meal "Non-everyday".
-- **No colour in the Log.** Shapes there, colour in Summary only. One exception: an entry that isn't food or drink shows its
-  colour-filled category tag. Red ▲ is up, green ▼ is down, teal is Maintained.
+- **No food colours in the Log.** Shapes there, colour in Summary only. Two exceptions: people's name tags use their own colours
+  (since V7), and an entry that isn't food or drink shows its colour-filled category tag. Red ▲ is up, green ▼ is down, teal is Maintained.
 - **Legends come from the rules in code,** and never show a real figure.
 - **Blocked dates are not logged days.** Ranges have two choices: allow the first and last day, or nothing.
 - **By-week categories** (Supermarket, Friends) sit on the week's last day, so their dates are not visit dates.

@@ -7,8 +7,8 @@ For someone building an app for phones, and for the AI helping them.
 - **One agent file exists:** [`CLAUDE.md`](../CLAUDE.md). It's written for this repo, so read it as an example.
 - **The block below is plain Markdown.** Paste it into your own `CLAUDE.md`, `AGENTS.md` or whatever your agent reads.
 - **It has been used on one app, YumTum.** Nobody has tried it on another yet.
-- **Licence:** [PolyForm Noncommercial 1.0.0](../LICENSE), like the rest of the repo. The `probe-*.js` scripts are someone else's, under MIT:
-  see [credits](credits.md).
+- **Licence:** these pages, the block included, are under [CC BY 4.0](LICENSE). Use them anywhere, commercially too, and credit Huaying.
+  The code and tests they link to are under [PolyForm Noncommercial](../LICENSE), and the `probe-*.js` scripts are someone else's: see [credits](credits.md).
 
 ## How to apply them
 1. **Write down who uses the app and for how long.** YumTum is opened for a few seconds, many times a day. That's why speed, one-handed reach and calm lists win here. An app

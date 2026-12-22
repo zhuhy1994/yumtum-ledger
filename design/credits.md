@@ -2,7 +2,7 @@
 
 ## Scripts in this repo that others wrote
 `.audit/probe-core.js`, `probe-focus.js`, `probe-heuristics.js`, `probe-ltr.js` and `probe-perception.js` are unchanged copies from
-[ux-ui-audit](https://github.com/uxbyissa/ux-ui-audit) by UXBYISSA. They're under the MIT licence, not this repo's:
+[ux-ui-audit](https://github.com/uxbyissa/ux-ui-audit) by UXBYISSA. They're under the MIT licence, not this repo's. The same notice sits beside them in `.audit/probes-LICENSE.txt`:
 
 ```text
 MIT License
