@@ -8,7 +8,10 @@
   window.__realLS = window.localStorage; // the page's own browser storage, before anything can swap it
   const clone = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
   const EMAILS = { alex: "alex@example.com", sam: "sam@example.com", stranger: "curious.person@example.com" };
-  const M = { docs: {}, reads: [], denied: [], writes: [], members: [EMAILS.alex, EMAILS.sam], user: null, listeners: [], failPaths: null, latency: +(q0.get("fblatency") || 10) };
+  // V14.4: ?fbkeep=yes | no | held: what the browser says when the app asks it to protect this site's storage (held: it already does)
+  const keep = { asked: 0, before: null, says: q0.get("fbkeep") };
+  if (keep.says) Object.defineProperty(navigator, "storage", { configurable: true, value: { persisted: async () => keep.says === "held", persist: async () => { keep.asked++; keep.before = keep.before || [...M.reads]; return keep.says === "yes"; } } });
+  const M = { docs: {}, reads: [], denied: [], writes: [], members: [EMAILS.alex, EMAILS.sam], user: null, listeners: [], failPaths: null, keep, latency: +(q0.get("fblatency") || 10) };
   // ?fbfail=offline | refused | invalid: saves to months fail that way (to try the sync pill by hand; reload without it to recover)
   const FAIL = { offline: true, refused: "permission-denied", invalid: "invalid-argument" }[q0.get("fbfail")];
   if (FAIL) M.failPaths = (p, w) => (w && p.startsWith("months/") ? FAIL : null);

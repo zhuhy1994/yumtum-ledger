@@ -1,6 +1,7 @@
 # Native app plan: one codebase for iPhone, Android and the web
 
-> **On hold** since 20 Dec 2026 (the owner). Nothing here is being built.
+> **Started again** on 22 Dec 2026 (the owner): an iOS and Android app to show, built with Capacitor, with no store fees for now.
+> The order is in "Steps from 22 Dec" at the end; the rest of this page is the older plan.
 >
 > Written before V13. The move to Firestore, the data copy, sign-in and the web app are done. The iPhone and Android apps are
 > what would be left.
@@ -34,7 +35,7 @@ The current database only exists inside claude.ai artifacts. A phone app can't r
 
 | Backend | Fit with today's code | Offline | Two people syncing live | Cost at your size |
 |---|---|---|---|---|
-| **Firestore** | Same documents (`months/{ym}`, `config/settings`, `config/weeks`) and the same live-snapshot model the page already uses | Built in | Yes | Free tier is far above your use (about 550 entries in 5 months) |
+| **Firestore** | Same documents (`months/{ym}`, `config/settings`, `config/weeks`) and the same live-snapshot model the page already uses | Built in | Yes | Free tier is far above your use |
 | Supabase (Postgres) | Needs tables or JSON columns, and a new sync layer | Manual | Yes | Free tier fits |
 | Local only (each phone keeps its own) | Already works (`localStorage`) | Yes | **No.** You and Sam would keep separate ledgers. | Free |
 
@@ -69,3 +70,37 @@ Firestore keeps the safety rules the ledger relies on:
 1. **Backend:** Firestore (recommended), Supabase, or local-only?
 2. **iPhone install route:** Apple Developer account, or start with the home-screen web app?
 3. **Sign-in:** Google accounts for both of you?
+
+## Steps from 22 Dec 2026
+
+Each step has its own branch, with tests first. Nothing is released without the owner's yes.
+
+1. **Waiting entries.**
+   - **1a, live in V14.4:** the app asks the browser to protect its storage, and says so when a change can't be kept on the phone.
+   - **1b, scoped below, not built:** opening offline while signed in. It waits until after step 2 (the PM, 22 Dec).
+2. **Android:** a test command like the iPhone one, then the fixes (Back closes the sheet, not the app; the keyboard).
+3. **The Capacitor apps:** projects, then free builds on the owner's devices and on emulators. Sign in with Apple, a privacy policy page and data
+   deletion are prepared, so the stores need only the fee and the form.
+
+### 1b: opening offline while signed in
+
+Today a phone with no connection can't open the app at all: the page and Google's sign-in and database files are fetched every time, and
+membership is checked with the server before anything shows.
+
+| Part | What it needs | Used by the native apps too |
+|---|---|---|
+| **App files** | A service worker that keeps the page and the three Firebase files, takes the new version whenever there's a connection, and leaves sign-in's own addresses (`/__/`) and the demo alone. | No: they carry their files inside |
+| **Sign-in** | Firebase already keeps a person signed in without a connection (read in its code; to be proved by a test). The app has to remember the member's id and names, open on those, and check with the server once there's a connection. | Yes |
+| **The ledger** | A last copy on the phone, which is new: today none is kept. Signing out, or losing access, must delete it. | Yes |
+| **Waiting entries** | They're already laid over whatever the app shows, so they appear in the Log as soon as the ledger opens. The pill needs a wording for "last copy from…". | Yes |
+| **Backups** | The daily copy must only ever be made from the server's data, never from the phone's last copy. | Yes |
+
+- **Double entries:** a waiting entry keeps its id, so sending it twice still gives one entry. Doubles come from people typing it again because
+  they can't see it; showing waiting entries fixes that.
+- **Use the app's own copy, not Firestore's offline cache.** That cache also keeps its own list of unsent writes, so an old backup or trace could be
+  sent days later.
+- **An older edit can win.** If both phones change the same entry, the one that saves last wins, even if it was changed first. That's so today; long offline
+  spells make it likelier. Not decided yet (22 Dec): the choice is that rule, or the newest
+  edit wins.
+- **It can't work** the first time a phone opens the app, or after signing out.
+- **Verdict: it isn't small.** It touches the welcome card, the Store, backups, sign-out and the build. It needs its own branch and its own yes.

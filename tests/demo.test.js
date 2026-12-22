@@ -28,6 +28,9 @@
   const ext = performance.getEntriesByType("resource").map((r) => r.name).filter((u) => !u.startsWith(location.origin));
   t("O5", "nothing is loaded from anywhere else (no Firebase, no Google)", ext.length === 0 && !window.firebase, ext);
   t("O6", "the pill says Saved in this browser, since nothing is synced", /^\s*Saved in this browser\s*$/.test(($("#sync") || {}).textContent || ""), ($("#sync") || {}).textContent);
+  $('[data-tab="settings"]').click(); await wait(300);
+  t("O7", "Settings says nothing about changes waiting to save: the demo sends nothing anywhere (V14.4)", !!$(".appver") && !$("#keepline") && !/waiting to save/.test($("#main").textContent));
+  $('[data-tab="log"]').click(); await wait(300);
 
   t("O7", "the pill stays on one line beside the name", $("#sync").getBoundingClientRect().height < 30 && $("#sync").getBoundingClientRect().right <= innerWidth, [$("#sync").getBoundingClientRect().height, innerWidth]);
   t("O8", "the demo has its own description, and no address of the real site", /sample data/i.test((document.querySelector('meta[name="description"]') || {}).content || "") && !document.querySelector('meta[property="og:url"]'));

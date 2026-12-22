@@ -17,6 +17,7 @@ npx firebase emulators:exec --only firestore --project demo-yumtum "node tests/r
 - **`core.test.js`:** merging two phones' changes, spelling matches, groups, backups, the change rules.
 - **`ui*`, `e2e`, `v1*`, `h1` to `h6`:** the app in a browser, on a stand-in database (`.audit/fake-db.js`). The names follow the version
   or round that added them. `v136` covers saves that overlap.
+- **`waiting.test.js`:** changes waiting to save: protected storage (the browser says yes, no, or already), a full phone, and a Repeat visits group that's waiting.
 - **`web.test.js`, `demo.test.js`, `moved.test.js`:** the welcome card and sign-in (on a Firebase stand-in), the demo, and the closed copy
   in the Claude app.
 - **`oracle-*`:** works out Summary's figures a second way and compares.

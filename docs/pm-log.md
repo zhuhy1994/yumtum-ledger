@@ -297,3 +297,15 @@ No spending data in this file: no amounts, places or entries from the real ledge
   - The welcome and private cards get "See the code on GitHub"; the note under the buttons shows the address; a new welcome line; small text is 13 px or more.
     The shared-link preview uses the same line.
   - The owner asked for no full test run: only the core, welcome, demo and Settings suites, in Chrome and Safari.
+- **Towards an iOS and Android app** (the owner's decision, via the PM, 22 Dec): built with Capacitor, no store fees for now. The steps are in
+  `docs/native-app-plan.md`. A real count of entries was removed from that page; it's still in the repo's public history.
+- **Step 1a built, not released** (branch `feature/waiting-entries`, tests written first and seen to fail; the version number is unchanged):
+  - The app asks the browser to protect its storage, once a member is in. The foot of Settings says whether it did. The demo and the welcome page never ask.
+  - If the phone has no room for the waiting list and the change hasn't been saved after a moment, the pill says "Not saved yet: keep app open" and a message says it in
+    full. Before, the app said "Offline: 1 change waiting" while nothing was kept. The message never replaces an Undo.
+  - **Found on the way and fixed:** a Repeat visits group waiting to save wasn't counted, so the pill could say "Synced" with one still unsent. One made during another settings save
+    could also be dropped unsent.
+  - In the iPhone simulator (18 Pro Max), Safari in a tab says no to protected storage, and the app opened from the home screen gets a yes.
+  - **Tests:** core 263. Chrome: all 70 suites. Safari: the seven suites this touches. No rules change, so the rules and real-SDK tests weren't run.
+  - `waiting.test.js` first left the app on Settings, which failed the suites after it (see "Test suites share the browser's storage" in the backlog). It now ends on the Log.
+- **Step 1b scoped, not built:** opening offline while signed in isn't small. Details in `docs/native-app-plan.md`. New backlog items: B9 and B10.

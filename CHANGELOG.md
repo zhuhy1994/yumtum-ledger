@@ -12,9 +12,16 @@ Some versions have longer notes in [`docs/archive/`](docs/archive/).
 **The plan is to ship YumTum as iOS and Android apps from this same code, wrapped with Capacitor,** so the web app and both apps
 stay one codebase.
 
-1. Protect entries that haven't synced yet, so the phone can't clear them.
+1. Protect entries that haven't synced yet, so the phone can't clear them. Done in V14.4, where the browser allows it.
 2. Fix and test the web app on Android, starting with the Back button and the keyboard.
 3. Build the two app projects and test them on emulators and phones before release.
+
+## V14.4 (22 Dec 2026): entries waiting to sync
+
+**YumTum now asks the phone to protect entries that are waiting to sync, and warns you if one can't be kept,** until it's saved.
+
+- Settings shows the phone's answer. In the iOS simulator it was yes for YumTum opened from the home screen, and no in a browser tab.
+- A Repeat visits group waiting to save now counts as waiting. Before, the app could say "Synced" too early.
 
 ## V14 to V14.3 (15 to 22 Dec 2026): open to everyone, and safer backups
 

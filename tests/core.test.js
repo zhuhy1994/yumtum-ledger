@@ -514,5 +514,19 @@ eq("RV4 one spelling across both months (no false “new”)", idO === idS, true
   }
   eq("WR9 300 random weeks with days taken out: ends named, each gap day once, nothing else listed", bad, 0);
 }
+// V14.4: what's still waiting to save. Every kind of change counts, Repeat visits groupings too (they were left out: the app said
+// "Synced" with one waiting, and one made while another was being saved could drop out of the queue)
+{
+  const e = { id: "a1", a: 5 }, g = (name) => ({ id: "g1", name });
+  eq("Q1 entries, deletes, settings and budgets are counted", C.opsCount({ put: { a1: e }, del: { b2: { u: "t" } }, set: { people: [1] }, budgets: { "2026-11": 1500 } }), 4);
+  eq("Q2 so is each grouping change", C.opsCount({ set: {}, budgets: {}, maps: { rvGroups: { g1: g("Tea") }, rvMembers: { "m:x": "g1", "m:y": null } } }), 3);
+  eq("Q3 nothing waiting is 0", [C.opsCount(undefined), C.opsCount({}), C.opsCount({ set: {}, budgets: {}, maps: { rvGroups: {} } })], [0, 0, 0]);
+  const sent = { set: {}, budgets: {}, maps: { rvGroups: { g1: g("Tea") } } };
+  eq("Q4 what was written leaves the queue", C.opsLeft(JSON.parse(JSON.stringify(sent)), sent), null);
+  eq("Q5 a grouping changed while another was being saved stays queued", C.opsCount(C.opsLeft(C.mergeSettingsOps(sent, { set: {}, budgets: {}, maps: { rvMembers: { "m:x": "g1" } } }), sent)), 1);
+  eq("Q6 the same grouping changed again meanwhile stays, with the later name", C.opsLeft(C.mergeSettingsOps(sent, { set: {}, budgets: {}, maps: { rvGroups: { g1: g("Bubble Tea") } } }), sent).maps.rvGroups.g1.name, "Bubble Tea");
+  eq("Q7 a grouping already written isn't sent again with the next setting", C.opsLeft(C.mergeSettingsOps(sent, { set: { people: [1] }, budgets: {}, maps: {} }), sent), { set: { people: [1] }, budgets: {}, maps: {} });
+  eq("Q8 entries: only what was written goes; an edit made meanwhile stays", C.opsLeft({ put: { a1: { ...e, a: 6 }, a2: { id: "a2", a: 1 } }, del: {} }, { put: { a1: e, a2: { id: "a2", a: 1 } }, del: {} }), { put: { a1: { ...e, a: 6 } }, del: {} });
+}
 print(`core.test.js: ${pass} passed, ${fail} failed`);
 failures.forEach((f) => print("  FAIL " + f));

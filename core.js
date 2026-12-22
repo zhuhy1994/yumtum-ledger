@@ -727,6 +727,23 @@
     for (const k in add.maps || {}) maps[k] = { ...(maps[k] || {}), ...add.maps[k] };
     return { set: { ...(into && into.set), ...add.set }, budgets: { ...(into && into.budgets), ...add.budgets }, maps };
   }
+  // What's waiting in one document's queue (V14.4). Every kind of change is in OPS or in maps, so none can be left out of the
+  // count, or cleared before it's written.
+  const OPS = ["put", "del", "set", "budgets"], keysIn = (o) => Object.keys(o || {});
+  function opsCount(ops) {
+    const o = ops || {};
+    return OPS.reduce((t, sec) => t + keysIn(o[sec]).length, 0) + keysIn(o.maps).reduce((t, k) => t + keysIn(o.maps[k]).length, 0);
+  }
+  // the queue once `sent` has been written: exactly that goes, anything changed meanwhile stays; null when nothing is left
+  function opsLeft(cur, sent) {
+    const rest = (c, s) => Object.fromEntries(keysIn(c).filter((k) => !same(c[k], s && s[k])).map((k) => [k, c[k]])), out = { ...cur }, was = sent || {};
+    OPS.forEach((sec) => { if (cur[sec]) out[sec] = rest(cur[sec], was[sec]); });
+    if (cur.maps) {
+      out.maps = {};
+      keysIn(cur.maps).forEach((k) => { const m = rest(cur.maps[k], was.maps && was.maps[k]); if (keysIn(m).length) out.maps[k] = m; });
+    }
+    return opsCount(out) ? out : null;
+  }
   function applySettingsOps(doc, ops) {
     const out = { ...(doc || {}) };
     for (const k in ops.set || {}) { if (ops.set[k] === undefined) delete out[k]; else out[k] = ops.set[k]; }
@@ -800,6 +817,6 @@
 
   root.LedgerCore = { weekDayProblem, weekMove, weekForDay, weekProblem, weekRebase, weekOverlaps, weeksOfMonth, r2, cents, esc, DEFAULT_TYPES, DRINK_STYLES, DERIVED, GROUP_COLOR, normTypes, typeOf, groupKey, groups, entryName, totalsByGroup, calc,
     readings, READINGS, normText, tokens, editDistance, typoBudget, placeKey, placeParts, placeRelation, samePlace, suggestPlace, placeLinks, clusterPlaces, confidentSpelling, placeIndex, isTypeWord, buildIndex, searchIndex, majority, PROFILES, monthReport, avgByPerson, repeatVisits, median, RV, rvKey, rvName, rvSplit, rvMemberKey, rvGroups, rvLookup, MAP_KEYS,
-    SCHEMA, byDayOrder, withOrder, diffEntries, mergeOps, applyMonthOps, dedupeMonths, weekRangeLabel, revivedIds, prevDay, backupDue, backupId, backupPath, backupPrune, diffSettings, mergeSettingsOps, applySettingsOps, applyWeekOps };
+    SCHEMA, byDayOrder, withOrder, diffEntries, mergeOps, applyMonthOps, dedupeMonths, weekRangeLabel, revivedIds, prevDay, backupDue, backupId, backupPath, backupPrune, diffSettings, mergeSettingsOps, applySettingsOps, opsCount, opsLeft, applyWeekOps };
   if (typeof module !== "undefined") module.exports = root.LedgerCore;
 })(typeof window !== "undefined" ? window : globalThis);

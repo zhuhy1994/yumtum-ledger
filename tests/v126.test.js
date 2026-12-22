@@ -179,7 +179,7 @@
   t("F2", "a text box and a Send button; Send does nothing while it's empty", box && send && box.tagName === "TEXTAREA" && (send.disabled || (send.click(), await wait(200), !Object.keys(F.docs).some((p) => p.startsWith("feedback/")))));
   setVal(box, "  Week sheet <b>froze</b> after Save  "); await wait(50); send.click(); await until(() => Object.keys(F.docs).some((p) => p.startsWith("feedback/")), 3000);
   const fb = Object.entries(F.docs).filter(([p]) => p.startsWith("feedback/")).map(([, d]) => d)[0] || {};
-  t("F3", "Send saves the note to the db with who, when and status open", fb.text === "Week sheet <b>froze</b> after Save" && fb.by === F.me && /^2026-11-13T/.test(fb.at || "") && fb.status === "open" && fb.app === "14.3", fb);
+  t("F3", "Send saves the note to the db with who, when and status open", fb.text === "Week sheet <b>froze</b> after Save" && fb.by === F.me && /^2026-11-13T/.test(fb.at || "") && fb.status === "open" && "V" + fb.app === document.querySelector("meta[name=yumtum-version]").content, fb);
   t("F4", "the box is emptied and the note is listed as Open, shown as text (not HTML)", $("#fb-text").value === "" && /Week sheet <b>froze<\/b> after Save/.test(($("#fb-list") || {}).textContent || "") && !$("#fb-list b") && /Open/.test($("#fb-list").textContent), ($("#fb-list") || {}).innerHTML);
   setVal($("#fb-text"), "x".repeat(2600)); $("#fb-send").click(); await wait(400);
   t("F5", "a note is capped at 2,000 characters", Object.values(F.docs).some((d) => d && d.text && d.text.length === 2000) && !Object.values(F.docs).some((d) => d && d.text && d.text.length > 2000));

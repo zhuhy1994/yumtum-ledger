@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="YumTum">
 <meta name="theme-color" content="#1E7A4C" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<meta name="yumtum-version" content="V14.3">
+<meta name="yumtum-version" content="V14.4">
 <!--TAGS-->
 <title>YumTum</title>
 <style>
@@ -972,6 +972,8 @@ function normSettings(s) {
 //   4. Merge it. In one transaction it reads the latest copy, applies the queued changes to that copy and writes it
 //      back. The other phone's entries are kept, even if they were saved a moment ago.
 //   5. Clear it. What was written leaves the queue. If it failed, it stays queued and is tried again, a little later each time.
+// V14.4: the queue is only as safe as the phone's storage. The app asks the browser to protect it (askKeep), and if the
+// queue can't be written to the phone at all, the pill and a message say so until the change is saved (warnUnkept).
 // Changes from the other phone arrive as snapshots, one per document, with this phone's still-queued changes laid on top.
 let ME = null; // the viewer's opaque id (user capability), stamped on each change as "by"
 const DEVICE = (() => { try { let t = localStorage.getItem("yumtum-device"); if (!t) { t = "d" + uid(); localStorage.setItem("yumtum-device", t); } return t; } catch (e) { return "d" + uid(); } })();
@@ -981,7 +983,7 @@ const clone = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)
 // "Attempted to assign to readonly property" (the V11.6/11.7 week move failed exactly there, after the answer).
 // The page always works on its own copy, taken the moment a document arrives.
 const own = (v) => clone(v);
-const APP_VERSION = "14.3"; // also in <meta name="yumtum-version">; shown at the foot of Settings, sent with each note
+const APP_VERSION = "14.4"; // also in <meta name="yumtum-version">; shown at the foot of Settings, sent with each note
 const PENDING_KEY = "yumtum-pending-v8";
 const SAVE_SHOW_AFTER = 2; // failed saves in a row before the pill says so
 // A short trace of week moves and save errors, kept in the ledger's own db (diag/weekmove) so a failure on a phone can be read.
@@ -997,6 +999,7 @@ const Store = {
   ops: {}, busy: {}, retryAt: {}, failures: 0, saveErr: null, subs: {}, timer: null,
   backedUp: null, backupP: null, bmeta: undefined, bmetaErr: false, backupErr: null, restoring: false, feedback: null, feedbackErr: false, fbNames: {},
   reviving: new Set((() => { try { return JSON.parse(localStorage.getItem("yumtum-reviving") || "[]"); } catch (e) { return []; } })()),
+  kept: undefined, unkept: false, unkeptSay: false, unkeptT: null, // V14.4: storage protected? queue not on the phone? said so?
   keepReviving() { try { localStorage.setItem("yumtum-reviving", JSON.stringify([...this.reviving].slice(-200))); } catch (e) {} },
   async init() {
     let db = null;
@@ -1007,6 +1010,7 @@ const Store = {
     try { this.ops = JSON.parse(localStorage.getItem(PENDING_KEY) || "{}") || {}; } catch (e) { this.ops = {}; }
     if (window.YumTumWeb && YumTumWeb.demo) this.ops = {}; // the demo starts clean, whatever this browser holds
     setSync();
+    this.askKeep();
     this.subscribe();
     addEventListener("online", () => { this.retryAt = {}; this.resubscribeDead(); this.kick(); });
     addEventListener("offline", () => setSync());
@@ -1020,6 +1024,14 @@ const Store = {
       renderSettings(); }), 2500);
     this.kick();
   },
+  // V14.4: a browser may clear a site's storage when the phone runs short of space, and with it changes still waiting to save.
+  // A member's app asks for it to be protected (no question is shown on iPhone or in Chrome); Settings says the answer.
+  async askKeep() {
+    if (!window.YumTumWeb || YumTumWeb.demo || !navigator.storage || !navigator.storage.persist) return;
+    try { this.kept = (await navigator.storage.persisted()) || (await navigator.storage.persist()); } catch (e) { return; }
+    const el = $("#keepline"); if (el) el.textContent = this.keepLine();
+  },
+  keepLine() { return this.kept === undefined ? "" : `Changes waiting to save: ${this.kept ? "protected on this phone" : "not protected. Wait for “Synced” before closing."}`; },
   subscribe(which) {
     const on = (name, start) => { if (!which || which === name) { const old = this.subs[name]; if (old && old.off) try { old.off(); } catch (e) {} this.subs[name] = { dead: false }; this.subs[name].off = start(); } };
     on("months", () => this.db.collection("months").onSnapshot((snap) => this.onMonths(snap), (e) => this.subError("months", e)));
@@ -1106,9 +1118,23 @@ const Store = {
   saveLocal() { try { localStorage.setItem("yumtum-ledger-v2", JSON.stringify(S)); } catch (e) {} },
   // ---- outgoing ----
   // changes made in one go (both halves of a move) are queued before any is sent
-  queue(path, add, merge) { this.ops[path] = merge(this.ops[path], add); this.persist(); setSync(); if (!this.soonT) this.soonT = setTimeout(() => { this.soonT = null; this.kick(); }, 0); },
-  persist() { try { localStorage.setItem(PENDING_KEY, JSON.stringify(this.ops)); } catch (e) {} },
-  pending() { return Object.values(this.ops).reduce((t, o) => t + Object.keys(o.put || {}).length + Object.keys(o.del || {}).length + Object.keys(o.set || {}).length + Object.keys(o.budgets || {}).length, 0); },
+  queue(path, add, merge) { this.ops[path] = merge(this.ops[path], add); this.persist(); if (this.unkept) this.warnUnkept(1500); setSync(); if (!this.soonT) this.soonT = setTimeout(() => { this.soonT = null; this.kick(); }, 0); },
+  persist() {
+    try { localStorage.setItem(PENDING_KEY, JSON.stringify(this.ops)); this.unkept = this.unkeptSay = false; }
+    catch (e) { if (!this.unkept) Diag.add("queue-not-kept", { name: String((e && e.name) || "") }); this.unkept = true;
+      if (!this.pending()) { this.unkeptSay = false; try { localStorage.removeItem(PENDING_KEY); } catch (e2) {} } } // all saved: leave no old queue to send again
+  },
+  // V14.4: the queue isn't on the phone (no room, or storage is off), so closing the app would lose it. A save that lands
+  // within a moment needs no warning; after that the pill says it, and a message, which never takes an Undo away.
+  warnUnkept(ms) {
+    clearTimeout(this.unkeptT);
+    this.unkeptT = setTimeout(() => {
+      if (!this.unkept || !this.pending() || (window.YumTumWeb && YumTumWeb.demo)) return;
+      this.unkeptSay = true; setSync();
+      if (undoFn) this.warnUnkept(500); else toast("Not saved on this phone yet. Keep YumTum open until it says “Synced”.");
+    }, ms);
+  },
+  pending() { return Object.values(this.ops).reduce((t, o) => t + Core.opsCount(o), 0); },
   saveMonth(ym) {
     dataRev++;
     const list = S.months[ym] || [];
@@ -1145,6 +1171,7 @@ const Store = {
   kick() {
     if (this.mode === "local" || !this.db || this.readOnly || this.restoring) return;
     clearTimeout(this.timer); this.timer = null;
+    if (this.unkept) { this.persist(); setSync(); } // maybe there's room now
     const now = Date.now();
     let soonest = Infinity;
     Object.keys(this.ops).forEach((path) => {
@@ -1232,8 +1259,8 @@ const Store = {
   },
   done(path, sent) { // drop exactly what was written; anything queued meanwhile stays
     const cur = this.ops[path]; if (!cur) return;
-    ["put", "del", "set", "budgets"].forEach((sec) => { if (!sent[sec] || !cur[sec]) return; Object.keys(sent[sec]).forEach((k) => { if (JSON.stringify(cur[sec][k]) === JSON.stringify(sent[sec][k])) delete cur[sec][k]; }); });
-    if (["put", "del", "set", "budgets"].every((sec) => !cur[sec] || !Object.keys(cur[sec]).length)) delete this.ops[path];
+    const left = Core.opsLeft(cur, sent);
+    if (left) this.ops[path] = left; else delete this.ops[path];
     this.persist();
   },
   // ---- Backup and restore (V12.6) ----
@@ -1424,14 +1451,15 @@ function setSync() {
   // or refused by the ledger, with the error code
   const err = n && Store.saveErr && Store.saveErr.n >= SAVE_SHOW_AFTER ? Store.saveErr : null;
   const refused = !!err && !err.net, off = !refused && !!n && (Store.mode === "offline" || navigator.onLine === false || !!err);
-  const changes = `${n} change${n === 1 ? "" : "s"}`;
+  const changes = `${n} change${n === 1 ? "" : "s"}`, unkept = !!n && Store.unkeptSay; // V14.4: only in the open app, not on the phone
   el.classList.toggle("live", live);
-  el.classList.toggle("off", off && !Store.readOnly);
-  el.classList.toggle("bad", refused && !Store.readOnly);
+  el.classList.toggle("off", (off || unkept) && !Store.readOnly);
+  el.classList.toggle("bad", refused && !unkept && !Store.readOnly);
   el.querySelector("span").textContent =
     Store.readOnly ? (Store.readOnly === "newer" ? "Reload to edit" : "View only")
     : Store.mode === "local" ? "Saved on this device"
     : Store.mode === "pending" ? "Connecting…"
+    : unkept ? "Not saved yet: keep app open" // before a refusal: closing the app is what would lose it
     : refused ? `Can't save (${err.code})`
     : off ? `Offline: ${changes} waiting`
     : n ? `Saving ${changes}…`
@@ -2746,6 +2774,7 @@ function renderSettings() {
   if (window.YumTumWeb && YumTumWeb.email) h += `<div class="card"><h2>Account</h2><div class="vrow"><div style="min-width:0;overflow-wrap:anywhere">Signed in as <b>${esc(YumTumWeb.email)}</b></div><button type="button" class="btn" data-act="signout">Sign out</button></div></div>`;
   h += `<div class="card setlinks">${link("backup", "Backup and restore", bm && bm.day ? `end of ${dayName(bm.day)}` : "")}${link("report", "Report bugs and ideas", Store.feedback ? (fbOpen ? `${fbOpen} open` : "None open") : "")}</div>`;
   h += `<p class="muted appver" style="text-align:center;font-size:13px;margin:14px 0 0">YumTum V${APP_VERSION}</p>`;
+  if (window.YumTumWeb && !YumTumWeb.demo) h += `<p class="muted" id="keepline" style="text-align:center;font-size:13px;margin:4px 0 0">${Store.keepLine()}</p>`;
   h += `</div>`;
   $("#main").innerHTML = h;
   keep();
