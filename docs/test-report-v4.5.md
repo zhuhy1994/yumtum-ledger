@@ -34,12 +34,12 @@ How it was run at the time (older tools; today `node build.mjs` runs the core te
 
 | Scenario | Entries | Month switch (prev + next) | Food habits | Open drinks sheet | Keystroke |
 |---|---|---|---|---|---|
-| Real data | 548 | under 25 ms | under 25 ms | under 10 ms | under 1 ms |
-| 5 years at real pace | 6,576 | 21 ms | 13 ms | 8 ms | 0.6 ms |
-| 10× per month (stress) | 5,483 | 139 ms (was 332 ms before fixes) | 49 ms | 8 ms | 1.1 ms |
-| 30× per month (stress) | 16,440 | 359 ms | 121 ms | 17 ms | 0.6 ms |
+| Real data | not listed | under 25 ms | under 25 ms | under 10 ms | under 1 ms |
+| 5 years at real pace | about 6,500 | 21 ms | 13 ms | 8 ms | 0.6 ms |
+| 10× per month (stress) | about 5,500 | 139 ms (was 332 ms before fixes) | 49 ms | 8 ms | 1.1 ms |
+| 30× per month (stress) | about 16,500 | 359 ms | 121 ms | 17 ms | 0.6 ms |
 
-- Storage: about 112 bytes per entry. One month holds about 2,300 entries before the 256 KB document limit. The busiest real month is 119 entries, about 20× headroom. Past the limit the app now says so plainly and writes nothing.
+- Storage: about 112 bytes per entry. One month holds about 2,300 entries before the 256 KB document limit. The busiest real month is far below that. Past the limit the app now says so plainly and writes nothing.
 - Fixes this round: group list cached per settings revision, one classification pass per render, and a CSS drag handle instead of a per-row SVG (13,783 → 5,918 elements at 10×).
 
 ## Bugs found and fixed by this round of testing

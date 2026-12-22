@@ -81,8 +81,8 @@ Mac, which is never pushed.
 
 ## Versions and branches
 - **Version:** `APP_VERSION` in `app.html`, plus `<meta name="yumtum-version">` in the head. Both are shown at the foot of
-  Settings and sent with each note. Release notes are in `docs/v*.md`.
-- **Live:** V14.1 (21 Dec 2026), on `main`.
+  Settings and sent with each note. What changed in each version is in `CHANGELOG.md`; the older, longer notes are in `docs/archive/`.
+- **Live:** V14.2 (22 Dec 2026), on `main`.
 - **Branches:** `main` is on GitHub. One branch per piece of work, merged into `main` only for a release the owner approved.
   The branches and commits named in `docs/pm-log.md` up to 21 Dec 2026 aren't on GitHub: `main` was restarted as one clean commit on
   22 Dec, before going public. The old history is only on the owner's Mac, and is never pushed.

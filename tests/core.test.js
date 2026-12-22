@@ -346,7 +346,7 @@ eq("RV4 one spelling across both months (no false “new”)", idO === idS, true
   eq("SP6 words typed apart find a name written as one (Wing Spot → Wingspot)", C.searchIndex(ix, "Wing Spot").map((r) => r.e.id), [1]);
   eq("SP7 words typed together find a name written apart (Ovenlane → Oven Lane)", C.searchIndex(ix, "Ovenlane").map((r) => r.e.id), [2]);
   eq("SP8 a wrong word near nothing finds nothing", C.searchIndex(ix, "xyzburgerz").length, 0);
-  // ---- v8: name matching over years (docs/v8.md, pairs labelled by hand) ----
+  // ---- v8: name matching over years (docs/archive/v8.md, pairs labelled by hand) ----
   const apart = [["Sushi Nei", "Sushi Nai"], ["Marlin Coffee", "Marly Coffee"], ["Chicken rice", "Chicken pie"], ["Iced tea", "Iced coffee"], ["Milk tea", "Milk coffee"],
     ["Coffee Hut", "Tea Hut"], ["Stone Grill", "Grill"], ["Kopi O", "Kopi C"], ["Fern Coffee", "Herne Coffee"], ["Bakers Broth", "Broth"], ["Toffee nut latte", "Nut latte"], ["Milk", "Milk tea"], ["Bread", "BreadWalk"]];
   eq("N1 different places never count as one (samePlace)", apart.filter(([a, b]) => C.samePlace(a, b)).map((p) => p.join(" / ")), []);

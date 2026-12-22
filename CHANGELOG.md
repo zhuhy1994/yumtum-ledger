@@ -5,8 +5,9 @@ number is a big step or a new direction, a decimal is a round of refinements, an
 entry. Skipped numbers (such as V13.3) were never released.
 
 The app was called Makan Ledger until V13. V1 to V12.6 ran as a private page inside the Claude app.
+Some versions have longer notes in [`docs/archive/`](docs/archive/).
 
-## Unreleased: V14.2, safer backups
+## V14.2 (22 Dec 2026): safer backups
 
 **The daily backup and Undo restore no longer trip over each other** when two phones are in use at the same moment.
 

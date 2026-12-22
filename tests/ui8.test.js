@@ -1,4 +1,4 @@
-// v8 integration tests: sync and data integrity (docs/v8.md). Each one reproduces a v7.5 audit finding.
+// v8 integration tests: sync and data integrity (docs/archive/v8.md). Each one reproduces a v7.5 audit finding.
 // Run in .audit/index-db.html (fake db; window.__fake.device() is a second phone on the same store). Evaluate in the page.
 (async () => {
   const F = window.__fake, $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];

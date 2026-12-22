@@ -1,4 +1,4 @@
-// v8 integration tests, part 2: dates, budgets, names, older pages, analysis windows (docs/v8.md).
+// v8 integration tests, part 2: dates, budgets, names, older pages, analysis windows (docs/archive/v8.md).
 // Run in .audit/index-db.html on a fresh load. Evaluate in the page.
 (async () => {
   const F = window.__fake, $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];

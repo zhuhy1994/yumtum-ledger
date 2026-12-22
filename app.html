@@ -964,7 +964,7 @@ function normSettings(s) {
 }
 
 /* ---------- storage: artifact db when available, this browser otherwise ---------- */
-// How a save works (docs/v8.md has the background):
+// How a save works (docs/archive/v8.md has the background):
 //   1. Show it. The page changes S, its own copy, draws it, and calls saveMonth, saveSettings or saveWeeks.
 //   2. Queue it. The Store compares S with what it last showed and keeps only the differences (put or delete, per entry),
 //      in localStorage, so they survive a reload and wait while offline.

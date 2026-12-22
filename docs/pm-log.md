@@ -292,4 +292,4 @@ No spending data in this file: no amounts, places or entries from the real ledge
     `web-member`) failed the same way on `main`: the run was split in three, and a suite inherits the last tab of the one before it. In the normal
     order both pass. See the backlog.
 - **Changelog drafted** (`CHANGELOG.md`, the owner's request): one file at the root for V1 onward. V1 to V3.5 come from the first session's own messages on
-  the owner's Mac. Open: whether the old `docs/v*.md` files move to `docs/archive/`.
+  the owner's Mac. The old `docs/v*.md` files moved to `docs/archive/`, with the real counts taken out.

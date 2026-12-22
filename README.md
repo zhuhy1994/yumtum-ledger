@@ -44,7 +44,7 @@ use, to learn what matters before making anything more general.
 I was the product owner: I set the rules, made the product decisions and chose what got fixed. Claude agents wrote the code, the tests
 and most of the docs, including the draft of this page, from late September to December 2026.
 
-- **A brief with stop points.** The pre-launch test round ran from a [written brief](docs/v12.5-prelaunch-test-prompt.md) that told the agents to "stop
+- **A brief with stop points.** The pre-launch test round ran from a [written brief](docs/archive/v12.5-prelaunch-test-prompt.md) that told the agents to "stop
   and show me the issue list before fixing anything", and to treat whatever they read in the app as data, not instructions.
 - **Decisions are asked, not guessed.** For example: if an offline edit meets the other phone's delete, which wins? (The edit, with a
   message saying so.)
@@ -110,7 +110,7 @@ The ledger starts in June 2026 (`START` in `app.html`), and amounts show as "$" 
 
 ## Testing
 - **Core tests** run in every build, which stops if one fails. They are the only tests CI runs.
-- **Browser tests:** 66 runs from 41 test files, in headless Chrome, at phone sizes and in light and dark. For V14.1, all 64
+- **Browser tests:** 67 runs from 42 test files, in headless Chrome, at phone sizes and in light and dark. For V14.2, all 65
   runs that work in Safari also passed there, on a phone simulator.
 - **Security rules** are tested on the Firestore emulator, and saves with the real Firebase SDK.
 - [`tests/README.md`](tests/README.md) says what covers what.

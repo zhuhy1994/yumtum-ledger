@@ -136,7 +136,7 @@
     return core.length ? { t, core, gen, full: t.join(""), key: core.join("") } : { t, core: t, gen: [], full: t.join(""), key: t.join("") };
   }
   const within = (a, b, m) => a === b || (m > 0 && Math.abs(a.length - b.length) <= m && editDistance(a, b, m) <= m);
-  // How two names relate (v8, from a 36-month stress test: docs/v8.md):
+  // How two names relate (v8, from a 36-month stress test: docs/archive/v8.md):
   //   "exact"  same words apart from case, accents, spacing, punctuation, "the"/"and", or an added generic word on a 6+ letter core
   //            ("Marlin" / "Marlin Coffee"; never "Milk" / "Milk tea", and a generic word is never swapped: "Iced tea" ≠ "Iced coffee")
   //   "plural" the same with an s/es ("Waffle" / "Waffles", "Cake" / "Cakes")

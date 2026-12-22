@@ -1,7 +1,7 @@
 # History before the PM log (Sep to Dec 2026)
 
 `docs/pm-log.md` starts on 14 Dec 2026. This page covers what came before it, so nobody has to guess why something is the
-way it is. It holds decisions and lessons, not release notes (those are in `docs/v*.md`). No spending data.
+way it is. It holds decisions and lessons, not release notes (those are in `CHANGELOG.md`, with older detail in `docs/archive/`). No spending data.
 
 ## Timeline
 | When | Version | What changed |
