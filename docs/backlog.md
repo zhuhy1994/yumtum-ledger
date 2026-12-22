@@ -8,7 +8,7 @@ builder's own records. Items marked **checked** were looked at again in the code
 
 ## Bugs (none loses data in normal use)
 - **B8, checked:** a note's `by` isn't tied to the signed-in account in `firestore.rules`.
-- B1 to B4 were fixed in V13.6. B5 to B7 are fixed in V14.2 (22 Dec, on the local branch `fix/b5-b7`, not released yet).
+- B1 to B4 were fixed in V13.6. B5 to B7 were fixed in V14.2 (22 Dec).
 
 ## Decisions for the owner
 - **Recovery:** the paid plan with point-in-time recovery, or a scheduled weekly Mac backup.

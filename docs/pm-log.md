@@ -283,7 +283,7 @@ No spending data in this file: no amounts, places or entries from the real ledge
   address, never page details. The build now stops if this is set back. The app's files are unchanged. No localhost entry is needed on the key: the
   tests use a stand-in or the emulator. Next, the owner limits the key and checks for "Synced" on a phone; if it fails, remove the limit.
 - **The repo is public** (the owner, 22 Dec), and the web key is limited to the site's addresses. The owner's phone synced afterwards.
-- **V14.2 built, not released** (the owner's "proceed with bugs B5,6,7", via the PM): on the local branch `fix/b5-b7`, tests written first.
+- **V14.2 released** (the owner's yes in the Mac session, 22 Dec): bugs B5 to B7, tests written first. Hosting only; Mac backup taken first.
   - B5: an older Undo is cleared before the day's new copy counts, when nobody can restore yet. The clean-up afterwards removes older days only.
   - B6: a phone renews its turn while it copies, and steps aside if the other phone takes over or finishes first.
   - B7: the restore script removes months the backup doesn't have, after writing the rest. Its test runs on the emulator only and reads no key.
