@@ -7,41 +7,31 @@ entry. Skipped numbers (such as V13.3) were never released.
 The app was called Makan Ledger until V13. V1 to V12.6 ran as a private page inside the Claude app.
 Some versions have longer notes in [`docs/archive/`](docs/archive/).
 
-## V14.3 (22 Dec 2026): the code is one tap away
+## Next: V15, iOS and Android apps (planned, not released)
 
-**The welcome page links to this repo,** so anyone who opens the app from a shared address can find the code too.
+**The plan is to ship YumTum as iOS and Android apps from this same code, wrapped with Capacitor,** so the web app and both apps
+stay one codebase.
 
-- The private page, shown to accounts that aren't members, has the same link.
-- The first line, and the preview of a shared link, now say what the app is: a food and drinks budget app, used every day.
-- The licence note and the version number in Settings are easier to read.
-- On a short screen, the top of the welcome page can always be scrolled to.
+1. Protect entries that haven't synced yet, so the phone can't clear them.
+2. Fix and test the web app on Android, starting with the Back button and the keyboard.
+3. Build the two app projects and test them on emulators and phones before release.
 
-## V14.2 (22 Dec 2026): safer backups
+## V14 to V14.3 (15 to 22 Dec 2026): open to everyone, and safer backups
 
-**The daily backup and Undo restore no longer trip over each other** when two phones are in use at the same moment.
+**Anyone can try YumTum without signing in and read how it's built.** The whole app runs as a demo with made-up data, and the
+code is public on GitHub.
 
-- Undo stays available after a restore, even if another phone is still tidying up the day's older copies.
-- When two phones start the day's backup together, one keeps it and the other steps aside. That used to show up as a
-  failed backup.
-- The script that restores a backup from a computer now also removes months added since that backup. A dry run names them
-  first.
-
-## V14.1 (21 Dec 2026): the demo comes first
-
-**The welcome page leads with the demo,** so anyone can try the app before signing in.
-
-- A shared link shows a preview with the name, one line and a picture.
-- The demo says "Saved in this browser", because that's where its data stays.
-- New screenshots, and made-up names in every example.
-- 22 Dec: the site tells Firebase which site a request comes from, so its web key can be limited to the site's addresses.
-
-## V14.0 (15 Dec 2026): a demo for everyone
-
-**The whole app runs as a demo at `/demo/`,** with made-up data and no sign-in. Nothing typed there leaves
-the browser.
-
-- A new welcome page, with a full-screen gallery of screenshots.
-- The demo keeps its data apart from the real app's, even in the same browser.
+- The demo at `/demo/` keeps its data in the browser, apart from the real app's. The build refuses to ship a demo that contains
+  Firebase code or the live site's address.
+- Two phones starting the day's backup at the same moment no longer collide: one keeps it and the other steps aside. Undo stays
+  available after a restore while another phone is tidying up. The tests were written before the fix.
+- The script that restores a backup from a computer also removes months added since that backup, and names them first in a dry run.
+- The welcome page leads with the demo and links to this repo, and so does the page shown to accounts that aren't members.
+- A shared link shows a preview with the name, one line and a picture. New screenshots, with made-up names in every example.
+- The site's web key only works from the site's own addresses, and the site now sends the header that makes that check possible.
+  The security rules are still what protects the data.
+- Smaller: the licence note and version number in Settings are easier to read, and the top of the welcome page can always be
+  scrolled to.
 
 ## V13.6 to V13.7 (15 Dec 2026): saves that can't overwrite each other
 
