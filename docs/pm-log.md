@@ -309,3 +309,13 @@ No spending data in this file: no amounts, places or entries from the real ledge
   - **Tests:** core 263. Chrome: all 70 suites. Safari: the seven suites this touches. No rules change, so the rules and real-SDK tests weren't run.
   - `waiting.test.js` first left the app on Settings, which failed the suites after it (see "Test suites share the browser's storage" in the backlog). It now ends on the Log.
 - **Step 1b scoped, not built:** opening offline while signed in isn't small. Details in `docs/native-app-plan.md`. New backlog items: B9 and B10.
+- **V14.4 released** (the owner's "Release and install", via the PM, 22 Dec): step 1a, with the wording above approved by the PM. Hosting only; Mac backup taken first.
+  - The live site matches the build file for file (18 files).
+  - **Tests:** core 263, rules 91, real SDK 6, restore script 6. Chrome: all 70 suites passed before the version number changed. Safari: 66 of 68. The two
+    others (`v126`) had the old version number typed into one check; it now reads the number from the page, and they passed again in both browsers.
+  - The branch was rebased onto the changelog commit `b5a3d56`, which groups V14 to V14.3 and adds the V15 plan.
+  - **Owed:** the owner saves one entry on a phone, checks for "Synced", and checks that the foot of Settings says V14.4.
+  - **For the PM (the README is theirs):** it gives 67 browser test runs from 42 files and quotes V14.2's results. It's now 70 runs from 43 files.
+- **Android tools for step 2** (same yes, 22 Dec): Google's command-line tools are installed through Homebrew. The emulator, the platform tools and the Android 17
+  system image wait for the owner to accept Google's licences. No Android Studio yet.
+- **Step 1b waits** until after step 2 (the PM, 22 Dec). Which edit wins when both phones change the same entry isn't decided (B10).
