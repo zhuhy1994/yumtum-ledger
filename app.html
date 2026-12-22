@@ -1675,7 +1675,7 @@ function render() {
   if (view.week && !weekById(view.week) && !(view.week === BLKV && blkEntriesOf(view.ym).length)) view.week = null;
   $("#mlabel").textContent = monthName(view.ym);
   $("#prev").disabled = view.ym <= START;
-  renderWeeks(); renderWeekInfo(); renderBudget();
+  renderWeeks(); renderWeekInfo(); renderBudget(); backSync();
   // V13.6 (H1): the weeks, the period box and the budget card belong to the Log; Summary and Settings keep the month line
   const onLog = view.tab === "log";
   ["#weeks", "#weekinfo", "#budget"].forEach((s) => { if (!onLog) $(s).hidden = true; else if (s !== "#weekinfo") $(s).hidden = false; });
@@ -2040,6 +2040,7 @@ function hideTip() {
   const t = $("#tip"); if (!t) return;
   t.classList.remove("show", "dock"); t.setAttribute("aria-hidden", "true");
   document.querySelectorAll(".chartbox.hov").forEach(clearHl); tipPinned = null; tipShown = null;
+  backSync();
 }
 function showTipFor(el, pt) {
   const spec = TIPS.get(el.dataset.tip); if (!spec) return;
@@ -2074,7 +2075,7 @@ function showTipFor(el, pt) {
     else el.querySelectorAll(".dim").forEach((x) => x.classList.add("on"));
   }
   if (tipShown !== el) $("#live").textContent = spec.title + ". " + spec.rows.map((x) => `${x.v} ${x.label}`).join(", ");
-  tipShown = el;
+  tipShown = el; backSync();
 }
 document.addEventListener("pointermove", (ev) => {
   if (ev.pointerType !== "mouse") return;
@@ -2724,8 +2725,9 @@ function renderSettings() {
     $("#main").innerHTML = h + `<button type="button" class="backlink" data-setpage="">‹ Settings</button>${setPageHtml(page)}</div>`;
     { const fb = $("#fb-text"); if (fb && fbDraft) { fb.value = fbDraft; const b = $("#fb-send"); if (b) b.disabled = !fbDraft.trim(); } }
     if (bkTxt) { const nb = $("#bak-text"); if (nb) { nb.hidden = false; nb.value = bkTxt; } }
-    keep(); return;
+    keep(); backSync(); return;
   }
+  backSync();
   const b = budgetFor(ym), own = st.budgets && st.budgets[ym] !== undefined;
   // V13.6 (H4): with one budget for every month ("apply to all"), where it carried over from says nothing
   const oneBudget = new Set(Object.values(st.budgets || {}).map(Number)).size <= 1;
@@ -3474,6 +3476,22 @@ function packChips(root) {
 let packT = null;
 addEventListener("resize", () => { clearTimeout(packT); packT = setTimeout(() => packChips(), 120); });
 
+/* ---------- Android's Back button (V15) ---------- */
+// Back closes what's open, the top thing first, and leaves the app only when nothing is. The browser's CloseWatcher hears
+// Back without touching the page's history. It hears Escape too: while a watcher is on, the Escape handlers below leave it to
+// this, so one press never closes two things. On for Android only (and Chrome with a touch screen, where the tests press
+// Escape): an iPhone has no Back button, and Safari gets a CloseWatcher from 27.3 that hasn't been tried.
+const ANDROID = /Android/.test(navigator.userAgent), hearsBack = !!window.CloseWatcher && (ANDROID || /Chrome\//.test(navigator.userAgent));
+let confirmEnd = null, backW = null; // the question on screen (its Cancel); the watcher, on while something is open
+const backLayer = () => confirmEnd || (sheet ? requestCloseSheet : search.open ? closeSearch : $("#tip.show.dock") ? hideTip
+  : view.tab === "settings" && view.setPage && $("#main .backlink") ? () => $("#main .backlink").click() : null);
+function backSync() {
+  if (!touchUI || !hearsBack) return;
+  const on = !!backLayer();
+  if (on && !backW) { backW = new CloseWatcher(); backW.onclose = () => { backW = null; const close = backLayer(); if (close) close(); backSync(); }; }
+  else if (!on && backW) { const w = backW; backW = null; w.destroy(); }
+}
+
 /* ---------- confirm (an iOS-style action sheet) ---------- */
 // confirmSheet({ message, action, destroy }) resolves true for the action, false for Cancel or a tap outside.
 function confirmSheet({ message, action, destroy = true, cancel = "Cancel", choices }) {
@@ -3484,8 +3502,9 @@ function confirmSheet({ message, action, destroy = true, cancel = "Cancel", choi
     root.setAttribute("aria-describedby", "cmsg");
     root.innerHTML = `<div class="cbox"><div class="cgroup">${message ? `<div class="cmsg" id="cmsg">${esc(message)}</div>` : ""}${choices ? choices.map((c, i) => `<button type="button" data-c="${i + 1}">${esc(c.label)}${c.sub ? `<small class="csub">${esc(c.sub)}</small>` : ""}</button>`).join("") : `<button type="button" class="${destroy ? "destroy" : ""}" data-c="1">${esc(action)}</button>`}</div><button type="button" class="cancel" data-c="0">${esc(cancel)}</button></div>`;
     const prev = document.activeElement, sr = $("#sheetroot");
-    const end = (v) => { shieldTaps(); root.remove(); document.removeEventListener("keydown", key, true); if (sr) sr.inert = false; if (!v && !touchUI && prev && prev.isConnected) prev.focus({ preventScroll: true }); done(v); };
-    const key = (ev) => { if (ev.key === "Escape") { ev.stopPropagation(); end(false); } };
+    const end = (v) => { shieldTaps(); root.remove(); if (confirmEnd === no) confirmEnd = null; backSync(); document.removeEventListener("keydown", key, true); if (sr) sr.inert = false; if (!v && !touchUI && prev && prev.isConnected) prev.focus({ preventScroll: true }); done(v); };
+    const no = () => { if (!gone) { gone = true; end(false); } };
+    const key = (ev) => { if (ev.key === "Escape" && !backW) { ev.stopPropagation(); end(false); } };
     // the answer is the button the finger went down on: if anything shifts the prompt mid-tap, the click can land beside it
     // (on Cancel or the dim backdrop). A tap that starts on the backdrop and ends there is the only "tap outside to cancel".
     let down = null, gone = false;
@@ -3498,7 +3517,7 @@ function confirmSheet({ message, action, destroy = true, cancel = "Cancel", choi
     document.addEventListener("keydown", key, true);
     const a = typing(); if (a) a.blur();
     const f = document.activeElement; if (f && f !== document.body && sr && sr.contains(f)) f.blur(); // let go of the tapped button before the sheet goes inert
-    document.body.appendChild(root);
+    document.body.appendChild(root); confirmEnd = no; backSync();
     if (sr) sr.inert = true; // the sheet behind can't be reached while the question is up (VoiceOver too)
     if (!touchUI) root.querySelector('[data-c="0"]').focus({ preventScroll: true }); // keyboard users start on Cancel; a phone moves nothing
   });
@@ -3986,15 +4005,23 @@ function updateSheetHints() {
 // steps aside; and dragging a finger down into the keyboard puts it away (iOS keyboardDismissMode .interactive).
 const typing = () => { const a = document.activeElement; return a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA") && !["date", "checkbox", "radio", "button"].includes(a.type) ? a : null; };
 const touchUI = matchMedia("(pointer: coarse)").matches;
-const KB = { on: false, h: 0, measured: false };
+// V15: the two keyboard rules that ask for ANDROID stay off elsewhere: Safari's figures are still moving while the iPhone's
+// keyboard slides up, and following them there scrolled the field out of sight (seen in the simulator, 22 Dec 2026)
+const KB = { on: false, h: 0, measured: false, away: false }; // away (V15): put away with Back on Android, the field still selected
 // iPhone keyboard with its suggestion row and the form toolbar ≈ 43% of the screen in portrait (measured on 6.1"–6.9")
 const kbEstimate = () => Math.round(Math.min(440, Math.max(290, (screen.height || innerHeight) * 0.43)));
 let fullH = window.visualViewport ? visualViewport.height : innerHeight; // the visible height with no keyboard
 const kbMeasured = () => { const vv = window.visualViewport; if (!vv) return 0; const shrink = fullH - vv.height; return shrink > 120 ? Math.round(shrink) : 0; };
+// where the visible area starts, in the page's own (client) coordinates: a fixed probe says where the page's frame is, and
+// the browser may have moved the visible area down inside it to show a field (Chrome on Android does)
+const visibleTop = () => {
+  const probe = $("#vvprobe") || document.body.appendChild(Object.assign(document.createElement("div"), { id: "vvprobe", style: "position:fixed;top:0;left:0;width:0;height:0;visibility:hidden;pointer-events:none" }));
+  return probe.getBoundingClientRect().top + visualViewport.offsetTop;
+};
 // the visible band, in the page's own (client) coordinates
 function visibleBand() {
   const vv = window.visualViewport;
-  if (KB.measured && vv) return { top: 0, bottom: vv.height };
+  if (KB.measured && vv) { const top = ANDROID ? visibleTop() : 0; return { top, bottom: top + vv.height }; }
   return { top: 0, bottom: innerHeight - (KB.on ? KB.h : 0) };
 }
 // When the keyboard goes, the cushion would vanish at once and anything scrolled into it would jump. Instead each scroll
@@ -4020,7 +4047,9 @@ function holdCushions() {
   });
 }
 function kbUpdate() {
-  const on = !!typing() && touchUI, m = on ? kbMeasured() : 0;
+  const m = typing() && touchUI ? kbMeasured() : 0;
+  if (m) KB.away = false;
+  const on = !!typing() && touchUI && !KB.away;
   if (!on && KB.on && !KB.measured) holdCushions();
   KB.on = on; KB.measured = m > 0; KB.h = on ? m || kbEstimate() : 0;
   const root = document.documentElement;
@@ -4058,12 +4087,14 @@ let kbT = null;
 // already visible and doesn't shift the whole page itself (in a frame it would, and a second scroll would overshoot).
 document.addEventListener("focusin", (ev) => {
   if (!touchUI || !typing()) return;
-  kbUpdate();
-  const room = ["f-venue", "f-name"].includes(ev.target.id) ? 3 * 44 + 8 : 0; // a name field: room for 3 suggestions under it, made now, not while typing
-  const below = ev.target.id === "fb-text" ? $("#fb-send") : null; // a note: its Send button stays in view with it
-  keepVisible(ev.target, below, room);
-  clearTimeout(kbT); kbT = setTimeout(() => { kbUpdate(); keepVisible(ev.target, below, room); const b = $(ev.target.id === "f-venue" ? "#f-suggest" : "#f-nsuggest"); if (b && b.firstChild) keepSuggVisible(b); }, 350); // settle once the keyboard is up
+  KB.away = false; kbUpdate(); showField(ev.target);
 });
+function showField(el) {
+  const room = ["f-venue", "f-name"].includes(el.id) ? 3 * 44 + 8 : 0; // a name field: room for 3 suggestions under it, made now, not while typing
+  const below = el.id === "fb-text" ? $("#fb-send") : null; // a note: its Send button stays in view with it
+  keepVisible(el, below, room);
+  clearTimeout(kbT); kbT = setTimeout(() => { kbUpdate(); keepVisible(el, below, room); const b = $(el.id === "f-venue" ? "#f-suggest" : "#f-nsuggest"); if (b && b.firstChild) keepSuggVisible(b); }, 350); // settle once the keyboard is up
+}
 document.addEventListener("focusout", (ev) => {
   // only a text field leaving focus means the keyboard went away; a button losing focus (a prompt opening) is left alone
   const field = ev.target && ev.target.matches && ev.target.matches("input:not([type=checkbox]):not([type=radio]),textarea,select");
@@ -4077,7 +4108,17 @@ document.addEventListener("focusout", (ev) => {
   }, 60);
 });
 if (window.visualViewport) {
-  visualViewport.addEventListener("resize", () => { if (!typing()) fullH = visualViewport.height; if (KB.on || typing()) kbUpdate(); });
+  let awayT = null;
+  visualViewport.addEventListener("resize", () => {
+    if (!typing()) fullH = visualViewport.height;
+    // V15: Android's Back puts the keyboard away and leaves the field selected (an iPhone deselects it). A keyboard that was
+    // measured and is gone a moment later is away; tapping the field brings it back, and the field into view again.
+    clearTimeout(awayT);
+    if (ANDROID && typing() && KB.measured && !kbMeasured()) { awayT = setTimeout(() => { if (typing() && !kbMeasured()) { KB.away = true; kbUpdate(); } }, 100); return; }
+    const was = KB.away;
+    if (KB.on || typing()) kbUpdate();
+    if (was && KB.on) showField(typing());
+  });
   visualViewport.addEventListener("scroll", () => { if (KB.on) fitPanels(); });
 }
 // The content scrolls freely with the keypad up. It goes away for a drag down from the content that reaches the keypad:
@@ -4086,11 +4127,8 @@ if (window.visualViewport) {
 // (iOS never tells a page about a touch that starts on the keys, so this drag is the only one a page can see.)
 let kbDrag = null;
 const kbTopNow = () => {
-  if (KB.measured && window.visualViewport) {
-    // touches are measured from the visible area in iOS, from the page's fixed frame elsewhere; a fixed probe tells which
-    const probe = $("#vvprobe") || document.body.appendChild(Object.assign(document.createElement("div"), { id: "vvprobe", style: "position:fixed;top:0;left:0;width:0;height:0;visibility:hidden;pointer-events:none" }));
-    return probe.getBoundingClientRect().top + visualViewport.offsetTop + visualViewport.height;
-  }
+  // touches are measured from the visible area in iOS, from the page's fixed frame elsewhere; the probe tells which
+  if (KB.measured && window.visualViewport) return visibleTop() + visualViewport.height;
   // the keys alone, not the taller cushion estimate (measured: 321 pt on a 956 pt phone; about 300 on 812): too tall a guess
   // would treat a finger still over the content as "on the keypad"
   return innerHeight - Math.min(325, Math.round((screen.height || innerHeight) * 0.37));
@@ -4117,6 +4155,7 @@ function pageLock(on) {
   const b = document.body, h = document.documentElement;
   if (on && lockY === null) { lockY = window.scrollY; b.style.top = -lockY + "px"; h.classList.add("locked"); }
   else if (!on && lockY !== null) { const y = lockY; lockY = null; h.classList.remove("locked"); b.style.top = ""; nav.y = y; window.scrollTo(0, y); }
+  backSync(); // a sheet or search has opened or closed
 }
 function lockBehindSheet(on) {
   $(".wrap").inert = on; $("#fab").inert = on; $(".tabbar").inert = on;
@@ -4964,6 +5003,7 @@ document.addEventListener("input", (ev) => {
 });
 document.addEventListener("submit", (ev) => { ev.preventDefault(); if (ev.target.id === "sheet") saveSheet(false); else if (ev.target.id === "wsheet") saveWeek(); });
 document.addEventListener("keydown", (ev) => {
+  if (ev.key === "Escape" && backW) return; // V15: the watcher gets it next (backSync)
   if (ev.key === "Escape" && sheet) { requestCloseSheet(); return; }
   if (ev.key === "Escape" && search.open) { closeSearch(); return; }
   // "/" opens search from anywhere that isn't a text field (desktop habit; the round button does it on phones)

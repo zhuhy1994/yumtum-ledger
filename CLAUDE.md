@@ -61,6 +61,9 @@ Mac, which is never pushed.
 - **Browser tests:** `node .audit/run.mjs` runs every suite in headless Chrome (about 12 minutes; set `CHROME` if it's installed somewhere unusual); `node .audit/run.mjs h1 v137-390`
   runs just those. Suites are listed in `SUITES` in `.audit/run.mjs`. Test pages use a fake db (`.audit/fake-db.js`) or a
   Firebase stand-in (`.audit/fb-mock.js`), never the live database.
+- **Android phone (V15):** `node .audit/run.mjs --android` runs the suites a real phone can answer differently, in Chrome on an Android emulator, with
+  real taps, the real keyboard and the real Back button; add suite names to pick, or `--window` to watch. `.audit/android.mjs` makes the phone from
+  Android Studio's SDK (Medium Phone, Android 17), sets it up so nothing pops up over the page, and starts and stops it. No Google account goes on it.
 - **CI:** `.github/workflows/build.yml` installs, runs the core tests and builds on every push. It deploys nothing and has no secrets.
 - **Rules and real-SDK tests (emulator):** set `JAVA_HOME` to the JDK 21 in `~/.local/jdk`, then
   `npx firebase emulators:exec --only firestore --project demo-yumtum "node tests/rules.test.mjs && node tests/web-emulator.test.mjs && node tests/restore-script.test.mjs"`

@@ -149,7 +149,7 @@
     { src: "shots/4-budget.jpg", cap: "Budgets, month by month", alt: "Monthly budget view with sample data" },
     { src: "shots/5-repeat.jpg", cap: "Repeat visits: your regular places", alt: "Repeat visits table with sample data" },
   ];
-  let shotAt = 0, shotsEl = null, swipeX = null;
+  let shotAt = 0, shotsEl = null, swipeX = null, shotsW = null; // shotsW (V15): Android's Back button closes the screenshots
   function paintShot() {
     const s = SHOTS[shotAt], img = shotsEl.querySelector("img");
     img.src = s.src; img.alt = s.alt;
@@ -175,12 +175,15 @@
       fig.addEventListener("pointercancel", () => { swipeX = null; });
     }
     shotAt = 0; paintShot(); shotsEl.hidden = false; gate.inert = true;
+    // Android's Back button closes the screenshots (V15; not in Safari: see "Android's Back button" in app.html)
+    if (window.CloseWatcher && !shotsW && /Android|Chrome\//.test(navigator.userAgent)) { shotsW = new CloseWatcher(); shotsW.onclose = () => { shotsW = null; closeShots(); }; }
     shotsEl.querySelector('[data-s="close"]').focus({ preventScroll: true });
   }
   function stepShot(d) { const n = shotAt + d; if (n >= SHOTS.length || n < 0) return; shotAt = n; paintShot(); }
   function closeShots() {
     if (!shotsEl || shotsEl.hidden) return;
     shotsEl.hidden = true; gate.inert = false;
+    if (shotsW) { const w = shotsW; shotsW = null; w.destroy(); }
     const b = gate.querySelector('[data-g="shots"]'); if (b) b.focus({ preventScroll: true });
   }
   document.addEventListener("keydown", (e) => {

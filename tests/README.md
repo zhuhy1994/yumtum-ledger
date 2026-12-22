@@ -7,6 +7,7 @@ Everything runs on made-up data. No test touches the live database.
 | Core logic (`core.test.js`) | `npm run build` | Node 22+ |
 | Every browser suite, about 12 minutes | `npm test` | Google Chrome (or set `CHROME`) |
 | Some browser suites | `node .audit/run.mjs ui9 web-visitor` | a build first |
+| On an Android phone | `node .audit/run.mjs --android` | a build first, and Android Studio with its emulator and the Android 17 image (Google Play, arm64) |
 | Security rules and the real Firebase SDK | see below | Java 21 |
 
 ```bash
@@ -18,6 +19,8 @@ npx firebase emulators:exec --only firestore --project demo-yumtum "node tests/r
 - **`ui*`, `e2e`, `v1*`, `h1` to `h6`:** the app in a browser, on a stand-in database (`.audit/fake-db.js`). The names follow the version
   or round that added them. `v136` covers saves that overlap.
 - **`waiting.test.js`:** changes waiting to save: protected storage (the browser says yes, no, or already), a full phone, and a Repeat visits group that's waiting.
+- **`back.test.js`:** Android's Back button closes one thing at a time. The real button on the Android phone, Escape on a computer.
+- **`keyboard.test.js`:** the Android phone's keyboard never hides the field or its Save button. Runs on that phone only.
 - **`web.test.js`, `demo.test.js`, `moved.test.js`:** the welcome card and sign-in (on a Firebase stand-in), the demo, and the closed copy
   in the Claude app.
 - **`oracle-*`:** works out Summary's figures a second way and compares.

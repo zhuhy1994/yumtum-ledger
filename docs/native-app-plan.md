@@ -78,7 +78,8 @@ Each step has its own branch, with tests first. Nothing is released without the 
 1. **Waiting entries.**
    - **1a, live in V14.4:** the app asks the browser to protect its storage, and says so when a change can't be kept on the phone.
    - **1b, scoped below, not built:** opening offline while signed in. It waits until after step 2 (the PM, 22 Dec).
-2. **Android:** a test command like the iPhone one, then the fixes (Back closes the sheet, not the app; the keyboard).
+2. **Android, on `feature/android`:** `node .audit/run.mjs --android` runs the suites on a real Android 17 phone (an emulator), and Back and the keyboard are
+   fixed there. Still to do: an older Android version, and Add to Home Screen and Google sign-in on a phone.
 3. **The Capacitor apps:** projects, then free builds on the owner's devices and on emulators. Sign in with Apple, a privacy policy page and data
    deletion are prepared, so the stores need only the fee and the form.
 
@@ -100,7 +101,7 @@ membership is checked with the server before anything shows.
 - **Use the app's own copy, not Firestore's offline cache.** That cache also keeps its own list of unsent writes, so an old backup or trace could be
   sent days later.
 - **An older edit can win.** If both phones change the same entry, the one that saves last wins, even if it was changed first. That's so today; long offline
-  spells make it likelier. Not decided yet (22 Dec): the choice is that rule, or the newest
-  edit wins.
+  spells make it likelier. The PM's pick is that the newest edit
+  wins instead (22 Dec); the owner can still veto it.
 - **It can't work** the first time a phone opens the app, or after signing out.
 - **Verdict: it isn't small.** It touches the welcome card, the Store, backups, sign-out and the build. It needs its own branch and its own yes.

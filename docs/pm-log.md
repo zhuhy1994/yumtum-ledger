@@ -319,3 +319,20 @@ No spending data in this file: no amounts, places or entries from the real ledge
 - **Android tools for step 2** (same yes, 22 Dec): Google's command-line tools are installed through Homebrew. The emulator, the platform tools and the Android 17
   system image wait for the owner to accept Google's licences. No Android Studio yet.
 - **Step 1b waits** until after step 2 (the PM, 22 Dec). Which edit wins when both phones change the same entry isn't decided (B10).
+- **Step 2, Android, on `feature/android`** (the owner's go-ahead via the PM, 22 Dec; not pushed or released):
+  - **The phone:** the owner installed Android Studio and accepted Google's licences in it, so the tests use its SDK folder (`~/Library/Android/sdk`); nothing more was
+    downloaded. `.audit/android.mjs` makes "YumTum Android 17" (Medium Phone, 1080 × 2400, Android 17, arm64, Google Play image, Chrome 145). The owner's own
+    "Medium Phone" isn't touched.
+  - **Changed on that phone so nothing pops up** (the owner's green light, 22 Dec), set again at every start: animations, notification banners, "isn't responding" boxes,
+    system updates, password and autofill offers, location and handwriting tips off; Do Not Disturb on; the Play Store off, so Chrome stays at one version;
+    Chrome's welcome screens skipped; notifications allowed for Chrome and the keyboard, because refusing doesn't stop Chrome from asking. The phone was wiped and made again
+    to check it comes up the same. No Google account, and no Mac setting changed. A run also fails if anything but Chrome is in front.
+  - **Where it shows:** the tools here show only iPhone simulators inside the app, so the Android phone runs without a window and pictures go in the chat; `--window` gives it a
+    window of its own.
+  - **Back (tests first):** it left YumTum with a sheet still open. Now it closes the question, sheet, search, chart card, Settings page or screenshots, one at a time, and leaves
+    only when nothing is open. It uses the browser's `CloseWatcher`, for Android only: an iPhone has no Back button, and Safari only gets one from 27.3
+    (MDN), which hasn't been tried. Chrome before version 126 and Firefox before 149 have none, and there Back still leaves.
+  - **The keyboard (tests first):** after Back put it away, the app acted as if it were still up: the bar at the foot stayed hidden and a gap was left. Fields could also end up
+    just under it. Both rules are on for Android only: on the iPhone simulator, following the same figures scrolled Remarks out of sight, so the iPhone keeps V14.4's behaviour.
+  - **The test runner** now empties the browser's storage before each suite, so suites pass in any order.
+- **"Newest edit wins"** (B10) is the PM's pick for step 1b, still open to the owner's veto (22 Dec). 1b stays unbuilt until after step 2.

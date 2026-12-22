@@ -10,7 +10,8 @@ builder's own records. Items marked **checked** were looked at again in the code
 - **B8, checked:** a note's `by` isn't tied to the signed-in account in `firestore.rules`.
 - **B9, from the code, 22 Dec:** the same browser with YumTum open in two tabs keeps one waiting list for both, so with no connection one tab can overwrite the
   other's waiting changes. Rare on a phone.
-- **B10, from the code, 22 Dec:** when both phones change the same entry, the change saved last wins, even if it was made first.
+- **B10, from the code, 22 Dec:** when both phones change the same entry, the change saved last wins, even if it was made first. The PM's pick is
+  "newest edit wins", still open to the owner's veto. Not built: it goes with step 1b.
 - B1 to B4 were fixed in V13.6. B5 to B7 were fixed in V14.2 (22 Dec).
 
 ## Decisions for the owner
@@ -44,14 +45,12 @@ builder's own records. Items marked **checked** were looked at again in the code
 ## Release goal: Android and iOS
 - **Future releases work on both** (the owner, 20 Dec 2026). Since 22 Dec the goal is an iOS and Android app to show, built with Capacitor; the
   steps are in `docs/native-app-plan.md`.
-- **Opening offline while signed in** (step 1b): scoped there, not built. It waits until after the Android step, and B10 has to be decided first.
-- **What the tests cover today:** Chrome on the Mac at phone sizes. Safari runs are on record up to V12.6. Nothing has run on an Android phone.
-- **To do:** test in a browser on Android (keyboard, sheets, back button, Add to Home Screen, sign-in), and run Safari again before
-  a release.
+- **Opening offline while signed in** (step 1b): scoped there, not built. It waits until after the Android step, and goes with B10.
+- **What the tests cover today:** Chrome on the Mac at phone sizes, Safari in the iPhone simulator, and (V15) Chrome on an Android 17 emulator: Back, the keyboard,
+  everyday use, the welcome page and the demo.
+- **To do on Android:** an older version, Add to Home Screen, and Google sign-in (the emulator has no account, so that needs a real phone).
 
 ## Small fix for the next change
-- **Test suites share the browser's storage.** The app remembers the last tab, so `web-failed` and `web-member` fail if they run after a suite that ends
-  on Settings. The normal order is fine. Clear the storage before each suite in `.audit/run.mjs`, so runs can be split safely.
 - **The build doesn't clear old screenshots** from `public/shots/`. V14.1 deployed the retired Settings shot until it was deleted by hand and
   the site deployed again. `build.mjs` should empty the folder before copying.
 
