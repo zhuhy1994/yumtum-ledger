@@ -40,6 +40,12 @@ let bad = 0;
   catch (e) { bad++; console.log(`script ${i}: PARSE ERROR\n`, String(e.stack || e).slice(0, 400)); }
 });
 if (bad) process.exit(1);
+// The site must tell Firebase which site a request comes from: the web key is limited to the site's own addresses, and saves
+// follow the page's Referrer-Policy. With "no-referrer" they name no site, and Google could refuse them (22 Dec 2026).
+{
+  const policy = JSON.parse(read("firebase.json")).hosting.headers.filter((h) => h.source === "**").flatMap((h) => h.headers).filter((h) => h.key.toLowerCase() === "referrer-policy").map((h) => h.value);
+  if (policy.length !== 1 || !["strict-origin", "strict-origin-when-cross-origin"].includes(policy[0])) { console.log(`firebase.json: Referrer-Policy is "${policy.join(", ")}", which hides the site from Firebase, so a key limited to the site could refuse saves`); process.exit(1); }
+}
 // the core tests must pass before anything is written (tests/core.test.js, run here in Node)
 {
   const out = [], ctx = { print: (x) => out.push(String(x)), globalThis: null, console };

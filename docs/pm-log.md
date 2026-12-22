@@ -278,3 +278,7 @@ No spending data in this file: no amounts, places or entries from the real ledge
 - **Fresh history before going public** (the owner's yes, via the PM, 22 Dec): `main` restarts as one commit holding the current files. The old history
   stays on the owner's Mac only. The README's Safari line now gives the V14.1 result. Making the repo public and restricting the web key are the
   owner's own steps.
+- **Referrer-Policy is now `strict-origin-when-cross-origin`** (the owner's yes, via the PM, 22 Dec; hosting only). The web key will be limited to the
+  site's two addresses, and with `no-referrer` loading and saving entries didn't tell Google which site they came from. Other sites see only the site's
+  address, never page details. The build now stops if this is set back. The app's files are unchanged. No localhost entry is needed on the key: the
+  tests use a stand-in or the emulator. Next, the owner limits the key and checks for "Synced" on a phone; if it fails, remove the limit.
