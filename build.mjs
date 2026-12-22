@@ -22,7 +22,7 @@ const webBase = read("web.js").replace("/*HOSTED*/false", () => `/(^|\\.)${PROJE
 const web = webBase.replace("/*TEST_HOOK*/", () => "");                       // what the site serves: the real Firebase only
 const webTest = webBase.replace("/*TEST_HOOK*/", () => "window.__fbMock ||"); // the web test page: the stand-in if present
 // the description and link-preview tags; the address comes from the project's id. The demo gets a description only.
-const ABOUT = "A shared food and drinks ledger.";
+const ABOUT = "A food and drinks budget app, used every day.";
 const tags = (text, url) => [`<meta name="description" content="${text}">`, ...(url ? [`<meta property="og:type" content="website">`, `<meta property="og:site_name" content="YumTum">`, `<meta property="og:title" content="YumTum">`,
   `<meta property="og:description" content="${text}">`, `<meta property="og:url" content="${url}">`, `<meta property="og:image" content="${url}og.png">`, `<meta property="og:image:width" content="1200">`, `<meta property="og:image:height" content="630">`,
   `<meta property="og:image:alt" content="The YumTum log on a phone, with sample data">`, `<meta name="twitter:card" content="summary_large_image">`] : [])].join("\n");

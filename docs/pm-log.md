@@ -293,6 +293,7 @@ No spending data in this file: no amounts, places or entries from the real ledge
     order both pass. See the backlog.
 - **Changelog drafted** (`CHANGELOG.md`, the owner's request): one file at the root for V1 onward. V1 to V3.5 come from the first session's own messages on
   the owner's Mac. The old `docs/v*.md` files moved to `docs/archive/`, with the real counts taken out.
-- **V14.3 built, not released** (the owner's "Yes build", via the PM): on the local branch `feature/repo-link`, tests written first.
+- **V14.3 released** (the owner's "Yes, release V14.3", via the PM, 22 Dec): tests written first. Hosting only; Mac backup taken first.
   - The welcome and private cards get "See the code on GitHub"; the note under the buttons shows the address; a new welcome line; small text is 13 px or more.
+    The shared-link preview uses the same line.
   - The owner asked for no full test run: only the core, welcome, demo and Settings suites, in Chrome and Safari.
