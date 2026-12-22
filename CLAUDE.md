@@ -9,7 +9,7 @@ Mac, which is never pushed.
 ## Working model
 - **Docs index:** `docs/README.md`. Tests: `tests/README.md`.
 - **Background:** `docs/history.md` covers Sep to Dec 2026 (decisions, lessons, where records are); `docs/pm-log.md` starts on 14 Dec.
-- **Before any UI or wording change:** `docs/ui-rules.md`, the owner's standing rules. **Before touching Summary's insights:**
+- **Before any UI or wording change:** `docs/ui-rules.md`, the owner's standing rules. The reason, release and check behind each one are in `design/rules.md`: update it when a rule changes. **Before touching Summary's insights:**
   `docs/insights.md`, the rules, the reasons and the reviews owed.
 - **Open items:** `docs/backlog.md` is the one list. Keep it current.
 - **The PM** is the Claude Duet `yumtum` channel. Work arrives from the PM, and the builder reports back to the PM.

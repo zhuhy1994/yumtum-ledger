@@ -7,6 +7,7 @@
 | See what's open | [`backlog.md`](backlog.md), the one list |
 | See what happened and who decided, since 14 Dec 2026 | [`pm-log.md`](pm-log.md) |
 | Change the screens or wording | [`ui-rules.md`](ui-rules.md) |
+| See why a design rule exists, or reuse the rules elsewhere | [`../design/`](../design/README.md) |
 | Change Summary's insights | [`insights.md`](insights.md) |
 | Release or roll back | [`releasing.md`](releasing.md) |
 | Use the app | [`beta-guide.md`](beta-guide.md) |

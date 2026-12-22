@@ -368,3 +368,10 @@ No spending data in this file: no amounts, places or entries from the real ledge
   - The live site matches the build file for file (18 files).
   - **README:** the PM approved one edit for this release: the Testing section's numbers, and a line on the Android phones.
   - **Owed:** the owner checks "Synced" and V14.5 in Settings on both phones, and Add to Home Screen on Android.
+
+## 23 Dec 2026
+- **Design write-up drafted** (the owner's "Start the write-up", via the PM; branch `feature/design-notes`, not pushed). New folder `design/`: the rules with their reason, release and
+  check, a part for other people's AIs, how the rules were found, and credits.
+  - Reasons come from the release notes, the first audit, the code and the owner's own requests. Six rules say "Not recorded".
+  - Nothing is packaged as a skill, and the pages say so.
+  - **Found while writing:** the five `.audit/probe-*.js` scripts are unchanged copies of an MIT-licensed skill and carried no notice. `design/credits.md` now has it.
