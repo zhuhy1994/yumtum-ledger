@@ -1,8 +1,11 @@
 // The Android test phone (V15, step 2): made, started and stopped from here, so it can be rebuilt the same way on any Mac.
 // It uses Android Studio's own SDK folder and downloads nothing: a missing part is named, and you add it in Android Studio.
 //   node .audit/run.mjs --android [suites]     run suites in Chrome on the test phone (started, and stopped again, if it's off)
-//   node .audit/run.mjs --android --window …   the same, with the phone in a window of its own
-//   node .audit/android.mjs start [--window] | stop | reset | shot <file.png>
+//     --window          the phone in a window of its own. One you've already opened yourself is used as it is, and left open
+//     --device android-14   the older phone (android-17 is the usual one)
+//     --nav buttons     the three buttons at the foot, instead of swiping (gestures)
+//     --width 360       a narrower or wider phone, in CSS px (411 is this phone's own)
+//   node .audit/android.mjs start [--window] [--device …] | stop | reset | shot <file.png>
 import { spawn, execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
@@ -12,9 +15,11 @@ import { fileURLToPath } from "node:url";
 
 // The phones. The profile is Android Studio's "Medium Phone": 6.4 inches, 1080 × 2400 at 420 dpi (411 × 914 in CSS px).
 export const DEVICES = {
-  "android-17": { avd: "YumTum_Android_17", profile: "medium_phone", image: "system-images;android-37.0;google_apis_playstore;arm64-v8a", target: "android-37.0" },
+  "android-17": { avd: "YumTum_Android_17", profile: "medium_phone", image: "system-images;android-37.0;google_apis_playstore;arm64-v8a", target: "android-37.0", port: 5584 },
+  "android-14": { avd: "YumTum_Android_14", profile: "medium_phone", image: "system-images;android-34;google_apis_playstore;arm64-v8a", target: "android-34", port: 5586 },
 };
-const PORT = 5584, SERIAL = `emulator-${PORT}`; // its own port, so a phone started from Android Studio is never touched
+const PX = 1080, DPI = 420;
+let SERIAL = ""; // the phone in use: found by its name, so another phone that's open is never touched
 const SDK = process.env.ANDROID_HOME || join(homedir(), "Library/Android/sdk"), AVDS = join(homedir(), ".android/avd");
 const ADB = join(SDK, "platform-tools/adb"), EMU = join(SDK, "emulator/emulator");
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -35,12 +40,15 @@ function make(d) {
   writeFileSync(join(dir, "config.ini"), Object.entries({
     "AvdId": d.avd, "avd.ini.displayname": d.avd.replace(/_/g, " "), "avd.ini.encoding": "UTF-8", "abi.type": abi, "hw.cpu.arch": "arm64", "hw.cpu.ncore": 4, "hw.ramSize": 2048,
     "image.sysdir.1": imageDir(d), "tag.id": tag, "PlayStore.enabled": /playstore/.test(tag), "disk.dataPartition.size": "6G",
-    "hw.device.manufacturer": "Generic", "hw.device.name": d.profile, "hw.lcd.width": 1080, "hw.lcd.height": 2400, "hw.lcd.density": 420, "skin.name": "1080x2400", "skin.path": "_no_skin",
+    "hw.device.manufacturer": "Generic", "hw.device.name": d.profile, "hw.lcd.width": PX, "hw.lcd.height": 2400, "hw.lcd.density": DPI, "skin.name": "1080x2400", "skin.path": "_no_skin",
     "hw.gpu.enabled": "yes", "hw.gpu.mode": "auto", "hw.mainKeys": "no", "hw.keyboard": "no", // no keys of its own: the on-screen keyboard shows, as on a real phone
     "hw.camera.back": "none", "hw.camera.front": "none", "hw.audioInput": "no", "hw.audioOutput": "no", "fastboot.forceColdBoot": "no",
   }).map(([k, v]) => `${k}=${v}`).join("\n") + "\n");
 }
-const running = () => { try { return execFileSync(ADB, ["devices"], { encoding: "utf8" }).split("\n").some((l) => l.startsWith(SERIAL + "\t")); } catch (e) { return false; } };
+const online = () => { try { return execFileSync(ADB, ["devices"], { encoding: "utf8" }).split("\n").filter((l) => /^emulator-\d+\tdevice/.test(l)).map((l) => l.split("\t")[0]); } catch (e) { return []; } };
+const nameOf = (serial) => { try { return execFileSync(ADB, ["-s", serial, "emu", "avd", "name"], { encoding: "utf8" }).split("\n")[0].trim(); } catch (e) { return ""; } };
+const findPhone = (d) => online().find((s) => nameOf(s) === d.avd) || "";
+const running = () => !!SERIAL && online().includes(SERIAL);
 
 // Nothing may come up over the page during a test (the owner, 22 Dec 2026: change whatever this phone needs). Set again at every
 // start, so a phone made afresh behaves the same. It touches only this emulator, and no Google account is ever added to it.
@@ -73,20 +81,46 @@ function quiet() {
   for (const app of [CHROME, KEYBOARD]) tryAdb("shell", "pm", "grant", app, "android.permission.POST_NOTIFICATIONS");
   tryAdb("shell", "cmd", "statusbar", "collapse");
 }
+// Android's two ways round: swiping (from either side for Back, up from the bar at the foot) or three buttons at the foot
+export function setNav(mode) {
+  const kind = { gestures: "gestural", buttons: "threebutton" }[mode]; if (!kind) { console.error("--nav is gestures or buttons"); process.exit(2); }
+  adb("shell", "cmd", "overlay", "enable-exclusive", "--category", `com.android.internal.systemui.navbar.${kind}`);
+}
+export const navMode = () => (adb("shell", "settings", "get", "secure", "navigation_mode") === "2" ? "gestures" : "buttons");
+// In CSS px: how tall the screen is, and where Chrome's page starts on it (below the clock and the address bar)
+const dpr = () => +(/(\d+)\s*$/.exec(adb("shell", "wm", "density")) || [, DPI])[1] / 160;
+export const screenHeight = () => 2400 / dpr();
+export const pageTop = () => { adb("shell", "uiautomator", "dump", "/sdcard/ui.xml"); const m = /class="android\.webkit\.WebView"[^>]*bounds="\[\d+,(\d+)\]/.exec(adb("shell", "cat", "/sdcard/ui.xml")); return m ? +m[1] / dpr() : 80; };
+export const setWidth = (w) => (w ? adb("shell", "wm", "density", String(Math.round((PX * 160) / w))) : adb("shell", "wm", "density", "reset"));
+// The way round and the width a suite asks for, changed only when they differ
+export async function shape({ nav = "gestures", width = 0 }) {
+  const w = width ? String(Math.round((PX * 160) / width)) : String(DPI), now = (/(\d+)\s*$/.exec(adb("shell", "wm", "density")) || [])[1];
+  if (navMode() === nav && now === w) return;
+  setNav(nav); setWidth(width); await wait(1200);
+}
+// The phone as it's usually left: swiping, at its own width
+export const restore = () => { setNav("gestures"); setWidth(0); };
+// A Back swipe from one side: from the very edge inwards, at height y (0 to 1 down the screen). Stopping short changes nothing.
+export async function swipeBack({ side = "left", y = 0.5, far = 0.45, returns = false } = {}) {
+  const X = (f) => Math.round(side === "left" ? 2 + f * PX : PX - 3 - f * PX), Y = Math.round(y * 2400);
+  if (!returns) return adb("shell", "input", "swipe", X(0), Y, X(far), Y, 120);
+  const go = (what, f) => adb("shell", "input", "motionevent", what, X(f), Y); // in, back out, and let go at the edge
+  go("DOWN", 0); for (const f of [0.05, 0.1, 0.16, 0.1, 0.05, 0.01]) { go("MOVE", f); await wait(40); } go("UP", 0.01);
+}
 // What's in front if it isn't Chrome's page: a pop-up the settings above don't know yet ("" when all is well)
 export const popup = () => { const w = (/mCurrentFocus=Window\{\S+ \S+ ([^}]+)\}/.exec(adb("shell", "dumpsys", "window")) || [])[1] || "nothing"; return w.startsWith(CHROME + "/") ? "" : w; };
 
 // Starts the phone (or uses it, if it's already on) and gets Chrome ready: { own: this call started it }
-export async function startPhone({ device = "android-17", window: win = false } = {}) {
+export async function startPhone({ device = "android-17", window: win = false, nav = "gestures", width = 0 } = {}) {
   const d = DEVICES[device]; if (!d) { console.error(`No test phone called ${device}. There is: ${Object.keys(DEVICES).join(", ")}`); process.exit(2); }
   check(d); make(d);
-  const own = !running();
+  SERIAL = findPhone(d); const own = !SERIAL; if (own) SERIAL = `emulator-${d.port}`;
   if (own) {
-    spawn(EMU, ["-avd", d.avd, "-port", String(PORT), "-no-audio", "-no-boot-anim", "-no-metrics", "-no-snapshot", ...(win ? [] : ["-no-window"])], { detached: true, stdio: "ignore", env: { ...process.env, ANDROID_HOME: SDK, ANDROID_SDK_ROOT: SDK } }).unref();
+    spawn(EMU, ["-avd", d.avd, "-port", String(d.port), "-no-audio", "-no-boot-anim", "-no-metrics", "-no-snapshot", ...(win ? [] : ["-no-window"])], { detached: true, stdio: "ignore", env: { ...process.env, ANDROID_HOME: SDK, ANDROID_SDK_ROOT: SDK } }).unref();
   }
   await until("starting", () => tryAdb("shell", "getprop", "sys.boot_completed") === "1", 240000);
   tryAdb("shell", "input", "keyevent", "KEYCODE_WAKEUP"); tryAdb("shell", "wm", "dismiss-keyguard");
-  quiet();
+  quiet(); setNav(nav); setWidth(width);
   return { own, name: d.avd, android: adb("shell", "getprop", "ro.build.version.release"), chrome: (/versionName=(\S+)/.exec(adb("shell", "dumpsys", "package", "com.android.chrome")) || [])[1] };
 }
 const freePort = () => new Promise((ok) => { const s = createServer().listen(0, "127.0.0.1", () => { const p = s.address().port; s.close(() => ok(p)); }); });
@@ -97,9 +131,15 @@ export async function phoneChrome(serverPort) {
   adb("reverse", `tcp:${serverPort}`, `tcp:${serverPort}`);
   adb("shell", "am", "start", "-n", "com.android.chrome/com.google.android.apps.chrome.Main", "-a", "android.intent.action.VIEW", "-d", "about:blank");
   const port = await freePort(); adb("forward", `tcp:${port}`, "localabstract:chrome_devtools_remote");
-  await until("opening Chrome", async () => (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).some((t) => t.type === "page"), 60000);
+  const at = (path) => fetch(`http://127.0.0.1:${port}/json/${path}`), pages = async () => (await (await at("list")).json()).filter((t) => t.type === "page");
+  await until("opening Chrome", async () => (await pages()).length, 60000);
+  // one tab, in front: earlier runs leave theirs behind, and a tab that isn't showing stands still. Only the tests' own are closed
+  const mine = (await pages()).filter((t) => /^(about:blank|http:\/\/127\.0\.0\.1:)/.test(t.url));
+  for (const t of mine.slice(1)) await at("close/" + t.id);
+  if (mine[0]) await at("activate/" + mine[0].id);
   return port;
 }
+export const frontChrome = async () => { if (!popup()) return; adb("shell", "am", "start", "-n", "com.android.chrome/com.google.android.apps.chrome.Main"); await until("putting Chrome in front", () => !popup(), 15000); };
 export const pressBack = () => adb("shell", "input", "keyevent", "KEYCODE_BACK");
 export const keyboardUp = () => /mInputShown=true/.test(adb("shell", "dumpsys", "input_method"));
 export const inFront = () => (/(?:mResumedActivity|topResumedActivity|ResumedActivity).*?\s([\w.]+)\//.exec(adb("shell", "dumpsys", "activity", "activities")) || [])[1] || "";
@@ -108,9 +148,11 @@ export async function stopPhone() { if (!running()) return; tryAdb("emu", "kill"
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [cmd, arg] = process.argv.slice(2);
-  if (cmd === "start") { const p = await startPhone({ window: process.argv.includes("--window") }); console.log(`${p.name}: Android ${p.android}, Chrome ${p.chrome}${p.own ? "" : " (already on)"}`); }
+  const flag = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : undefined; }, device = flag("--device") || "android-17";
+  if (cmd !== "start" && DEVICES[device]) SERIAL = findPhone(DEVICES[device]);
+  if (cmd === "start") { const p = await startPhone({ device, window: process.argv.includes("--window") }); console.log(`${p.name}: Android ${p.android}, Chrome ${p.chrome}${p.own ? "" : " (already on)"}`); }
   else if (cmd === "stop") await stopPhone();
-  else if (cmd === "reset") { await stopPhone(); for (const d of Object.values(DEVICES)) for (const x of [".avd", ".ini"]) rmSync(join(AVDS, d.avd + x), { recursive: true, force: true }); console.log("removed; the next run makes it again"); }
+  else if (cmd === "reset") { await stopPhone(); const d = DEVICES[device]; for (const x of [".avd", ".ini"]) rmSync(join(AVDS, d.avd + x), { recursive: true, force: true }); console.log("removed; the next run makes it again"); }
   else if (cmd === "shot" && arg) shot(arg);
-  else { console.log("start [--window] | stop | reset | shot <file.png>"); process.exitCode = 1; }
+  else { console.log("start [--window] [--device android-14] | stop | reset | shot <file.png>"); process.exitCode = 1; }
 }

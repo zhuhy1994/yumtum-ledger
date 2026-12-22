@@ -48,7 +48,9 @@ builder's own records. Items marked **checked** were looked at again in the code
 - **Opening offline while signed in** (step 1b): scoped there, not built. It waits until after the Android step, and goes with B10.
 - **What the tests cover today:** Chrome on the Mac at phone sizes, Safari in the iPhone simulator, and (V15) Chrome on an Android 17 emulator: Back, the keyboard,
   everyday use, the welcome page and the demo.
-- **To do on Android:** an older version, Add to Home Screen, and Google sign-in (the emulator has no account, so that needs a real phone).
+- **To do on Android:** Add to Home Screen and Google sign-in, on the owner's own phone (the emulators have no account).
+- **Known limit:** Chrome before 126 (2024) can't tell a page about Back, so there it still leaves the app. Phones update Chrome by themselves; the native app will
+  hear Back its own way.
 
 ## Small fix for the next change
 - **The build doesn't clear old screenshots** from `public/shots/`. V14.1 deployed the retired Settings shot until it was deleted by hand and

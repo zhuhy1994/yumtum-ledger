@@ -20,7 +20,9 @@ npx firebase emulators:exec --only firestore --project demo-yumtum "node tests/r
   or round that added them. `v136` covers saves that overlap.
 - **`waiting.test.js`:** changes waiting to save: protected storage (the browser says yes, no, or already), a full phone, and a Repeat visits group that's waiting.
 - **`back.test.js`:** Android's Back button closes one thing at a time. The real button on the Android phone, Escape on a computer.
-- **`keyboard.test.js`:** the Android phone's keyboard never hides the field or its Save button. Runs on that phone only.
+- **`gestures.test.js`:** swiping Back from both sides, swipes by accident, the three buttons, and what sits near the edges and the foot. Android phone only.
+- **`keyboard.test.js`:** the Android phone's keyboard never hides the field or its Save button; also at 360 wide and with three buttons. Android phone only.
+- **`bubbles.test.js`:** the Add sheet's bubbles keep the rows of a 440-wide iPhone, from 360 wide up, in each phone's own font.
 - **`web.test.js`, `demo.test.js`, `moved.test.js`:** the welcome card and sign-in (on a Firebase stand-in), the demo, and the closed copy
   in the Claude app.
 - **`oracle-*`:** works out Summary's figures a second way and compares.

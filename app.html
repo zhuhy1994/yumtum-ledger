@@ -31,6 +31,7 @@
   --t1:#5C5ABC; --t2:#DD6126; --t3:#874311; --t4:#0E93AB; --t5:#3979D1; --t6:#AF8F15; --t7:#D25186; --t8:#4F8D11;
   --shadow:0 1px 2px rgba(0,0,0,.04),0 0 0 1px rgba(0,0,0,.03);
   --lift:0 10px 30px rgba(0,0,0,.14);
+  --foot:max(10px,calc(env(safe-area-inset-bottom,0px) - 12px)); /* under the dock. iPhone: the home bar is thin and low, so 12 px of its space is used */
   --ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Roboto,"Segoe UI",system-ui,sans-serif;
   --mono:var(--ui);
   --r-sm:8px; --r-md:12px; --r-lg:16px; --r-xl:22px;
@@ -104,6 +105,7 @@ mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 1px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:1px solid var(--line-2);background:var(--surface);border-radius:999px;min-height:36px;padding:6px 13px;font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:6px;max-width:100%;color:var(--ink)}
 .chip.snug{padding-left:10px;padding-right:10px} /* packChips: a line a few points short (V13.5) */
+.chips.tight{gap:6px} .chips.tight .chip{font-size:13px;padding-inline:6px;gap:5px} /* packChips: a whole row on a narrow phone (V15) */
 .chip small{font-size:13px;color:var(--ink-2);font-variant-numeric:tabular-nums}
 .ncchip .nct{display:grid;text-align:left;line-height:1.15}
 .ncchip .ncn{font-size:12px;font-weight:600;color:var(--ink-2);letter-spacing:.01em}
@@ -242,7 +244,7 @@ body.is-dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
 .dayhead h3 .muted,.dayhead h2 .muted{font-weight:500}
 
 /* add sheet */
-.fnbblock{display:grid;gap:var(--sp-3)}
+.fnbblock{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--sp-3)} /* never wider than the sheet, whatever is in it */
 .two{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2)}
 .two.solo{grid-template-columns:1fr}
 .suggest{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:14px;color:var(--ink-2)}
@@ -566,7 +568,8 @@ textarea.inp{min-height:140px;font-family:ui-monospace,"SF Mono",Menlo,monospace
 @media (prefers-reduced-transparency:reduce){ .glass{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none} }
 @media (prefers-contrast:more){ .glass{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 0 0 2px var(--ink)} }
 /* sits where iOS puts its tab bar: just above the home indicator, not a full safe-area higher */
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;justify-content:center;align-items:center;gap:8px;padding:8px 16px max(10px,calc(env(safe-area-inset-bottom,0px) - 12px));pointer-events:none;transform-origin:50% 100%}
+html.android{--foot:max(10px,env(safe-area-inset-bottom,0px))} /* Android: its bar sits higher in a shallower space, so the dock stays above all of it; with three buttons the space is 0 */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;justify-content:center;align-items:center;gap:8px;padding:8px 16px var(--foot);pointer-events:none;transform-origin:50% 100%}
 .tabgroup{pointer-events:auto;display:flex;gap:2px;border-radius:999px;padding:4px}
 .tb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:66px;min-height:52px;border:0;background:none;border-radius:999px;font-size:12px;font-weight:600;color:var(--ink-2)}
 .tb svg{width:24px;height:24px}
@@ -580,7 +583,7 @@ html.dock-min .searchbtn,html.dock-min .fab{width:48px;height:48px}
 .sbar{display:flex;justify-content:space-between;align-items:center;width:100%;height:32px;padding:0 var(--sr,22px) 0 var(--sl,22px);border:0;background:none;font-size:13px;font-weight:600;color:var(--ink-2);font-variant-numeric:tabular-nums}
 .sbar + .sbar{box-shadow:inset 0 1px 0 var(--line)}
 .sbar:active{background:color-mix(in srgb,var(--ink) 6%,transparent)}
-.totop{position:fixed;left:50%;bottom:calc(max(10px,calc(env(safe-area-inset-bottom,0px) - 12px)) + 80px);z-index:14;display:flex;align-items:center;gap:4px;min-height:36px;padding:0 14px 0 10px;border-radius:999px;border:0;font-size:13px;font-weight:600;color:var(--ink);opacity:0;pointer-events:none;transform:translate(-50%,10px) scale(.92)}
+.totop{position:fixed;left:50%;bottom:calc(var(--foot) + 80px);z-index:14;display:flex;align-items:center;gap:4px;min-height:36px;padding:0 14px 0 10px;border-radius:999px;border:0;font-size:13px;font-weight:600;color:var(--ink);opacity:0;pointer-events:none;transform:translate(-50%,10px) scale(.92)}
 .totop{min-width:88px;justify-content:center}
 .totop svg{width:18px;height:18px}
 @media (prefers-reduced-motion:no-preference){ .totop svg{transition:transform .22s ease} }
@@ -604,7 +607,7 @@ html.kb .totop{display:none}
 .scrim.kbfit .sheet{max-height:calc(100% - 8px)}
 html.kb-overlay .sheet{padding-bottom:calc(var(--kb) + 24px)}
 html.kb-overlay .sp-body{padding-bottom:calc(var(--kb) + 24px)}
-html.kb-overlay body{padding-bottom:calc(var(--kb) + 24px)}
+html.kb-overlay body,html.android.kb body{padding-bottom:calc(var(--kb) + 24px)} /* Android: always, or a short page can't scroll its last button above the keyboard */
 html.kb .tabbar{opacity:0;pointer-events:none;transform:translateY(24px)}
 @media (prefers-reduced-motion:no-preference){ .tabbar{transition:opacity .18s ease,transform .22s ease} }
 .sheet{transition:transform .28s cubic-bezier(.2,.8,.2,1);will-change:transform;overscroll-behavior:contain;overflow-x:hidden;touch-action:pan-y;background:var(--surface);width:100%;max-width:600px;border-radius:var(--r-xl) var(--r-xl) 0 0;padding:10px var(--sp-4) calc(var(--sp-3) + env(safe-area-inset-bottom,0px));height:94%;overflow-y:auto;display:flex;flex-direction:column;gap:var(--sp-3);box-shadow:var(--lift)}
@@ -648,12 +651,13 @@ html:not(.kb) .sheet > .btnrow:last-child{position:sticky;z-index:3;background:v
    A page that exactly fits isn't a scroll area: touches would pass to the locked page and the host's web view. */
 .sheet::after{content:"";position:absolute;top:0;left:0;width:1px;height:calc(100% + 1px);pointer-events:none;visibility:hidden} /* an empty slot (no week question) leaves no gap */
 .scrim{transition:background-color .28s ease}
-/* Type: the four meals share the first row; the rest pack below */
-.chips.meals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+/* Type: the four meals share the first row; the rest pack below. V15: a long word may take a little more than its quarter, so
+   the dots stay on narrower phones; where even that doesn't fit, packChips sets .bare and the dots go */
+.chips.meals{display:grid;grid-template-columns:repeat(4,minmax(max-content,1fr));gap:6px}
+.chips.meals.bare{grid-template-columns:repeat(4,minmax(0,1fr))}
+.chips.meals.bare .mk{display:none}
 .chips.meals .chip{justify-content:center;padding-inline:6px;gap:5px;min-width:0}
 .chips.meals .chip[aria-pressed="true"]{padding-inline:5px}
-@container (max-width:380px){ .chips.meals .chip .mk{display:none} }
-.fnbblock{container-type:inline-size}
 /* week question in the sheet: one tidy row that wraps */
 .weekq{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 12px}
 .weekq .toggle{white-space:normal;flex:1 1 auto}
@@ -718,7 +722,7 @@ button.dtb small{color:var(--accent);font-weight:600}
 .notice{font-size:13.5px;line-height:1.35;color:var(--ink);background:color-mix(in srgb,var(--accent) 12%,var(--surface));border-radius:var(--r-sm);padding:8px 10px;margin-top:8px}
 /* Undo: a full 44px target inside the toast, without making the toast taller */
 .toast-undo{color:inherit;margin:-12px -10px -12px 4px;padding:12px 10px;min-height:44px;min-width:44px;vertical-align:middle}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(10px,calc(env(safe-area-inset-bottom,0px) - 12px)) + 80px);display:flex;align-items:center;gap:6px;width:max-content;max-width:calc(100% - 48px);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:20px;font-size:14px;line-height:1.25;z-index:35;box-shadow:var(--lift)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--foot) + 80px);display:flex;align-items:center;gap:6px;width:max-content;max-width:calc(100% - 48px);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:20px;font-size:14px;line-height:1.25;z-index:35;box-shadow:var(--lift)}
 @media (prefers-reduced-motion:no-preference){ .toast{animation:toastin .2s cubic-bezier(.2,.8,.2,1)} }
 @keyframes toastin{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
 html.kb-overlay .toast{bottom:calc(var(--kb) + 12px)}
@@ -3441,15 +3445,25 @@ setInterval(checkNewDay, 60000);
 // a line may take one more bubble when its bubbles give up this much side padding each (3 pt a side): see .chip.snug
 const SNUG = 6;
 function packChips(root) {
+  (root || document).querySelectorAll(".chips.meals").forEach((box) => { box.classList.remove("bare"); box.classList.toggle("bare", box.scrollWidth > box.clientWidth + 1); });
   (root || document).querySelectorAll(".chips[data-pack]").forEach((box) => {
     if (!box.isConnected || !box.offsetParent) return;
-    const kids = [...box.children];
+    const kids = [...box.children]; box.classList.remove("tight");
     kids.forEach((k) => { k.classList.remove("snug"); if (k.dataset.packHidden) { k.hidden = false; delete k.dataset.packHidden; } });
     const W = box.clientWidth - 1, cs = getComputedStyle(box), gap = parseFloat(cs.columnGap) || 8;
     if (W < 40) return;
     const maxRows = +box.dataset.maxrows || Infinity, rank = box.dataset.pack === "rank" || box.dataset.pack === "order"; // order: in order, like rank, nothing left out
     const items = kids.filter((k) => !k.hidden).map((el, i) => ({ el, i: el.dataset.rank !== undefined ? +el.dataset.rank : i, w: el.getBoundingClientRect().width, pin: el.hasAttribute("data-pin") }))
       .sort((a, b) => a.i - b.i);
+    // V15: "order" bubbles stay on one row, as on a wide phone, if giving up some room does it: snug first, then tight
+    if (box.dataset.pack === "order") {
+      const need = () => items.reduce((n, x) => n + x.el.getBoundingClientRect().width, parseFloat(getComputedStyle(box).columnGap) * (items.length - 1));
+      if (need() > W) {
+        items.forEach((x) => x.el.classList.add("snug")); if (need() <= W) return;
+        items.forEach((x) => x.el.classList.remove("snug")); box.classList.add("tight"); if (need() <= W) return;
+        box.classList.remove("tight");
+      }
+    }
     const rows = [], out = [];
     let full = false;
     const place = (it) => {
@@ -3476,19 +3490,24 @@ function packChips(root) {
 let packT = null;
 addEventListener("resize", () => { clearTimeout(packT); packT = setTimeout(() => packChips(), 120); });
 
-/* ---------- Android's Back button (V15) ---------- */
-// Back closes what's open, the top thing first, and leaves the app only when nothing is. The browser's CloseWatcher hears
-// Back without touching the page's history. It hears Escape too: while a watcher is on, the Escape handlers below leave it to
-// this, so one press never closes two things. On for Android only (and Chrome with a touch screen, where the tests press
-// Escape): an iPhone has no Back button, and Safari gets a CloseWatcher from 27.3 that hasn't been tried.
-const ANDROID = /Android/.test(navigator.userAgent), hearsBack = !!window.CloseWatcher && (ANDROID || /Chrome\//.test(navigator.userAgent));
-let confirmEnd = null, backW = null; // the question on screen (its Cancel); the watcher, on while something is open
+/* ---------- iPhone and Android (V15) ---------- */
+// One app for both. Where they differ, the comment starts with "iPhone:" or "Android:".
+const ANDROID = /Android/.test(navigator.userAgent);
+document.documentElement.classList.toggle("android", ANDROID);
+
+// Android: Back (the button, or a swipe from either side) closes the top thing that's open, and leaves only when nothing is.
+//   - CloseWatcher hears it without touching the page's history. It hears Escape too, so the Escape handlers leave that to it.
+//   - A second swipe right after the first is an accident: a watcher stays on for a moment to catch it.
+// iPhone: off. There's no Back button, and Safari's own CloseWatcher (from 27.3) hasn't been tried.
+// Chrome on a computer with a touch screen: on, so the tests can press Escape.
+const hearsBack = !!window.CloseWatcher && (ANDROID || /Chrome\//.test(navigator.userAgent));
+let confirmEnd = null, backW = null, backHold = 0; // the question's Cancel; the watcher; until when a second swipe is caught
 const backLayer = () => confirmEnd || (sheet ? requestCloseSheet : search.open ? closeSearch : $("#tip.show.dock") ? hideTip
   : view.tab === "settings" && view.setPage && $("#main .backlink") ? () => $("#main .backlink").click() : null);
 function backSync() {
   if (!touchUI || !hearsBack) return;
-  const on = !!backLayer();
-  if (on && !backW) { backW = new CloseWatcher(); backW.onclose = () => { backW = null; const close = backLayer(); if (close) close(); backSync(); }; }
+  const on = !!backLayer() || Date.now() < backHold;
+  if (on && !backW) { backW = new CloseWatcher(); backW.onclose = () => { backW = null; const close = backLayer(); if (close) { close(); backHold = Date.now() + 400; setTimeout(backSync, 420); } backSync(); }; }
   else if (!on && backW) { const w = backW; backW = null; w.destroy(); }
 }
 
@@ -4004,21 +4023,21 @@ function updateSheetHints() {
 // sheet/search panel follow the visible area (measured); the field being typed in is kept in the visible part; the dock
 // steps aside; and dragging a finger down into the keyboard puts it away (iOS keyboardDismissMode .interactive).
 const typing = () => { const a = document.activeElement; return a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA") && !["date", "checkbox", "radio", "button"].includes(a.type) ? a : null; };
-const touchUI = matchMedia("(pointer: coarse)").matches;
-// V15: the two keyboard rules that ask for ANDROID stay off elsewhere: Safari's figures are still moving while the iPhone's
-// keyboard slides up, and following them there scrolled the field out of sight (seen in the simulator, 22 Dec 2026)
-const KB = { on: false, h: 0, measured: false, away: false }; // away (V15): put away with Back on Android, the field still selected
+// Android: always touch. Some phones say their screen is a mouse, which switched all of the keyboard handling off (V15).
+const touchUI = matchMedia("(pointer: coarse)").matches || ANDROID;
+const KB = { on: false, h: 0, measured: false, away: false }; // away: see "Android:" below
 // iPhone keyboard with its suggestion row and the form toolbar ≈ 43% of the screen in portrait (measured on 6.1"–6.9")
 const kbEstimate = () => Math.round(Math.min(440, Math.max(290, (screen.height || innerHeight) * 0.43)));
 let fullH = window.visualViewport ? visualViewport.height : innerHeight; // the visible height with no keyboard
 const kbMeasured = () => { const vv = window.visualViewport; if (!vv) return 0; const shrink = fullH - vv.height; return shrink > 120 ? Math.round(shrink) : 0; };
-// where the visible area starts, in the page's own (client) coordinates: a fixed probe says where the page's frame is, and
-// the browser may have moved the visible area down inside it to show a field (Chrome on Android does)
+// where the visible area starts, in the page's own (client) coordinates; a fixed probe says where the page's frame is
 const visibleTop = () => {
   const probe = $("#vvprobe") || document.body.appendChild(Object.assign(document.createElement("div"), { id: "vvprobe", style: "position:fixed;top:0;left:0;width:0;height:0;visibility:hidden;pointer-events:none" }));
   return probe.getBoundingClientRect().top + visualViewport.offsetTop;
 };
 // the visible band, in the page's own (client) coordinates
+// Android: Chrome moves the visible area down to show a field, so the band starts at visibleTop.
+// iPhone: from 0. Safari's figures are still moving while the keyboard slides up; following them scrolled the field away.
 function visibleBand() {
   const vv = window.visualViewport;
   if (KB.measured && vv) { const top = ANDROID ? visibleTop() : 0; return { top, bottom: top + vv.height }; }
@@ -4026,8 +4045,9 @@ function visibleBand() {
 }
 // When the keyboard goes, the cushion would vanish at once and anything scrolled into it would jump. Instead each scroll
 // area keeps just enough of it to stay put, and gives the rest back as the person scrolls up.
-function holdCushions() {
-  [$("#sheet"), $(".sp-body"), document.scrollingElement].forEach((el) => {
+// Android: with the keyboard measured, only the page has a cushion (pageOnly).
+function holdCushions(pageOnly) {
+  [...(pageOnly ? [] : [$("#sheet"), $(".sp-body")]), document.scrollingElement].forEach((el) => {
     if (!el) return;
     const isPage = el === document.scrollingElement, target = isPage ? document.body : el;
     if (isPage && document.documentElement.classList.contains("locked")) return; // the page behind a sheet isn't the one being scrolled
@@ -4050,7 +4070,7 @@ function kbUpdate() {
   const m = typing() && touchUI ? kbMeasured() : 0;
   if (m) KB.away = false;
   const on = !!typing() && touchUI && !KB.away;
-  if (!on && KB.on && !KB.measured) holdCushions();
+  if (!on && KB.on && (ANDROID || !KB.measured)) holdCushions(KB.measured);
   KB.on = on; KB.measured = m > 0; KB.h = on ? m || kbEstimate() : 0;
   const root = document.documentElement;
   root.classList.toggle("kb", on); root.classList.toggle("kb-overlay", on && !KB.measured);
@@ -4111,8 +4131,8 @@ if (window.visualViewport) {
   let awayT = null;
   visualViewport.addEventListener("resize", () => {
     if (!typing()) fullH = visualViewport.height;
-    // V15: Android's Back puts the keyboard away and leaves the field selected (an iPhone deselects it). A keyboard that was
-    // measured and is gone a moment later is away; tapping the field brings it back, and the field into view again.
+    // Android: Back puts the keyboard away but leaves the field selected, so a keyboard that was measured and has gone is "away".
+    // Tapping the field brings both back into view. iPhone: closing the keyboard deselects the field (focusout, above).
     clearTimeout(awayT);
     if (ANDROID && typing() && KB.measured && !kbMeasured()) { awayT = setTimeout(() => { if (typing() && !kbMeasured()) { KB.away = true; kbUpdate(); } }, 100); return; }
     const was = KB.away;

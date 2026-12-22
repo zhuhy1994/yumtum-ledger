@@ -336,3 +336,15 @@ No spending data in this file: no amounts, places or entries from the real ledge
     just under it. Both rules are on for Android only: on the iPhone simulator, following the same figures scrolled Remarks out of sight, so the iPhone keeps V14.4's behaviour.
   - **The test runner** now empties the browser's storage before each suite, so suites pass in any order.
 - **"Newest edit wins"** (B10) is the PM's pick for step 1b, still open to the owner's veto (22 Dec). 1b stays unbuilt until after step 2.
+- **Step 2, second round** (the owner's notes, 22 Dec; on `feature/android`, not pushed or released). Tests first, each seen to fail:
+  - **Both ways round:** swiping and the three buttons. Measured on the phone: the Back zones are 30 px a side, the bar at the foot 24 px. The dock sat 12 px up, half under the
+    bar; on Android it now clears it, and with three buttons it sits just above them.
+  - **Swipes by accident:** Google's guidance is to keep things to drag out of the Back zones and not to block the swipe. The entry handles are clear of them. With something typed,
+    a swipe asks first; one that's taken back does nothing; one that starts over an entry doesn't open it. Two quick swipes used to leave the app: now the second is caught.
+  - **Bubbles:** the benchmark is the owner's iPhone (440 wide). "Bites" wrapped on anything narrower, iPhones too, so it was the width, not Android. The row now gives up side
+    padding, then goes to 13 px text, before it wraps; the meals keep their dots while they fit. One row from 360 wide up. At 440 nothing moved.
+  - **Keyboard:** a phone that calls its screen a mouse had all the keyboard handling switched off (found on Android 14; some real phones do it). Every Android phone now counts as
+    touch. On a short page, Send in Report bugs and ideas stayed under the keyboard at 360 wide; the page now gets room to scroll.
+  - **Android 14** (image downloaded with the owner's yes, 1.5 GB): "YumTum Android 14". It has the Chrome it came with (113), which can't hear Back, so the Back suites are left out there.
+  - **Comments:** where the phones differ, they now start with "iPhone:" or "Android:".
+  - **The runner** uses a test phone that's already open, closes only its own tabs, and gives up after 150 s if another app is in front.

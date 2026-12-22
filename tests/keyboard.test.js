@@ -21,6 +21,8 @@
   const seen = (el) => { if (!el) return false; const r = el.getBoundingClientRect(); return r.height > 0 && r.top >= vv.offsetTop - 1 && r.bottom <= vv.offsetTop + vv.height + 1; };
   const at = (el) => { const r = el ? el.getBoundingClientRect() : {}; return [Math.round(r.top), Math.round(r.bottom), Math.round(vv.offsetTop), Math.round(vv.height)]; };
   const dockThere = () => { const d = $(".tabbar"), r = d.getBoundingClientRect(), s = getComputedStyle(d); return s.visibility !== "hidden" && +s.opacity > 0.9 && r.top < innerHeight - 40 && r.height > 20; };
+  // out of a layer: with Back, or by its own button in a Chrome too old to hear Back (the Android 14 test phone)
+  const out = async (sel) => { if (window.CloseWatcher) await phone("back"); else { await tapAt($(sel)); } await wait(450); };
   const hide = async () => { await phone("back"); await until(down, 2500); await wait(350); };
   await until(() => $$(".entry").length > 5, 8000); await tap($('[data-tab="log"]'));
 
@@ -32,7 +34,7 @@
   setVal($("#f-amt"), "3.21");
   await hide();
   t("A3", "Back puts the keyboard away: the sheet is still open and goes back to normal", !!$("#sheet") && !root.classList.contains("kb"), root.className);
-  await tap($("#f-amt")); t("A4", "tapping the amount again brings the keyboard back", await until(up) && root.classList.contains("kb") && seen($("#f-amt")), [root.className, at($("#f-amt"))]);
+  await tap($("#f-amt")); t("A4", "tapping the amount again brings the keyboard back", await until(() => up() && root.classList.contains("kb")) && seen($("#f-amt")), [root.className, at($("#f-amt"))]);
   const name = $("#f-venue") && $("#f-venue").offsetParent ? $("#f-venue") : $("#f-name");
   if (name && name.offsetParent) {
     await tap(name); await until(up); setVal(name, "ko"); await wait(500);
@@ -60,17 +62,17 @@
   await hide();
   const panel = $(".searchpanel").getBoundingClientRect();
   t("S3", "Back puts the keyboard away and the results use the whole screen", !!$("#sq") && !root.classList.contains("kb") && panel.bottom >= innerHeight - 2, [root.className, Math.round(panel.bottom), innerHeight]);
-  await phone("back"); await until(() => !$("#sq")); await wait(400); // the app ignores taps for a moment after something closes
+  await out('[data-act="sclose"]'); await until(() => !$("#sq")); await wait(400); // the app ignores taps for a moment after something closes
 
   // ---- Settings: a name, then the note box with its Send button
   await tap($('[data-tab="settings"]')); await tap('[data-setpage="people"]');
   const who = $$('#main input[type="text"], #main input:not([type])').filter((e) => e.offsetParent).pop();
   await tap(who); t("P1", "a person's name stays in view while it's edited", await until(up) && seen(who), at(who));
   await hide(); t("P2", "Back puts the keyboard away and the bar at the foot comes back", !root.classList.contains("kb") && dockThere(), [root.className, dockThere()]);
-  await phone("back"); await until(() => !!$('[data-setpage="report"]')); await tap('[data-setpage="report"]'); await tap("#fb-text");
+  scrollTo(0, 0); await wait(200); await out("#main .backlink"); await until(() => !!$('[data-setpage="report"]')); await tap('[data-setpage="report"]'); await tap("#fb-text");
   t("P3", "the note box shows with its Send button above the keyboard", await until(up) && seen($("#fb-send")), at($("#fb-send")));
   await hide(); t("P4", "and the page goes back to normal afterwards", !root.classList.contains("kb") && dockThere(), [root.className, dockThere()]);
-  await phone("back"); await wait(300); $('[data-tab="log"]').click(); await wait(200);
+  scrollTo(0, 0); await wait(200); await out("#main .backlink"); $('[data-tab="log"]').click(); await wait(200);
   } catch (e) { t("X", "the run finishes", false, String((e && e.stack) || e).slice(0, 200)); }
   return done();
 })();

@@ -87,7 +87,17 @@ const SUITES = {
   "waiting-held": { file: "tests/waiting.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1&fbkeep=held", w: 390, h: 844, touch: true, dark: true },
   "back": { file: "tests/back.test.js", keys: true, page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", w: 412, h: 834, touch: true },
   "back-welcome": { file: "tests/back.test.js", keys: true, page: "index-web.html", query: "web=1", w: 412, h: 834, touch: true },
+  "bubbles-440": { file: "tests/bubbles.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", w: 440, h: 834, touch: true },
+  "bubbles-411": { file: "tests/bubbles.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", w: 411, h: 834, touch: true },
+  "bubbles-393": { file: "tests/bubbles.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", w: 393, h: 834, touch: true },
+  "bubbles-375": { file: "tests/bubbles.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", w: 375, h: 834, touch: true },
+  "bubbles-360": { file: "tests/bubbles.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", w: 360, h: 834, touch: true },
+  "gestures": { file: "tests/gestures.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", phone: true }, // the Android phone only
+  "gestures-buttons": { file: "tests/gestures.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", phone: true, nav: "buttons" },
   "keyboard": { file: "tests/keyboard.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", phone: true }, // the Android phone only
+  "keyboard-360": { file: "tests/keyboard.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", phone: true, width: 360 }, // a narrow phone
+  "keyboard-buttons": { file: "tests/keyboard.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", phone: true, nav: "buttons" },
+  "bubbles-phone-360": { file: "tests/bubbles.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", phone: true, width: 360 },
   "web-private": { file: "tests/web.test.js", page: "site/index.html", query: "web=1&seed=../seed-rc.json&now=2026-11-13&fbuser=stranger", w: 402, h: 874, touch: true },
   "v126b-402": { file: "tests/v126b.test.js", query: "seed=seed-rc.json&now=2026-12-02", w: 402, h: 874, touch: true },
   "v142-402": { file: "tests/v142.test.js", query: "seed=seed-rc.json&now=2026-11-13", w: 402, h: 874, touch: true },
@@ -127,7 +137,7 @@ async function startChrome() {
 }
 async function openPage(cport, phone) {
   // Chrome on Android opens no tabs from here: every suite uses the tab it has
-  const t = phone ? (await (await fetch(`http://127.0.0.1:${cport}/json/list`)).json()).find((x) => x.type === "page") : await (await fetch(`http://127.0.0.1:${cport}/json/new?about:blank`, { method: "PUT" })).json();
+  const t = phone ? (await (await fetch(`http://127.0.0.1:${cport}/json/list`)).json()).find((x) => x.type === "page" && /^(about:blank|http:\/\/127\.0\.0\.1:)/.test(x.url)) : await (await fetch(`http://127.0.0.1:${cport}/json/new?about:blank`, { method: "PUT" })).json();
   const ws = new WebSocket(t.webSocketDebuggerUrl);
   await new Promise((r) => { ws.onopen = r; });
   let id = 0; const wait = new Map(), errs = [], handlers = {};
@@ -180,8 +190,8 @@ async function wireInput(page) {
 // V15, on the Android phone only: window.__phone(what) presses the real Back button, or says whether the keyboard is up and
 // which app is in front. A test that finds no window.__phone is on a computer or in Safari.
 async function wirePhone({ send, handlers }, phone) {
-  handlers.__phoneReq = async ({ id, what, name }) => {
-    let v = null; try { v = what === "back" ? phone.pressBack() : what === "keyboard" ? phone.keyboardUp() : what === "front" ? phone.inFront() : what === "shot" ? phone.shot(join(process.env.SHOTS || tmpdir(), name + ".png")) : null; } catch (e) { v = "error: " + e.message; }
+  handlers.__phoneReq = async ({ id, what, name }) => { // name: a picture's name, or how to swipe
+    let v = null; try { v = what === "back" ? phone.pressBack() : what === "swipe" ? await phone.swipeBack(name) : what === "keyboard" ? phone.keyboardUp() : what === "front" ? phone.inFront() : what === "nav" ? phone.navMode() : what === "top" ? phone.pageTop() : what === "height" ? phone.screenHeight() : what === "shot" ? phone.shot(join(process.env.SHOTS || tmpdir(), name + ".png")) : null; } catch (e) { v = "error: " + e.message; }
     await send("Runtime.evaluate", { expression: `window.__phoneDone(${id}, ${JSON.stringify(v === undefined ? null : v)})` }).catch(() => {});
   };
   await send("Runtime.addBinding", { name: "__phoneReq" });
@@ -190,7 +200,7 @@ async function wirePhone({ send, handlers }, phone) {
 }
 async function runOne(cport, sport, { file, query = "", w, h, dark, touch, script, page: pg = "index-db.html" }, phone) {
   const page = await openPage(cport, phone), { send, errs, handlers } = page;
-  if (phone) { await send("Page.bringToFront"); await wirePhone(page, phone); } // V15: a real phone screen: its own size, its own touch
+  if (phone) { await phone.frontChrome(); await send("Page.bringToFront"); await wirePhone(page, phone); } // V15: a real phone screen: its own size, its own touch
   else await send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: !!touch });
   await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: dark ? "dark" : "light" }] });
   if (touch && !phone) await send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 2 });
@@ -203,8 +213,10 @@ async function runOne(cport, sport, { file, query = "", w, h, dark, touch, scrip
   if (process.env.LAB_CSS) await send("Runtime.evaluate", { expression: `document.head.insertAdjacentHTML("beforeend", ${JSON.stringify(`<style>${process.env.LAB_CSS}</style>`)})` }); // try a colour without touching the app
   const src = script || readFileSync(join(ROOT, file), "utf8");
   // a test leaves results as text; keep it simple and robust against long suites
-  let res; try { res = await send("Runtime.evaluate", { expression: src, awaitPromise: true, returnByValue: true, timeout: 600000 }); }
-  catch (e) { await page.close().catch(() => {}); return { crash: "the page was left or closed during the test: " + e.message, errs }; } // on a phone, Back leaving the app
+  // on the phone, a page behind another app stands still: say so after a while instead of waiting for it
+  let late; const slow = phone ? new Promise((ok, no) => { late = setTimeout(() => no(new Error("no result in 150 s; in front: " + (phone.popup() || "Chrome"))), 150000); }) : new Promise(() => {});
+  let res; try { res = await Promise.race([slow, send("Runtime.evaluate", { expression: src, awaitPromise: true, returnByValue: true, timeout: 600000 })]); clearTimeout(late); }
+  catch (e) { clearTimeout(late); await page.close().catch(() => {}); return { crash: "the page was left, closed or put behind during the test: " + e.message, errs }; } // on a phone, Back leaving the app
   const out = res.exceptionDetails ? { crash: (res.exceptionDetails.exception && res.exceptionDetails.exception.description) || res.exceptionDetails.text } : { value: res.result.value };
   await page.close();
   return { ...out, errs };
@@ -223,7 +235,8 @@ const summarize = (name, kind, r) => {
 };
 
 // What --android runs when no suite is named: the ones a real phone can answer differently from Chrome on a computer
-const ON_PHONE = ["back", "back-welcome", "keyboard", "web-visitor-390", "web-member", "h1", "e2e", "waiting-402", "demo-390"];
+// (the Back suites need Chrome 126, so the Android 14 phone, with the Chrome it came with, leaves them out)
+const ON_PHONE = ["back", "back-welcome", "gestures", "gestures-buttons", "keyboard", "keyboard-360", "keyboard-buttons", "bubbles-411", "bubbles-phone-360", "web-visitor-390", "web-member", "h1", "e2e", "waiting-402", "demo-390"];
 const args = process.argv.slice(2), opt = (k) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : undefined; };
 if (args.includes("--webkit")) {
   const { execFileSync } = await import("node:child_process");
@@ -245,8 +258,8 @@ if (args.includes("--webkit")) {
 // keyboard and the real Back button. The suite's own width and height are left out: the phone has its own.
 const onPhone = args.includes("--android"), phone = onPhone ? await import("./android.mjs") : null;
 const { srv, port: sport } = await startServer();
-const info = onPhone ? await phone.startPhone({ device: opt("--device"), window: args.includes("--window") }) : null;
-const chrome = onPhone ? { port: await phone.phoneChrome(sport), stop: () => (info.own && !args.includes("--window") && !args.includes("--keep") ? phone.stopPhone() : null) } : await startChrome();
+const info = onPhone ? await phone.startPhone({ device: opt("--device"), window: args.includes("--window"), nav: opt("--nav"), width: +(opt("--width") || 0) }) : null;
+const chrome = onPhone ? { port: await phone.phoneChrome(sport), stop: () => (info.own && !args.includes("--window") && !args.includes("--keep") ? phone.stopPhone() : phone.restore()) } : await startChrome();
 if (info) console.log(`${info.name}: Android ${info.android}, Chrome ${info.chrome}`);
 let code = 0;
 try {
@@ -256,9 +269,10 @@ try {
     if (r.errs.length) console.log("PAGE ERRORS:\n" + [...new Set(r.errs)].join("\n"));
     code = r.crash ? 1 : 0;
   } else {
-    const names = args.filter((a, i) => !a.startsWith("--") && args[i - 1] !== "--device"); const list = names.length ? names : onPhone ? ON_PHONE : Object.keys(SUITES).filter((n) => !SUITES[n].phone);
+    const names = args.filter((a, i) => !a.startsWith("--") && !["--device", "--nav", "--width"].includes(args[i - 1])); const list = names.length ? names : onPhone ? ON_PHONE.filter((n) => parseInt(info.chrome) >= 126 || !SUITES[n].keys) : Object.keys(SUITES).filter((n) => !SUITES[n].phone);
     for (const n of list) {
       const s = SUITES[n]; if (!s) { console.log(`no suite ${n}`); code = 1; continue; }
+      if (onPhone) await phone.shape({ nav: s.nav || opt("--nav"), width: s.width || +(opt("--width") || 0) });
       const t0 = Date.now(), r = await runOne(chrome.port, sport, s, phone), o = summarize(n, s.kind, r);
       console.log(`${o.ok ? "ok  " : "FAIL"} ${n.padEnd(12)} ${o.line}  (${((Date.now() - t0) / 1000).toFixed(0)}s${onPhone ? ", Android" : ""})`);
       (o.fails || []).forEach((f) => console.log("     " + f));

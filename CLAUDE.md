@@ -62,8 +62,9 @@ Mac, which is never pushed.
   runs just those. Suites are listed in `SUITES` in `.audit/run.mjs`. Test pages use a fake db (`.audit/fake-db.js`) or a
   Firebase stand-in (`.audit/fb-mock.js`), never the live database.
 - **Android phone (V15):** `node .audit/run.mjs --android` runs the suites a real phone can answer differently, in Chrome on an Android emulator, with
-  real taps, the real keyboard and the real Back button; add suite names to pick, or `--window` to watch. `.audit/android.mjs` makes the phone from
-  Android Studio's SDK (Medium Phone, Android 17), sets it up so nothing pops up over the page, and starts and stops it. No Google account goes on it.
+  real taps, the real keyboard and the real Back; it covers swiping, the three buttons and a 360-wide phone. Add suite names to pick, `--window` to watch, or
+  `--device android-14` for the older phone. `.audit/android.mjs` makes the phones from Android Studio's SDK, sets them up so nothing pops up over the page, and
+  starts and stops them (one you opened yourself is used, and left open). No Google account goes on them.
 - **CI:** `.github/workflows/build.yml` installs, runs the core tests and builds on every push. It deploys nothing and has no secrets.
 - **Rules and real-SDK tests (emulator):** set `JAVA_HOME` to the JDK 21 in `~/.local/jdk`, then
   `npx firebase emulators:exec --only firestore --project demo-yumtum "node tests/rules.test.mjs && node tests/web-emulator.test.mjs && node tests/restore-script.test.mjs"`
@@ -91,6 +92,8 @@ Mac, which is never pushed.
   22 Dec, before going public. The old history is only on the owner's Mac, and is never pushed.
 
 ## Conventions
+- One app for iPhone and Android. Where they differ, the comment starts with "iPhone:" or "Android:", and `ANDROID` in `app.html` (or `html.android` in the
+  CSS) switches it. Check both before changing a shared rule.
 - Comments say why, briefly, and name the version that added a behaviour ("V13.6: …"). Match the density of the code around a change.
 - Every change comes with a browser test: `tests/<name>.test.js`, registered in `SUITES` in `.audit/run.mjs`.
 - The app never scrolls sideways. Tap targets are at least 44 pt. Text is at least 13 pt.
