@@ -78,8 +78,8 @@ You need a Google account and a free [Firebase](https://console.firebase.google.
    ```json
    {
      "members": [
-       { "email": "alex@gmail.com", "id": "alex-1", "name": "Alex", "person": "alex" },
-       { "email": "sam@gmail.com", "id": "sam-1", "name": "Sam", "person": "sam" }
+       { "email": "alex@example.com", "id": "alex-1", "name": "Alex", "person": "alex" },
+       { "email": "sam@example.com", "id": "sam-1", "name": "Sam", "person": "sam" }
      ]
    }
    ```
