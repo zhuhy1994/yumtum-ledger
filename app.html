@@ -568,6 +568,9 @@ textarea.inp{min-height:140px;font-family:ui-monospace,"SF Mono",Menlo,monospace
 @media (prefers-reduced-transparency:reduce){ .glass{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none} }
 @media (prefers-contrast:more){ .glass{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 0 0 2px var(--ink)} }
 /* sits where iOS puts its tab bar: just above the home indicator, not a full safe-area higher */
+/* In the apps (V15) the page also fills the space behind the clock: it starts below that, and a plain strip keeps scrolling text out of it */
+html.shell body{padding-top:env(safe-area-inset-top,0px)}
+html.shell body::before{content:"";position:fixed;z-index:13;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);pointer-events:none}
 html.android{-webkit-tap-highlight-color:transparent} /* Android: Chrome flashes a blue box over anything that can be tapped */
 html.android{--foot:max(10px,env(safe-area-inset-bottom,0px))} /* Android: its bar sits higher in a shallower space, so the dock stays above all of it; with three buttons the space is 0 */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;justify-content:center;align-items:center;gap:8px;padding:8px 16px var(--foot);pointer-events:none;transform-origin:50% 100%}
@@ -613,6 +616,11 @@ html.kb .tabbar{opacity:0;pointer-events:none;transform:translateY(24px)}
 @media (prefers-reduced-motion:no-preference){ .tabbar{transition:opacity .18s ease,transform .22s ease} }
 .sheet{transition:transform .28s cubic-bezier(.2,.8,.2,1);will-change:transform;overscroll-behavior:contain;overflow-x:hidden;touch-action:pan-y;background:var(--surface);width:100%;max-width:600px;border-radius:var(--r-xl) var(--r-xl) 0 0;padding:10px var(--sp-4) calc(var(--sp-3) + env(safe-area-inset-bottom,0px));height:94%;overflow-y:auto;display:flex;flex-direction:column;gap:var(--sp-3);box-shadow:var(--lift)}
 .sheet{height:calc(100% - 32px)} /* one page size for every sheet; content scrolls only when it truly needs more */
+html.shell .sheet{height:calc(100% - env(safe-area-inset-top,0px) - 10px)} /* in the apps the screen starts behind the clock: stay below it, with the keyboard up too */
+html.shell .scrim.kbfit .sheet{max-height:calc(100% - env(safe-area-inset-top,0px) - 8px)}
+/* iPhone app: its keyboard is see-through, and no browser bar hides what's behind it: the sheet's (or search's) own colour goes on down there */
+html.shell .scrim.kbfit{box-shadow:0 420px 0 0 var(--surface)}
+html.shell .searchpanel.kbfit{box-shadow:0 420px 0 0 var(--bg)}
 .sheet > *{flex:none;min-width:0}
 .sheet > .btnrow:last-child{margin-top:auto;padding-top:var(--sp-1)} /* Save sits in the same spot on every sheet */
 /* and stays on screen when the form is longer than the sheet (keyboard down; with it up, the field typed in comes first) */
@@ -3496,13 +3504,15 @@ addEventListener("resize", () => { clearTimeout(packT); packT = setTimeout(() =>
 // One app for both. Where they differ, the comment starts with "iPhone:" or "Android:".
 const ANDROID = /Android/.test(navigator.userAgent);
 document.documentElement.classList.toggle("android", ANDROID);
+document.documentElement.classList.toggle("shell", !!window.YumTumShell); // V15: inside the iOS or Android app
 
 // Android: Back (the button, or a swipe from either side) closes the top thing that's open, and leaves only when nothing is.
 //   - CloseWatcher hears it without touching the page's history. It hears Escape too, so the Escape handlers leave that to it.
 //   - A second swipe right after the first is an accident: a watcher stays on for a moment to catch it.
 // iPhone: off. There's no Back button, and Safari's own CloseWatcher (from 27.3) hasn't been tried.
 // Chrome on a computer with a touch screen: on, so the tests can press Escape.
-const hearsBack = !!window.CloseWatcher && (ANDROID || /Chrome\//.test(navigator.userAgent));
+// In the Android app (V15) Back comes from the app instead (native/shell.js), and closes the same things.
+const hearsBack = !window.YumTumShell && !!window.CloseWatcher && (ANDROID || /Chrome\//.test(navigator.userAgent));
 let confirmEnd = null, backW = null, backHold = 0; // the question's Cancel; the watcher; until when a second swipe is caught
 const backLayer = () => confirmEnd || (sheet ? requestCloseSheet : search.open ? closeSearch : $("#tip.show.dock") ? hideTip
   : view.tab === "settings" && view.setPage && $("#main .backlink") ? () => $("#main .backlink").click() : null);
@@ -3524,6 +3534,8 @@ function backSync() {
   if (on && !backW) { backW = new CloseWatcher(); backW.onclose = () => { backW = null; const close = backLayer(); if (close) { close(); backHold = Date.now() + 400; setTimeout(backSync, 420); } backSync(); }; }
   else if (!on && backW) { const w = backW; backW = null; w.destroy(); }
 }
+
+if (window.YumTumShell) YumTumShell.onBack(() => { const close = backLayer(); if (close) close(); return !!close; });
 
 /* ---------- confirm (an iOS-style action sheet) ---------- */
 // confirmSheet({ message, action, destroy }) resolves true for the action, false for Cancel or a tap outside.

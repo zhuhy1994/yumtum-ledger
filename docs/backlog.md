@@ -54,8 +54,11 @@ builder's own records. Items marked **checked** were looked at again in the code
 
 - **Later, small:** Remarks has word suggestions switched off (`autocomplete="off"`), on both phones; the day strip's blur in the Log costs work on every scroll and barely shows
   (measure on a mid-range phone).
-- **For the native app (step 3):** Back reaches the app before the page there, so `CloseWatcher` won't hear it: call the same closing code from Capacitor's Back event.
-  `web.js` does nothing unless the page is on the site's own address, so a bundled app would have no sign-in as it stands.
+- **The apps (V15), started 23 Dec:** the plan, the risks and what's next are in `docs/native-app-plan.md`.
+- **The live page has no `<!doctype html>` line** (found 23 Dec), so browsers draw it by their oldest rules, while every test page has the line. Six layout suites
+  pass either way, so nothing looks wrong. Add it in `build.mjs` with the next website release, so the site is drawn the way it's tested. The apps have it.
+- **Larger text (R5, on hold):** the Android app already follows the phone's text size, because Android does that for every app's web view. The iPhone app and the
+  website don't. Whichever way the owner decides, one of the two has to change.
 
 ## Small fix for the next change
 - **The build doesn't clear old screenshots** from `public/shots/`. V14.1 deployed the retired Settings shot until it was deleted by hand and

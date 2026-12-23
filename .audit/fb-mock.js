@@ -17,7 +17,8 @@
   if (FAIL) M.failPaths = (p, w) => (w && p.startsWith("months/") ? FAIL : null);
   // V14: ?fbfail=people: the account list can't be reached (the offline card); ?fbsignin=fail: Google sign-in errors (the failed card)
   if (q0.get("fbfail") === "people") M.failPaths = (p) => p === "config/people";
-  if (q0.get("seed")) { const x = new XMLHttpRequest(); x.open("GET", q0.get("seed"), false); x.send(); M.docs = JSON.parse(x.responseText); }
+  if (window.__fbSeed) M.docs = window.__fbSeed; // V15: in the apps the data is in the page (an iPhone app can't fetch its own files this way)
+  else if (q0.get("seed")) { const x = new XMLHttpRequest(); x.open("GET", q0.get("seed"), false); x.send(); M.docs = JSON.parse(x.responseText); }
   M.docs["config/people"] = { map: { [EMAILS.alex]: { id: "u_alex_sample_0000000000", name: "Alex" }, [EMAILS.sam]: { id: "u_sam_sample_00000000000", name: "Sam" } } };
   const wait = () => new Promise((r) => setTimeout(r, M.latency));
   const err = (code, msg) => Object.assign(new Error(msg || code), { code });
@@ -70,7 +71,8 @@
   if (q0.has("signedin") && EMAILS[who]) { try { window.localStorage.setItem("yumtum-member", "1"); } catch (e) {} /* this phone was in the ledger before */ M.user = { uid: "uid-" + who, email: EMAILS[who], emailVerified: true, displayName: who }; authObj.currentUser = M.user; }
   const auth = {
     getAuth: () => authObj, initializeAuth: () => authObj, browserLocalPersistence: {}, indexedDBLocalPersistence: {}, browserPopupRedirectResolver: {},
-    GoogleAuthProvider: class { setCustomParameters() {} },
+    GoogleAuthProvider: class { setCustomParameters() {} static credential(idToken) { return { idToken }; } },
+    async signInWithCredential(a, c) { M.credential = c; return this.signInWithPopup(); }, // V15: the apps' way in
     onAuthStateChanged(a, cb) { watchers.push(cb); setTimeout(() => cb(M.user), 0); return () => {}; },
     async signInWithPopup() { await wait(); if (q0.get("fbsignin") === "fail" && !M.signinFailed) { M.signinFailed = true; throw err("auth/internal-error"); } if (!who || !EMAILS[who]) throw err("auth/popup-closed-by-user"); setUser({ uid: "uid-" + who, email: EMAILS[who], emailVerified: true, displayName: who }); return { user: M.user }; },
     async signInWithRedirect() { return this.signInWithPopup(); }, async getRedirectResult() { return null; },

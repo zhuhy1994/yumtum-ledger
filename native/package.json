@@ -1,0 +1,14 @@
+{
+  "name": "yumtum-apps",
+  "private": true,
+  "description": "YumTum's iOS and Android apps: the same page as the website, in a Capacitor shell (see README.md)",
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/ios": "^9.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.1"
+  }
+}

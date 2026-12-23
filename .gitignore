@@ -26,6 +26,13 @@ public/
 .audit/site/
 .audit/oracle-results-*.json
 
+# The apps: their copy of the pages (it can hold the members' names), and what Xcode and Gradle make
+native/www/
+native/ios/App/App/public/
+native/android/app/src/main/assets/public/
+native/**/google-services.json
+native/**/GoogleService-Info.plist
+
 # Tools
 node_modules/
 .firebase/

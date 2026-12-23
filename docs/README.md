@@ -16,4 +16,4 @@
 **Older records,** kept for the reasons behind things and not updated:
 - **Longer release notes:** [`archive/`](archive/), V5 to V14.1.
 - **Testing:** `archive/v12.5-prelaunch*.md` (the test round before launch), `test-report-v4.5.md`, `beta-log.md` and `bugbug/`.
-- **On hold:** `native-app-plan.md`, the native phone apps.
+- **In progress:** `native-app-plan.md`, the iOS and Android apps (V15). The apps are in `../native/`.

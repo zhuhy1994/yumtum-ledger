@@ -34,7 +34,9 @@
   setVal($("#f-amt"), "3.21");
   await hide();
   t("A3", "Back puts the keyboard away: the sheet is still open and goes back to normal", !!$("#sheet") && !root.classList.contains("kb"), root.className);
-  await tap($("#f-amt")); t("A4", "tapping the amount again brings the keyboard back", await until(() => up() && root.classList.contains("kb")) && seen($("#f-amt")), [root.className, at($("#f-amt"))]);
+  // in the app this one is a press on the screen itself: a simulated touch there doesn't bring the keyboard back, and a finger does
+  if (window.YumTumShell) { const r = $("#f-amt").getBoundingClientRect(); await phone("tap", { x: r.left + r.width / 2 - vv.offsetLeft, y: r.top + r.height / 2 - vv.offsetTop }); } else await tap($("#f-amt"));
+  t("A4", "tapping the amount again brings the keyboard back", await until(() => up() && root.classList.contains("kb")) && seen($("#f-amt")), [root.className, at($("#f-amt"))]);
   const name = $("#f-venue") && $("#f-venue").offsetParent ? $("#f-venue") : $("#f-name");
   if (name && name.offsetParent) {
     await tap(name); await until(up); setVal(name, "ko"); await wait(500);

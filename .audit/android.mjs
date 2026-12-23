@@ -68,7 +68,8 @@ const SETTINGS = {
     user_setup_complete: 1,
   },
 };
-const CHROME = "com.android.chrome", KEYBOARD = "com.google.android.inputmethod.latin";
+const CHROME = "com.android.chrome", APP = "app.web.yumtumledger", KEYBOARD = "com.google.android.inputmethod.latin";
+let FRONT = CHROME; // what the tests run in: Chrome, or YumTum's own app (--app, V15)
 function quiet() {
   for (const [space, all] of Object.entries(SETTINGS)) for (const [k, v] of Object.entries(all)) adb("shell", "settings", "put", space, k, String(v));
   tryAdb("shell", "cmd", "notification", "set_dnd", "on");
@@ -109,7 +110,7 @@ export async function swipeBack({ side = "left", y = 0.5, far = 0.45, returns = 
   go("DOWN", 0); for (const f of [0.05, 0.1, 0.16, 0.1, 0.05, 0.01]) { go("MOVE", f); await wait(40); } go("UP", 0.01);
 }
 // What's in front if it isn't Chrome's page: a pop-up the settings above don't know yet ("" when all is well)
-export const popup = () => { const w = (/mCurrentFocus=Window\{\S+ \S+ ([^}]+)\}/.exec(adb("shell", "dumpsys", "window")) || [])[1] || "nothing"; return w.startsWith(CHROME + "/") ? "" : w; };
+export const popup = () => { const w = (/mCurrentFocus=Window\{\S+ \S+ ([^}]+)\}/.exec(adb("shell", "dumpsys", "window")) || [])[1] || "nothing"; return w.startsWith(FRONT + "/") ? "" : w; };
 
 // Starts the phone (or uses it, if it's already on) and gets Chrome ready: { own: this call started it }
 export async function startPhone({ device = "android-17", window: win = false, nav = "gestures", width = 0 } = {}) {
@@ -140,10 +141,21 @@ export async function phoneChrome(serverPort) {
   if (mine[0]) await at("activate/" + mine[0].id);
   return port;
 }
+// V15: YumTum's own app instead of Chrome: installs the tests' build of it, opens it, and gives back its page's debugging port
+export async function phoneApp(apk) {
+  if (!existsSync(apk)) throw new Error("the Android app isn't built yet: see native/README.md");
+  FRONT = APP; adb("install", "-r", apk); adb("shell", "am", "start", "-S", "-W", "-n", `${APP}/.MainActivity`);
+  const port = await freePort(), pid = await until("opening the app", () => tryAdb("shell", "pidof", APP), 20000);
+  adb("forward", `tcp:${port}`, `localabstract:webview_devtools_remote_${pid}`);
+  await until("opening the app's page", async () => (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).some((t) => t.type === "page"), 20000);
+  return port;
+}
+export const webView = () => (/versionName=(\S+)/.exec(adb("shell", "dumpsys", "package", "com.google.android.webview")) || [])[1];
 // The colour behind the clock, read off the screen itself: [red, green, blue], from the raw picture (16 bytes, then 4 a pixel)
 export const barColour = () => { const b = execFileSync(ADB, ["-s", SERIAL, "exec-out", "screencap"], { maxBuffer: 64e6 }), w = b.readUInt32LE(0), i = 16 + (6 * w + Math.round(w * 0.42)) * 4; return [b[i], b[i + 1], b[i + 2]]; };
 export const night = (on) => adb("shell", "cmd", "uimode", "night", on ? "yes" : "no");
-export const frontChrome = async () => { if (!popup()) return; adb("shell", "am", "start", "-n", "com.android.chrome/com.google.android.apps.chrome.Main"); await until("putting Chrome in front", () => !popup(), 15000); };
+export const frontChrome = async () => { if (!popup()) return; adb("shell", "am", "start", "-n", FRONT === APP ? `${APP}/.MainActivity` : "com.android.chrome/com.google.android.apps.chrome.Main"); await until("putting it back in front", () => !popup(), 15000); };
+export const tapScreen = ({ x, y }) => adb("shell", "input", "tap", String(Math.round(x * dpr())), String(Math.round((y + pageTop()) * dpr()))); // a finger on the screen itself; x and y in the page
 export const pressBack = () => adb("shell", "input", "keyevent", "KEYCODE_BACK");
 export const keyboardUp = () => /mInputShown=true/.test(adb("shell", "dumpsys", "input_method"));
 export const rotate = (way) => { adb("shell", "settings", "put", "system", "accelerometer_rotation", "0"); adb("shell", "settings", "put", "system", "user_rotation", String(way)); }; // 0 upright, 1 on its side

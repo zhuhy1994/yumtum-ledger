@@ -18,7 +18,7 @@ const fbCfg = (() => { try { const c = JSON.parse(read("firebase.config.json"));
 if (!fbCfg || !/^[a-z0-9-]+$/.test(fbCfg.projectId || "")) { console.log("firebase.config.json is missing, isn't valid JSON or has no projectId: copy your project's web config into it (Firebase console, Project settings, Your apps)."); process.exit(1); }
 const PROJECT = fbCfg.projectId;
 const fbSdk = JSON.parse(read("node_modules/firebase/package.json")).version;
-const webBase = read("web.js").replace("/*HOSTED*/false", () => `/(^|\\.)${PROJECT}\\.(web\\.app|firebaseapp\\.com)$/.test(host)`).replace("/*FIREBASE_CONFIG*/null", () => JSON.stringify(fbCfg)).replace("/*FIREBASE_SDK*/", () => fbSdk);
+const webBase = read("web.js").replace("/*HOSTED*/false", () => `/(^|\\.)${PROJECT}\\.(web\\.app|firebaseapp\\.com)$/.test(host)`).replace("/*FIREBASE_CONFIG*/null", () => JSON.stringify(fbCfg)).replace("/*FIREBASE_SDK*/", () => `https://www.gstatic.com/firebasejs/${fbSdk}`);
 const web = webBase.replace("/*TEST_HOOK*/", () => "");                       // what the site serves: the real Firebase only
 const webTest = webBase.replace("/*TEST_HOOK*/", () => "window.__fbMock ||"); // the web test page: the stand-in if present
 // the description and link-preview tags; the address comes from the project's id. The demo gets a description only.

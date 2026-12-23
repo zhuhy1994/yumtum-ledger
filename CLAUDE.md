@@ -65,6 +65,7 @@ Mac, which is never pushed.
   real taps, the real keyboard and the real Back; it covers swiping, the three buttons and a 360-wide phone. Add suite names to pick, `--window` to watch, or
   `--device android-14` for the older phone. `.audit/android.mjs` makes the phones from Android Studio's SDK, sets them up so nothing pops up over the page, and
   starts and stops them (one you opened yourself is used, and left open). No Google account goes on them.
+- **The apps (V15, on `feature/v15-apps`):** `native/`, with its own README. `node .audit/run.mjs --app` runs suites inside the Android app, `--app-ios` inside the iPhone one.
 - **CI:** `.github/workflows/build.yml` installs, runs the core tests and builds on every push. It deploys nothing and has no secrets.
 - **Rules and real-SDK tests (emulator):** set `JAVA_HOME` to the JDK 21 in `~/.local/jdk`, then
   `npx firebase emulators:exec --only firestore --project demo-yumtum "node tests/rules.test.mjs && node tests/web-emulator.test.mjs && node tests/restore-script.test.mjs"`

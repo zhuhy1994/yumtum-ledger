@@ -1,0 +1,18 @@
+{
+  "appId": "app.web.yumtumledger",
+  "appName": "YumTum",
+  "webDir": "www",
+  "android": {
+    "path": "android"
+  },
+  "ios": {
+    "path": "ios",
+    "contentInset": "never"
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "native",
+      "initialViewportFitValueHint": "cover"
+    }
+  }
+}

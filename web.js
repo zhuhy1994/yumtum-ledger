@@ -6,13 +6,14 @@
    - Any other Google account: "This YumTum is private", with nothing read.
    - Anyone (V14): "Try the demo" opens /demo/, the V14 demo (demo.js), a page of its own that never loads Firebase;
      "View screenshots" shows the demo in a full-screen gallery; "See the code on GitHub" (V14.3) opens the public repo.
+   In the iOS and Android apps (V15) the page is the same, with native/shell.js in front: SHELL below.
    Tests: tests/web.test.js on .audit/index-web.html and .audit/site/ (.audit/fb-mock.js stands in for Firebase). */
 (() => {
   "use strict";
   const q = new URLSearchParams(location.search), host = location.hostname;
   const hosted = /*HOSTED*/false;
   if (window.claude || !(hosted || q.has("web"))) return;
-  const CFG = /*FIREBASE_CONFIG*/null, SDK = "/*FIREBASE_SDK*/";
+  const CFG = /*FIREBASE_CONFIG*/null, SDK = "/*FIREBASE_SDK*/", SHELL = window.YumTumShell || null; // SDK: where Firebase's files are (the apps carry their own)
   let entered = false; // in the ledger or the demo: the gate is done
   const REMEMBER = "yumtum-member", ls = window.localStorage; // the real storage (the demo swaps it later)
   const remembered = (() => { try { return ls.getItem(REMEMBER) === "1"; } catch (e) { return false; } })();
@@ -76,7 +77,7 @@
     const head = `${LOGO}<h1 id="gate-t">Yum<span>Tum</span></h1>`;
     // V14: on every card a visitor can see the app without signing in: the screenshots, or the demo at /demo/
     // (the main button, unless the card is about trying again), and signing in, for the two owners only, is quiet and last
-    const tryBtn = (main) => `<a class="btn${main ? " primary" : ""}" href="demo/" data-g="try">Try the demo</a>`, tryA = tryBtn(false), shotsB = `<button type="button" class="btn" data-g="shots">View screenshots</button>`;
+    const tryBtn = (main) => `<a class="btn${main ? " primary" : ""}" href="${SHELL ? "demo/index.html" : "demo/"}" data-g="try">Try the demo</a>`, tryA = tryBtn(false), shotsB = `<button type="button" class="btn" data-g="shots">View screenshots</button>`;
     const codeA = `<a class="btn" href="https://${REPO}" target="_blank" rel="noopener" data-g="code">See the code on GitHub</a>`;
     const body = {
       out: `<p>A food and drinks budget app, used every day.</p><div class="gbtns">${tryBtn(true)}${shotsB}${codeA}<button type="button" class="btn gquiet" data-g="signin">Sign in with Google</button></div>
@@ -85,6 +86,7 @@
       private: `<p>This YumTum is private.<br><span class="gwho">${esc(info)}</span> is not an authorised account.</p><div class="gbtns">${tryBtn(true)}${shotsB}${codeA}<button type="button" class="btn" data-g="signout">Sign out</button></div>`,
       offline: `<p>Can't connect right now.<br>Check your connection and try again.</p><div class="gbtns"><button type="button" class="btn primary" data-g="retry">Try again</button>${tryA}</div>`,
       failed: `<p>Can't connect right now.<br>Check your connection and try again.</p><div class="gbtns"><button type="button" class="btn primary" data-g="signin">Try again</button>${tryA}</div>`,
+      unready: `<p>Sign-in isn't set up in this app yet.</p><div class="gbtns">${tryBtn(true)}${shotsB}</div>`, // V15, apps only, until they're registered
     }[state];
     if (state === "failed" && info) console.info("[yumtum] sign-in didn't finish: " + info);
     const foot = state === "checking" ? "" : `<footer class="gfoot"><hr><p class="c">© 2026 Huaying</p><p>YumTum is licensed under the PolyForm Noncommercial License 1.0.0. You may use, change and share it for noncommercial purposes. Any other use needs the owner's permission.</p></footer>`;
@@ -176,7 +178,7 @@
     }
     shotAt = 0; paintShot(); shotsEl.hidden = false; gate.inert = true;
     // Android: Back closes the screenshots (V14.5). iPhone: off, as in app.html ("iPhone and Android")
-    if (window.CloseWatcher && !shotsW && /Android|Chrome\//.test(navigator.userAgent)) { shotsW = new CloseWatcher(); shotsW.onclose = () => { shotsW = null; closeShots(); const again = new CloseWatcher(); setTimeout(() => again.destroy(), 400); }; } // again: catches a second quick swipe
+    if (!SHELL && window.CloseWatcher && !shotsW && /Android|Chrome\//.test(navigator.userAgent)) { shotsW = new CloseWatcher(); shotsW.onclose = () => { shotsW = null; closeShots(); const again = new CloseWatcher(); setTimeout(() => again.destroy(), 400); }; } // again: catches a second quick swipe
     shotsEl.querySelector('[data-s="close"]').focus({ preventScroll: true });
   }
   function stepShot(d) { const n = shotAt + d; if (n >= SHOTS.length || n < 0) return; shotAt = n; paintShot(); }
@@ -186,6 +188,7 @@
     if (shotsW) { const w = shotsW; shotsW = null; w.destroy(); }
     const b = gate.querySelector('[data-g="shots"]'); if (b) b.focus({ preventScroll: true });
   }
+  if (SHELL) SHELL.onBack(() => { if (!shotsEl || shotsEl.hidden) return false; closeShots(); return true; }); // Android app: Back comes from the app
   document.addEventListener("keydown", (e) => {
     if (!shotsEl || shotsEl.hidden) return;
     if (e.key === "Escape") { e.preventDefault(); closeShots(); }
@@ -201,14 +204,15 @@
   let fb = null, auth = null, fdb = null;
   async function start() {
     try {
-      fb = /*TEST_HOOK*/ Object.fromEntries(await Promise.all(["app", "auth", "firestore"].map(async (m) => [m, await import(`https://www.gstatic.com/firebasejs/${SDK}/firebase-${m}.js`)])));
+      fb = /*TEST_HOOK*/ Object.fromEntries(await Promise.all(["app", "auth", "firestore"].map(async (m) => [m, await import(`${SDK}/firebase-${m}.js`)])));
     } catch (e) { show("offline"); return; }
-    const app = fb.app.initializeApp({ ...CFG, authDomain: hosted ? host : CFG && CFG.authDomain });
-    auth = fb.auth.getAuth(app);
+    const app = fb.app.initializeApp({ ...CFG, authDomain: hosted && !SHELL ? host : CFG && CFG.authDomain });
+    // in the apps: no sign-in windows, so none of the code for them (it would try to load Google's pages when the app opens)
+    auth = SHELL ? fb.auth.initializeAuth(app, { persistence: fb.auth.indexedDBLocalPersistence }) : fb.auth.getAuth(app);
     fdb = fb.firestore.initializeFirestore(app, { ignoreUndefinedProperties: true });
     // from the ledger: start clean (reload); from the private screen: straight back to the gate
     W.signOut = async () => { remember(false); try { await fb.auth.signOut(auth); } catch (e) {} if (entered) location.reload(); else show("out"); };
-    try { await fb.auth.getRedirectResult(auth); } catch (e) { if (!entered) show("failed", e.code); }
+    if (!SHELL) try { await fb.auth.getRedirectResult(auth); } catch (e) { if (!entered) show("failed", e.code); }
     fb.auth.onAuthStateChanged(auth, (u) => { if (entered) { if (!W.demo && (!u || u.email !== W.email)) location.reload(); return; } if (u) check(u); else { remember(false); show("out"); } });
   }
   async function check(u) {
@@ -227,6 +231,11 @@
     }
   }
   async function signIn() {
+    if (SHELL) { // V15: the phone's own Google sign-in gives a token, and Firebase takes it from there
+      try { await fb.auth.signInWithCredential(auth, fb.auth.GoogleAuthProvider.credential(await SHELL.googleToken())); }
+      catch (e) { const c = String((e && e.code) || ""); if (c === "cancelled") show("out"); else show(c === "not-set-up" ? "unready" : "failed", c.replace(/^auth\//, "")); }
+      return;
+    }
     const p = new fb.auth.GoogleAuthProvider(); p.setCustomParameters({ prompt: "select_account" });
     const standalone = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
     try { if (standalone) await fb.auth.signInWithRedirect(auth, p); else await fb.auth.signInWithPopup(auth, p); }

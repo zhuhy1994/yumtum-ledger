@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The page's own background and green (app.html). Dark: values-night/colors.xml -->
+<resources>
+    <color name="page">#F2F4F2</color>
+    <color name="icon">#1E7A4C</color>
+    <color name="colorPrimary">#1E7A4C</color>
+    <color name="colorPrimaryDark">#1E7A4C</color>
+    <color name="colorAccent">#1E7A4C</color>
+</resources>

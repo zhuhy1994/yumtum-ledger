@@ -21,7 +21,8 @@
 
   // ---- 1. it opens straight into a ledger of made-up spending, with nothing of the real one
   t("O1", "no sign-in: the ledger opens with entries, and no gate", $$(".entry").length > 3 && !$("#gate"), $$(".entry").length);
-  t("O2", "the banner: Demo · sample data, saved only in this browser, with Start over", (($("#demo-bar") || {}).textContent || "").startsWith("Demo · sample data, saved only in this browser") && !!$("#demo-reset"));
+  const app = !!window.YumTumShell; // V15: in the apps it says so, and has its own way out
+  t("O2", "the banner: Demo · sample data, saved only in this browser, with Start over", (($("#demo-bar") || {}).textContent || "").startsWith(app ? "Demo · sample data, only in this app" : "Demo · sample data, saved only in this browser") && !!$("#demo-reset") && !!$("#demo-out") === app);
   const all = JSON.stringify(store());
   t("O3", "the made-up people are Both, Alex and Sam, and no one else; no real email", /"Alex"/.test(all) && /"Sam"/.test(all) && !/@gmail/.test(all + text()) && JSON.stringify(window.__demoPeople = (Object.values(store()).map((d) => d && d.people).find(Array.isArray) || []).map((p) => p.name)) === '["Both","Alex","Sam"]', window.__demoPeople);
   t("O4", "none of the test seeds’ places are in it", !/Lantern Coffee|Flint Coffee|Kopi & Crumbs|Bun Parade|Kaya Den/.test(all), all.match(/Lantern Coffee|Flint Coffee|Kopi & Crumbs|Bun Parade|Kaya Den/));

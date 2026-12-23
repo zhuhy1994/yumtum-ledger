@@ -11,7 +11,7 @@
   let left = 0;
   const guard = () => { if (phone && !(history.state && history.state.guard)) history.pushState({ guard: 1 }, ""); };
   addEventListener("popstate", () => { left++; });
-  const press = async () => { if (phone) await phone("back"); else await window.__key("Escape"); await wait(450); };
+  const press = async () => { if (phone) await phone("back"); else await window.__key("Escape"); await wait(450); if (phone) await phone("stay"); };
   // with the keyboard up, the phone's first Back only puts the keyboard away
   const hideKeys = async () => { if (phone && await phone("keyboard")) { await press(); await wait(300); } };
   const tap = async (el) => { el.scrollIntoView({ block: "center" }); await wait(200); const r = el.getBoundingClientRect(); await window.__touch([[r.left + r.width / 2, r.top + r.height / 2]]); await wait(420); guard(); };
@@ -24,7 +24,7 @@
     await press(); t("G1", "Back closes the screenshots and shows the welcome card", $("#shots").hidden && !$("#gate").hidden && left === 0, [$("#shots").hidden, left]);
     if (phone) { // two quick swipes, as people do in a gallery: the second doesn't leave
       await wait(500); await tap($('[data-g="shots"]')); await until(() => !$("#shots").hidden); left = 0;
-      await phone("swipe", { side: "right" }); await phone("swipe", { side: "right" }); await wait(500);
+      await phone("swipe", { side: "right" }); await phone("swipe", { side: "right" }); await wait(500); await phone("stay");
       t("G1b", "two quick swipes close the screenshots and don't leave", $("#shots").hidden && left === 0, [$("#shots").hidden, left]); await wait(500);
       await tap($("#gate h1"));
     }
@@ -81,7 +81,7 @@
   t("Z0", "× still closes the sheet", await until(() => !$("#sheet"), 1500));
   if (phone) {
     left = 0; await press(); t("Z1", "after closing with ×, one Back leaves: none is swallowed", left === 1, left);
-    t("Z2", "and Chrome was in front all along", (await phone("front")) === "com.android.chrome", await phone("front"));
+    t("Z2", "and Chrome was in front all along", (await phone("front")) === (window.YumTumShell ? "app.web.yumtumledger" : "com.android.chrome"), await phone("front"));
   }
   return done();
 })();

@@ -105,3 +105,35 @@ membership is checked with the server before anything shows.
   wins instead (22 Dec); the owner can still veto it.
 - **It can't work** the first time a phone opens the app, or after signing out.
 - **Verdict: it isn't small.** It touches the welcome card, the Store, backups, sign-out and the build. It needs its own branch and its own yes.
+
+## V15 plan (23 Dec 2026)
+
+Branch `feature/v15-apps`, local only. The apps are in `native/` (see its README).
+
+### Done: the shell
+Both apps open the welcome page, the demo and, on the tests' stand-in, the ledger. Android's Back, the keyboard and the space under the clock work.
+
+### Next: opening offline (1b)
+| Part | How |
+|---|---|
+| **The last copy** | Each time the server sends a document, the phone keeps it, with the time and the member's id and names. |
+| **Where it's kept** | Website: the browser's storage, as the waiting entries are. Apps: a file of the app's own as well, for the waiting entries too, because a phone short of space can clear an app's web storage. |
+| **Opening** | The last copy shows at once, with the waiting entries on top and the time of the copy in the pill. The server's version replaces it when it arrives. |
+| **Membership** | Checked as soon as there's a connection. Refused, or signed out: the copy is deleted. |
+| **Backups and restore** | Only ever from the server's data. With no connection they wait. |
+| **Newest edit wins** | One small function in `core.js`, called in one place, inside the save's transaction. To go back to today's rule, that function returns "mine". |
+| **The website's files** | A service worker, last and on its own, because it's the only part that can affect people already using the site. |
+
+"Newest" goes by each phone's own clock. It covers entries. Settings and weeks carry no time per item, so there the last one saved still wins.
+
+### Risks
+- **Google sign-in** needs the owner to register both apps in the Firebase project. The code is ready for a token from the phone; nothing has signed in for real yet.
+- **The web key** only works from the site's addresses, so the apps need a key of their own.
+- **The app's id**, `app.web.yumtumledger`, can change freely until it's registered. After that it's permanent.
+- **iPhone:** a free install stops after 7 days and has to be put on again from the Mac.
+- **Phone backups:** Android's are off for the app, so an old waiting list can't come back on a new phone and be sent again. iPhone's need a small piece of code.
+- **Website and app on one phone** are two devices to the ledger, each with its own waiting entries.
+
+### What needs the owner's phones
+Real Google sign-in, syncing between two real phones, how fast it opens, and how the swipes feel. Before that, the real database code can be
+tested in both apps against Firebase's emulator.

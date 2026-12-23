@@ -92,6 +92,7 @@ const SUITES = {
   "bubbles-393": { file: "tests/bubbles.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", w: 393, h: 834, touch: true },
   "bubbles-375": { file: "tests/bubbles.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", w: 375, h: 834, touch: true },
   "bubbles-360": { file: "tests/bubbles.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", w: 360, h: 834, touch: true },
+  "shell": { file: "tests/shell.test.js", page: "index-web.html", query: "web=1&now=2026-11-13&fbuser=alex&signedin=1", app: true }, // V15: only inside the apps
   "gestures": { file: "tests/gestures.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", phone: true }, // the Android phone only
   "late-keyboard": { file: "tests/late-keyboard.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", w: 440, h: 796, touch: true, keys: true },
   "android": { file: "tests/android.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", phone: true },
@@ -137,9 +138,12 @@ async function startChrome() {
   const port = +readFileSync(portFile, "utf8").split("\n")[0];
   return { port, stop: () => { proc.kill(); setTimeout(() => { try { rmSync(dir, { recursive: true, force: true }); } catch (e) { /* a later run tidies its own */ } }, 500); } };
 }
+// V15: the same suites inside YumTum's own app: its page, or its demo. (Suites on the first test page, index-db.html, stay in the browser.)
+const inApp = process.argv.includes("--app"), appPage = (pg) => ({ "index-web.html": "index.html", "site/index.html": "index.html", "index-demo.html": "demo/index.html" })[pg];
+const APK = join(ROOT, "native/android/app/build/outputs/apk/debug/app-debug.apk"), ON_APP = ["shell", "back", "back-welcome", "gestures", "gestures-buttons", "keyboard", "keyboard-buttons", "bubbles-411", "web-visitor-390", "web-member", "demo-390"];
 async function openPage(cport, phone) {
   // Chrome on Android opens no tabs from here: every suite uses the tab it has
-  const t = phone ? (await (await fetch(`http://127.0.0.1:${cport}/json/list`)).json()).find((x) => x.type === "page" && /^(about:blank|http:\/\/127\.0\.0\.1:)/.test(x.url)) : await (await fetch(`http://127.0.0.1:${cport}/json/new?about:blank`, { method: "PUT" })).json();
+  const t = phone ? (await (await fetch(`http://127.0.0.1:${cport}/json/list`)).json()).find((x) => x.type === "page" && (inApp || /^(about:blank|http:\/\/127\.0\.0\.1:)/.test(x.url))) : await (await fetch(`http://127.0.0.1:${cport}/json/new?about:blank`, { method: "PUT" })).json();
   const ws = new WebSocket(t.webSocketDebuggerUrl);
   await new Promise((r) => { ws.onopen = r; });
   let id = 0; const wait = new Map(), errs = [], handlers = {};
@@ -196,8 +200,11 @@ async function wireInput(page) {
 // V14.5, on the Android phone only: window.__phone(what) presses the real Back button, or says whether the keyboard is up and
 // which app is in front. A test that finds no window.__phone is on a computer or in Safari.
 async function wirePhone({ send, handlers }, phone) {
+  // V15, in the app: Back with nothing open puts the app away, and a page that isn't showing can't be touched. A suite asks to
+  // "stay" after each Back: if the app was put away it's opened again, and the page is told, as a browser page is, by "popstate"
+  const stay = async () => { if (!inApp || !phone.popup()) return false; await phone.frontChrome(); await new Promise((r) => setTimeout(r, 500)); await send("Runtime.evaluate", { expression: 'dispatchEvent(new PopStateEvent("popstate"))' }); return true; };
   handlers.__phoneReq = async ({ id, what, name }) => { // name: a picture's name, or how to swipe
-    let v = null; try { v = what === "back" ? phone.pressBack() : what === "swipe" ? await phone.swipeBack(name) : what === "keyboard" ? phone.keyboardUp() : what === "front" ? phone.inFront() : what === "nav" ? phone.navMode() : what === "rotate" ? phone.rotate(name) : what === "nokeys" ? phone.noKeys(name) : what === "ime" ? phone.actionKey() : what === "bar" ? phone.barColour() : what === "night" ? phone.night(name) : what === "enter" ? phone.pressEnter() : what === "top" ? phone.pageTop() : what === "height" ? phone.screenHeight() : what === "shot" ? phone.shot(join(process.env.SHOTS || tmpdir(), name + ".png")) : null; } catch (e) { v = "error: " + e.message; }
+    let v = null; try { v = what === "back" ? phone.pressBack() : what === "swipe" ? await phone.swipeBack(name) : what === "keyboard" ? phone.keyboardUp() : what === "front" ? phone.inFront() : what === "stay" ? await stay() : what === "tap" ? phone.tapScreen(name) : what === "nav" ? phone.navMode() : what === "rotate" ? phone.rotate(name) : what === "nokeys" ? phone.noKeys(name) : what === "ime" ? phone.actionKey() : what === "bar" ? phone.barColour() : what === "night" ? phone.night(name) : what === "enter" ? phone.pressEnter() : what === "top" ? phone.pageTop() : what === "height" ? phone.screenHeight() : what === "shot" ? phone.shot(join(process.env.SHOTS || tmpdir(), name + ".png")) : null; } catch (e) { v = "error: " + e.message; }
     await send("Runtime.evaluate", { expression: `window.__phoneDone(${id}, ${JSON.stringify(v === undefined ? null : v)})` }).catch(() => {});
   };
   await send("Runtime.addBinding", { name: "__phoneReq" });
@@ -212,9 +219,9 @@ async function runOne(cport, sport, { file, query = "", w, h, dark, touch, scrip
   if (touch && !phone) await send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 2 });
   await wireInput(page);
   // V14.5: each suite starts with this browser's storage empty, so suites can run in any order, or split between runs
-  await send("Storage.clearDataForOrigin", { origin: `http://127.0.0.1:${sport}`, storageTypes: "local_storage,indexeddb" });
+  await send("Storage.clearDataForOrigin", { origin: inApp ? "https://localhost" : `http://127.0.0.1:${sport}`, storageTypes: "local_storage,indexeddb" });
   const loaded = new Promise((r) => { handlers.load = r; });
-  await send("Page.navigate", { url: `http://127.0.0.1:${sport}/.audit/${pg}${query ? "?" + query : ""}` });
+  await send("Page.navigate", { url: `${inApp ? "https://localhost/" + appPage(pg) : `http://127.0.0.1:${sport}/.audit/${pg}`}${query ? "?" + query : ""}` });
   await loaded;
   if (process.env.LAB_CSS) await send("Runtime.evaluate", { expression: `document.head.insertAdjacentHTML("beforeend", ${JSON.stringify(`<style>${process.env.LAB_CSS}</style>`)})` }); // try a colour without touching the app
   const src = script || readFileSync(join(ROOT, file), "utf8");
@@ -222,7 +229,7 @@ async function runOne(cport, sport, { file, query = "", w, h, dark, touch, scrip
   // on the phone, a page behind another app stands still: say so after a while instead of waiting for it
   let late; const slow = phone ? new Promise((ok, no) => { late = setTimeout(() => no(new Error("no result in 150 s; in front: " + (phone.popup() || "Chrome"))), 150000); }) : new Promise(() => {});
   let res; try { res = await Promise.race([slow, send("Runtime.evaluate", { expression: src, awaitPromise: true, returnByValue: true, timeout: 600000 })]); clearTimeout(late); }
-  catch (e) { clearTimeout(late); await page.close().catch(() => {}); return { crash: "the page was left, closed or put behind during the test: " + e.message, errs }; } // on a phone, Back leaving the app
+  catch (e) { clearTimeout(late); if (inApp) await phone.frontChrome().catch(() => {}); await Promise.race([page.close().catch(() => {}), new Promise((r) => setTimeout(r, 5000))]); return { crash: "the page was left, closed or put behind during the test: " + e.message, errs }; } // on a phone, Back leaving the app
   const out = res.exceptionDetails ? { crash: (res.exceptionDetails.exception && res.exceptionDetails.exception.description) || res.exceptionDetails.text } : { value: res.result.value };
   await page.close();
   return { ...out, errs };
@@ -247,7 +254,7 @@ const args = process.argv.slice(2), opt = (k) => { const i = args.indexOf(k); re
 if (args.includes("--webkit")) {
   const { execFileSync } = await import("node:child_process");
   const { srv, port } = await startServer();
-  const names = args.filter((a) => !a.startsWith("--")), list = names.length ? names : Object.keys(SUITES).filter((n) => !n.startsWith("sweep") && !SUITES[n].phone && !SUITES[n].keys);
+  const names = args.filter((a) => !a.startsWith("--")), list = names.length ? names : Object.keys(SUITES).filter((n) => !n.startsWith("sweep") && !SUITES[n].phone && !SUITES[n].keys && !SUITES[n].app);
   let bad = 0;
   for (const n of list) {
     const s = SUITES[n]; if (!s) { console.log(`no suite ${n}`); bad = 1; continue; }
@@ -260,13 +267,35 @@ if (args.includes("--webkit")) {
   }
   srv.close(); process.exit(bad);
 }
+// V15: --app-ios runs suites inside the iPhone app on the booted simulator: the suite is put beside the app's page, and its
+// result comes back through the app's console. No real touches there, as with --webkit.
+if (args.includes("--app-ios")) {
+  const { execFileSync } = await import("node:child_process"), ID = "app.web.yumtumledger", sim = (...a) => execFileSync("xcrun", ["simctl", ...a], { encoding: "utf8" }).trim();
+  sim("install", "booted", join(ROOT, "native/ios/DerivedData/Build/Products/Debug-iphonesimulator/App.app"));
+  const names = args.filter((a) => !a.startsWith("--")), www = join(sim("get_app_container", "booted", ID), "public"); let bad = 0;
+  for (const n of names.length ? names : ON_APP.filter((x) => !SUITES[x].phone && !SUITES[x].keys)) {
+    const s = SUITES[n]; if (!s || !appPage(s.page)) { console.log(`no suite ${n} for the app`); bad = 1; continue; }
+    writeFileSync(join(www, "run.js"), readFileSync(join(ROOT, s.file))); writeFileSync(join(www, "run.json"), JSON.stringify({ page: appPage(s.page), q: (s.query ? s.query + "&" : "") + "autorun=1" }));
+    const t0 = Date.now(), proc = spawn("xcrun", ["simctl", "launch", "--console-pty", "--terminate-running-process", "booted", ID]), parts = [];
+    const r = await new Promise((ok) => { let text = ""; const end = setTimeout(() => ok({ crash: "no result in 150 s" }), 150000);
+      proc.stdout.on("data", (d) => { text += d; const lines = text.split(/\r?\n/); text = lines.pop();
+        for (const l of lines) { const m = /@@run (\d+) (\d+) (\S+)/.exec(l); if (!m) continue; parts[+m[1]] = m[3]; if (parts.filter(Boolean).length === +m[2]) { clearTimeout(end); ok(JSON.parse(parts.map(decodeURIComponent).join(""))); } } }); });
+    proc.kill(); const o = summarize(n, s.kind, r);
+    console.log(`${o.ok ? "ok  " : "FAIL"} ${n.padEnd(12)} ${o.line}  (${((Date.now() - t0) / 1000).toFixed(0)}s, iPhone app)`);
+    (o.fails || []).forEach((f) => console.log("     " + f)); [...new Set(r.errs || [])].forEach((e) => console.log("     page: " + e));
+    if (!o.ok) bad = 1;
+  }
+  for (const f of ["run.js", "run.json"]) rmSync(join(www, f), { force: true });
+  process.exit(bad);
+}
 // V14.5: --android runs the same suites in Chrome on the Android test phone (.audit/android.mjs), with real touches, the real
 // keyboard and the real Back button. The suite's own width and height are left out: the phone has its own.
-const onPhone = args.includes("--android"), phone = onPhone ? await import("./android.mjs") : null;
+const onPhone = args.includes("--android") || inApp, phone = onPhone ? await import("./android.mjs") : null;
 const { srv, port: sport } = await startServer();
 const info = onPhone ? await phone.startPhone({ device: opt("--device"), window: args.includes("--window"), nav: opt("--nav"), width: +(opt("--width") || 0) }) : null;
-const chrome = onPhone ? { port: await phone.phoneChrome(sport), stop: () => (info.own && !args.includes("--window") && !args.includes("--keep") ? phone.stopPhone() : phone.restore()) } : await startChrome();
-if (info) console.log(`${info.name}: Android ${info.android}, Chrome ${info.chrome}`);
+const openPhone = () => (inApp ? phone.phoneApp(APK) : phone.phoneChrome(sport));
+const chrome = onPhone ? { port: await openPhone(), stop: () => (info.own && !args.includes("--window") && !args.includes("--keep") ? phone.stopPhone() : phone.restore()) } : await startChrome();
+if (info) console.log(`${info.name}: Android ${info.android}, ${inApp ? `YumTum's app on web view ${phone.webView()}` : `Chrome ${info.chrome}`}`);
 let code = 0;
 try {
   if (opt("--script")) {
@@ -275,10 +304,10 @@ try {
     if (r.errs.length) console.log("PAGE ERRORS:\n" + [...new Set(r.errs)].join("\n"));
     code = r.crash ? 1 : 0;
   } else {
-    const names = args.filter((a, i) => !a.startsWith("--") && !["--device", "--nav", "--width"].includes(args[i - 1])); const list = names.length ? names : onPhone ? ON_PHONE.filter((n) => parseInt(info.chrome) >= 126 || !SUITES[n].keys) : Object.keys(SUITES).filter((n) => !SUITES[n].phone);
+    const names = args.filter((a, i) => !a.startsWith("--") && !["--device", "--nav", "--width"].includes(args[i - 1])); const list = names.length ? names : inApp ? ON_APP : onPhone ? ON_PHONE.filter((n) => parseInt(info.chrome) >= 126 || !SUITES[n].keys) : Object.keys(SUITES).filter((n) => !SUITES[n].phone && !SUITES[n].app);
     for (const n of list) {
       const s = SUITES[n]; if (!s) { console.log(`no suite ${n}`); code = 1; continue; }
-      if (onPhone && await phone.shape({ nav: s.nav || opt("--nav"), width: s.width || +(opt("--width") || 0) })) chrome.port = await phone.phoneChrome(sport);
+      if (onPhone && await phone.shape({ nav: s.nav || opt("--nav"), width: s.width || +(opt("--width") || 0) })) chrome.port = await openPhone();
       const t0 = Date.now(), r = await runOne(chrome.port, sport, s, phone), o = summarize(n, s.kind, r);
       console.log(`${o.ok ? "ok  " : "FAIL"} ${n.padEnd(12)} ${o.line}  (${((Date.now() - t0) / 1000).toFixed(0)}s${onPhone ? ", Android" : ""})`);
       (o.fails || []).forEach((f) => console.log("     " + f));

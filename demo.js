@@ -124,6 +124,11 @@
     const bar = document.createElement("div"); bar.id = "demo-bar"; bar.setAttribute("role", "status");
     bar.innerHTML = `<span>Demo · sample data, saved only in this browser</span><button type="button" id="demo-reset">Start over</button>`;
     document.body.insertBefore(bar, document.body.firstChild);
+    if (window.YumTumShell) { // V15: the apps have no browser Back, so the demo has its own way out
+      const out = document.createElement("button"); out.type = "button"; out.id = "demo-out"; out.textContent = "Close demo"; out.onclick = () => YumTumShell.leaveDemo(); bar.appendChild(out);
+      bar.querySelector("span").textContent = "Demo · sample data, only in this app";
+      bar.style.marginTop = "calc(-1 * env(safe-area-inset-top,0px))"; // it fills the space behind the clock itself
+    }
     bar.querySelector("#demo-reset").onclick = () => { if (confirm("Start over with fresh made-up data? What you added here is removed.")) W.reset(); };
     ready();
   });

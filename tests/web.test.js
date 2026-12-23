@@ -58,7 +58,7 @@
     // in-memory demo is gone
     t("D0", "the V13 in-memory demo is gone", !gate.querySelector('[data-g="demo"]') && !$("#demo-bar") && !/Look around the demo/.test(text()));
     const tryA = gate.querySelector('[data-g="try"]');
-    t("D1", "Try with the demo is a link to /demo/ next to this page", !!tryA && tryA.tagName === "A" && new URL(tryA.href).pathname === new URL("demo/", location.href).pathname, tryA && tryA.href);
+    t("D1", "Try with the demo is a link to /demo/ next to this page", !!tryA && tryA.tagName === "A" && new URL(tryA.href).pathname === new URL(window.YumTumShell ? "demo/index.html" : "demo/", location.href).pathname, /* the apps need the file's name */ tryA && tryA.href);
     const opener = btn(/View screenshots/, gate); opener.click(); await wait(300);
     const sh = $("#shots"), img = () => sh.querySelector("img"), n = () => sh.querySelector(".sn").textContent, cap = () => sh.querySelector("figcaption").textContent;
     t("S1", "the gallery opens full screen, as a dialog", vis(sh) && sh.getAttribute("role") === "dialog" && Math.abs(sh.getBoundingClientRect().width - innerWidth) < 1 && Math.abs(sh.getBoundingClientRect().height - innerHeight) < 1);
@@ -98,7 +98,7 @@
     const meta = (k) => (document.querySelector(`meta[name="${k}"],meta[property="${k}"]`) || {}).content || "";
     t("M1", "a description and link-preview tags: title, description, address and a picture with alt text", meta("description") === "A food and drinks budget app, used every day. Try the demo with sample data." && meta("og:title") === "YumTum" && meta("og:description") === meta("description") && /^https:\/\/[a-z0-9-]+\.web\.app\/$/.test(meta("og:url")) && meta("og:image") === meta("og:url") + "og.png" && !!meta("og:image:alt") && meta("twitter:card") === "summary_large_image", ["description", "og:title", "og:url", "og:image", "twitter:card"].map(meta));
     const pic = new Image(); pic.src = "og.png"; await until(() => pic.complete, 4000);
-    t("M2", "the preview picture is there, 1200 by 630", pic.naturalWidth === 1200 && pic.naturalHeight === 630, [pic.naturalWidth, pic.naturalHeight]);
+    if (!window.YumTumShell) t("M2", "the preview picture is there, 1200 by 630", pic.naturalWidth === 1200 && pic.naturalHeight === 630, [pic.naturalWidth, pic.naturalHeight]);
     const icons = [...document.querySelectorAll('link[rel="icon"]')].map((l) => l.getAttribute("href")), tc = [...document.querySelectorAll('meta[name="theme-color"]')].map((m) => [m.content, m.media]);
     t("I1", "a tab icon (SVG, with a PNG fallback) and the home-screen icon as before", icons.includes("favicon.svg") && icons.includes("icon-192.png") && document.querySelector('link[rel="apple-touch-icon"]').getAttribute("href") === "icon-180.png", icons);
     t("I2", "theme colours for light (green) and dark (black)", JSON.stringify(tc) === JSON.stringify([["#1E7A4C", "(prefers-color-scheme: light)"], ["#000000", "(prefers-color-scheme: dark)"]]), tc);

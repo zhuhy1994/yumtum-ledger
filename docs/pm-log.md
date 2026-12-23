@@ -381,3 +381,11 @@ No spending data in this file: no amounts, places or entries from the real ledge
   - The README's "How a save works" link points to line 972: V14.5 had moved it. The builder checks it with each change to `app.html`, and missed it there.
   - `docs/ui-rules.md` and `docs/history.md` now say that people's name tags keep their colours in the Log (the owner's request in V7).
   - `design/` is under CC BY 4.0, with credit to Huaying. Everything else stays PolyForm Noncommercial.
+- **V15 started** (the owner, 23 Dec: "is it ok to begin writing and testing on V15 first"; scope from the PM). Branch `feature/v15-apps`, local only: nothing pushed or deployed.
+  - `native/` holds the iOS and Android apps, made with Capacitor 9.2.1. Same page, with Google's database files inside. The plan and the risks are in `docs/native-app-plan.md`.
+  - **Changed in the page, for the apps only:** it starts below the clock, sheets stop below it, the sheet's colour goes on behind iPhone's see-through keyboard, Back comes from the
+    app, and the demo has a "Close demo" button. The website's pages are the same as before.
+  - **Tests:** `tests/shell.test.js`, written first, plus the website's own suites run inside the apps. Android app 11 suites, iPhone app 5, and 21 website suites on the Mac, all passing.
+    The full runs and the Android 14 phone are still to do.
+  - **Found on the way:** the live page has no doctype line, and the Android app already follows the phone's text size (R5). Both are in the backlog.
+  - **Waiting for the owner:** R1 to R5, "newest edit wins", and registering the two apps in Firebase for sign-in.
