@@ -57,6 +57,8 @@ builder's own records. Items marked **checked** were looked at again in the code
 - **The apps (V15), started 23 Dec:** the plan, the risks and what's next are in `docs/native-app-plan.md`.
 - **The live page has no `<!doctype html>` line** (found 23 Dec), so browsers draw it by their oldest rules, while every test page has the line. Six layout suites
   pass either way, so nothing looks wrong. Add it in `build.mjs` with the next website release, so the site is drawn the way it's tested. The apps have it.
+- **Screen reader tests (VoiceOver and TalkBack) are on hold** until a later release (the owner, 23 Dec). The names and roles already in the page stay, and so do the
+  quick checks on them. Open question for then: in the iPhone app, an automated tap on "+" with VoiceOver on didn't open the Add sheet. It may only be how the test tapped.
 - **Larger text (R5, on hold):** the Android app already follows the phone's text size, because Android does that for every app's web view. The iPhone app and the
   website don't. Whichever way the owner decides, one of the two has to change.
 

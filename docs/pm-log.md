@@ -389,3 +389,6 @@ No spending data in this file: no amounts, places or entries from the real ledge
     The full runs and the Android 14 phone are still to do.
   - **Found on the way:** the live page has no doctype line, and the Android app already follows the phone's text size (R5). Both are in the backlog.
   - **Waiting for the owner:** R1 to R5, "newest edit wins", and registering the two apps in Firebase for sign-in.
+- **Independent tests for the apps** (the owner, 23 Dec, via the PM): two expert agents, iPhone and Android, write their own tests from clean copies without ours. The builder
+  then compares both sets, and the PM decides. Opening offline waits until after that.
+- **For the PM: screen reader tests (VoiceOver and TalkBack) are on hold** until a later release (the owner, 23 Dec). That covers the experts' tests and the builder's review.
