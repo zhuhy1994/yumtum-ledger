@@ -43,6 +43,10 @@ builder's own records. Items marked **checked** were looked at again in the code
   Save, Cancel and Undo on every Settings edit in V11, so check before removing any.
 
 ## Release goal: Android and iOS
+- **Tap sizes, in a later release of their own** (the owner, 23 Dec): 48 on Android through invisible padding, and whether the 36-high bubbles stay on iOS. Both change
+  how the bubbles line up, so they're built, tested and released together. At 320 wide “Breakfast” nearly touches its bubble's edge: look at that too.
+- **V15's code pass, after the experts' tests:** text that follows the phone's size; the 11 px note wraps instead; a share under 1% says “<1%”, not 0%; “What each of you
+  favours” becomes “Who favours what”; and “iPhone:” in code comments becomes “iOS:”.
 - **Future releases work on both** (the owner, 20 Dec 2026). Since 22 Dec the goal is an iOS and Android app to show, built with Capacitor; the
   steps are in `docs/native-app-plan.md`.
 - **Opening offline while signed in** (step 1b): scoped there, not built. It waits until after the Android step, and goes with B10.

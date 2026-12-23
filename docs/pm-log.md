@@ -381,3 +381,11 @@ No spending data in this file: no amounts, places or entries from the real ledge
   - The README's "How a save works" link points to line 972: V14.5 had moved it. The builder checks it with each change to `app.html`, and missed it there.
   - `docs/ui-rules.md` and `docs/history.md` now say that people's name tags keep their colours in the Log (the owner's request in V7).
   - `design/` is under CC BY 4.0, with credit to Huaying. Everything else stays PolyForm Noncommercial.
+- **Design notes, after the design review** (the owner's answers and "Yes, push it", 23 Dec, via the PM; docs only, no deploy):
+  - Kept, now with the owner's reasons: Undo goes away by itself (S17), and entries are reordered only by dragging, with no Up and Down buttons in sheets (T9).
+  - Planned for V15: text that follows the phone's own size, and a tap outside that closes a sheet with nothing typed and asks first otherwise (S4).
+  - Corrected: Google's tap size for Android is 48, not 44, and Material's 4 to 10 s is only for messages without a button. The block for other AIs has an accessibility part,
+    and says where YumTum itself differs. "iPhone" is "iOS" in these pages, except where they quote the code.
+  - **Tap sizes wait** (the owner, 23 Dec): 48 on Android and the 36-high bubbles are built, tested and released together later, because both change how the bubbles line up.
+  - The review's smaller fixes are in, each checked against the code. One was reworded: “~” marks amounts shortened to thousands and estimates, not every rounded figure.
+  - `design/README.md` has a demo link and two pictures, made from the demo. The third, the Add sheet with the keyboard up, comes after the experts' tests, which are using both phones.
