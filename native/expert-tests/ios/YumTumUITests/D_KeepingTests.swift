@@ -58,6 +58,7 @@ final class D_KeepingTests: YumTumTest {
         try leaveAndComeBack {
             try ask("(() => { const D = Date; window.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(D.now() + 864e5); } static now() { return D.now() + 864e5; } }; return 1; })()")
         }
+        settle(addButton, "+") // iOS is still zooming the app open: a tap in its first quarter of a second lands 30 to 40 points beside the button (measured, 24 Dec)
         openAddForm()
         XCTAssertTrue(app.buttons["14 Nov 2026"].firstMatch.waitForExistence(timeout: 5), "A new expense isn't dated today")
     }

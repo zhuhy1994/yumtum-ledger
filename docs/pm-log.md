@@ -446,3 +446,6 @@ No spending data in this file: no amounts, places or entries from the real ledge
 - **The Enter fix waits for V15** (the owner: "leave the Enter fix for V15"). No V14.6.1.
 - **The complete run on `7b0dc69`, one part after another:** Mac 93 of 93 (102 suites listed, the other 9 need a phone or an app), website on Android 17, in Safari 59, our suites in the apps 13 and 5, the independent sets
   28 of 29 on Android 17 and 32 of 32 on iOS, rules 91, real SDK 6, restore 6. The one failure, a door left open by Google's library, was closed afterwards.
+- **iOS D4, 20 times: 13 of 20, then 20 of 20.** Not midnight and not the app: the test tapped + while iOS was still zooming the app open. The builder had called it proof of the midnight fix after 3 runs, which was too few. The notes are corrected.
+- **Pictures:** `design/pictures/change.png` is retaken with the <1% shares. The one with the keyboard up is still to do: the simulator keeps its keyboard hidden.
+- **Waiting for the owner:** registering the two apps in Firebase, and the last line of the demo's credit ("Code and licence on GitHub", or "Licence").

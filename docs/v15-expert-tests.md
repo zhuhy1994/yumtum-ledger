@@ -15,7 +15,7 @@ This page says what became of each finding. The tests are in `native/expert-test
 | A second tap on Save, about 0.45 s later, opens an empty form over the saved expense (**V14.6**) | **Yes** | Taps where Save was are ignored for 0.5 s instead of 0.3. Someone adding two in a row taps + from about 0.54 s, and that still opens a new form. One form saves once, whatever the timing | `e2e G1c`, `G1e`; iOS B6; Android 15 |
 | A half-typed expense is gone if the phone closes the page (**V14.6**) | **Yes** | The next + brings it back, with Discard. On that phone only, for up to 7 days, and nothing saves without Save (the owner's yes, 24 Dec) | `draft`; Android 17 |
 | On its side with the keyboard up, the form's title covers the box being typed in (**V14.6**) | **Yes**, all three boxes | The box stays below the title. With under 170 px above the keys, the title scrolls away | `late-keyboard-side`, `late-keyboard-low`; Android 10 |
-| + just after midnight can give yesterday's date, for up to a minute (**V14.6**) | Yes, from the code | Opening the form checks the day first | `draft H1`; iOS D4 failed 1 of 4 runs before, 0 of 3 after |
+| + just after midnight can give yesterday's date, for up to a minute (**V14.6**) | Yes, from the code | Opening the form checks the day first | `draft H1`, which failed before the fix and passes after. iOS D4 can't show it: see below |
 | The welcome page opens with a keyboard ring around "Try the demo" on phones (**V14.6**) | **Yes** | On a touch screen the focus starts on the card | `web G1f` |
 | With a physical keyboard on iOS, Save hangs mid-screen | **Yes**, on an iPhone: in Safari's simulator on the live demo, about 220 pt too high. Not on a Mac | The page kept room for keys that were never there. Now only where it can't measure them | `real-keys` |
 | The Log shows behind the see-through iOS keyboard | From the Home Screen: likely, not shown | The form's colour goes on underneath, upright and sideways | iOS A6 |
@@ -48,7 +48,7 @@ This page says what became of each finding. The tests are in `native/expert-test
 - **We have:** the website itself, in Chrome and Safari; widths from 320 to 440; two phones saving at once; backup and restore; the figures, worked out a second way; and the security rules.
 - **Taken into ours:** the covered check, the slow phone, the phone on its side, and the slower double tap.
 - **Changed in theirs, and why:** their iOS set also clears the app's own files before each test, since waiting changes are kept there now. Android 11 waits until the app is ready after the navigation style changes, because Android 14 starts the screen again.
-- **Wrong or unsteady in theirs:** one Android helper relied on the keyboard bug, and is corrected. Android 17 now expects the owner's decision. iOS D4 was a real race, not a bad test.
+- **Wrong or unsteady in theirs:** one Android helper relied on the keyboard bug, and is corrected. Android 17 now expects the owner's decision. iOS D4 failed 7 of 20 runs for a reason of its own: it tapped + in the first quarter of a second after returning, while iOS was still zooming the app open, and landed 30 to 40 points beside it (24 taps recorded, on a new day and on the same day). It now waits until + is still: 20 of 20. We first took it for proof of the midnight fault, from 4 runs. That fault was real, but `draft H1` is what shows it.
 
 ## Found by running the app on Android 14 (24 Dec)
 | Finding | Website? | What was done | Tests |

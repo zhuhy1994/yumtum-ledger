@@ -15,7 +15,7 @@ next round of work on this app, and for anyone who wants to borrow them.
 
 Up, down and unchanged each have one look, used everywhere, and colour is never the only sign:
 
-<img src="pictures/change.png" width="440" alt="A month so far compared with the month before: seven kinds of food and drink with their share, four with a red up or green down triangle and three marked Maintained">
+<img src="pictures/change.png" width="440" alt="A month so far compared with the month before. First what is worth noting: specialty drinks, more spend, 2.1 times. Then seven kinds of food and drink with their share, four with a red up or green down triangle, and three under 1%, marked Maintained">
 
 The same choices on a narrow phone and on a wide one. The meals drop their dots to stay on one line, and nothing scrolls sideways:
 
