@@ -35,13 +35,13 @@ Nothing from these is copied here, apart from the scripts above. They shaped que
 |---|---|
 | [design-skills](https://github.com/cuellarfr/design-skills) (MIT) | Critique, interaction design, UX writing, research, strategy, accessibility |
 | [ux-ui-audit](https://github.com/uxbyissa/ux-ui-audit) (MIT) | The first audit, and a later one |
-| [mobile-app-design](https://github.com/uxkin/agent) (MIT) | iPhone review and flows |
+| [mobile-app-design](https://github.com/uxkin/agent) (MIT) | iOS review and flows |
 | Anthropic's design, engineering, data and chart skills for Claude | Design systems, UX copy, research synthesis, debugging, test strategy, thresholds, palette |
 | Backend, test-planning and UX-discovery skill packs from Claude's plugin directory | Planning, test design, the first look at who uses the app |
 
 ## Guidelines
 - [WCAG 2.2](https://www.w3.org/TR/WCAG22/): contrast, target size, focus, dragging.
-- [Apple's Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines): sheets, bars, targets.
-- [Material Design](https://m3.material.io): how long a message stays.
+- [Apple's Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines): sheets, bars, tap targets, text size.
+- [Material Design](https://m3.material.io): tap targets on Android, and how long a message without a button stays.
 - [Nielsen's ten usability heuristics](https://www.nngroup.com/articles/ten-usability-heuristics/): the first audit.
 - [Android: gesture navigation](https://developer.android.com/develop/ui/views/touch-and-input/gestures/gesturenav) and [Chrome: drawing to the edge](https://developer.chrome.com/docs/css-ui/edge-to-edge).

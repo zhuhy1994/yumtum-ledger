@@ -8,9 +8,10 @@ Check a design or a wording against this page before proposing it. Why the app w
 - Tap targets are at least 44 pt and text at least 13 pt. Measure, don't eyeball.
 - Sheets are one fixed size with Save in the same spot. Don't add lines that make Add, Edit or Edit week scroll at 440 pt.
 - Sheets drag only from the grabber at the top, never from blank space.
+- Reorder entries by dragging them in the list. No Up and Down buttons in sheets: a sheet covers the list, so up and down are hard to picture there.
 - Typed suggestions never move the field. The list fits between the field and the keyboard and scrolls inside.
 - A chart's tooltip docks in a fixed spot on touch, clear of the chart and the finger.
-- UI work gets real taps and swipes in the iPhone Simulator, not only scripted clicks.
+- UI work gets real taps and swipes in the iOS Simulator, not only scripted clicks.
 
 ## Data
 - Never change what was typed, and never add a tickbox to "help". Infer from the text (a named place is a "Non-everyday" meal).
@@ -26,7 +27,7 @@ Check a design or a wording against this page before proposing it. Why the app w
 - Sentence-case headers. Captions are legends only, one point per line.
 - Legends are generated from the rules in code. They never show a real figure ("n×", "n of N"), and say "adjusted for days
   logged", never "a day" or "per logged day".
-- A message must match what the iPhone can do (the decimal keypad has no operators).
+- A message must match what the phone can do (the decimal keypad has no operators).
 - Use people's names, not pronouns.
 
 ## Colour and shape
@@ -39,5 +40,6 @@ Check a design or a wording against this page before proposing it. Why the app w
 - Don't force figures to line up if that wraps a label. Small marks in table cells sit under the number, right-aligned.
 
 ## Settings
+- A message with Undo goes away by itself after a few seconds. No dangling undos.
 - Every edit asks Save or Cancel, then offers Undo. Anything destructive or merging asks first.
 - Fields start filled with the text in use, not a placeholder.
