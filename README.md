@@ -32,7 +32,7 @@ use, to learn what matters before making anything more general.
 ## Under the hood
 - **Two phones, no lost entries.** Each phone queues its changes per entry, so they survive a reload or no signal. A save reads the
   latest copy, applies the changes and writes it back in one Firestore transaction. Read
-  ["How a save works"](app.html#L972), just above `Store`.
+  ["How a save works"](app.html#L974), just above `Store`.
 - **Typos, without rewriting anyone.** What you type is saved as typed. Spellings are matched only when the app reads them, with
   word-by-word typo limits that keep "Iced tea" and "Iced coffee" apart, and only while a misspelling is rare. See `placeKey` and `samePlace` in [`core.js`](core.js).
 - **Insights that know when to keep quiet.** Small counts wobble, so a change has to be bigger than the usual swing for its size
