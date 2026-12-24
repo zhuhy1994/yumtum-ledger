@@ -459,3 +459,4 @@ No spending data in this file: no amounts, places or entries from the real ledge
 - **App sign-in: set up, reaches Google's screen, not yet tried with a real account** (the PM's words). The owner skipped the outsider check for now: Google's new-device verification got in the way. No account was added to either phone; Google's page data was cleared on the test Android phone, and the real
   app was removed from both. Trying it showed that iOS called the app "App" in its sign-in question: now "YumTum".
 - **V15 is described as "built and tested on emulators with sample data"** (the PM).
+- **V15 goes to the website** (the owner, via the PM: "Push the branch", then "Ship, offline in V15.1"). Opening offline moves to V15.1. The apps go along in the code and aren't released.

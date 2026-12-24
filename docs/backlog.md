@@ -47,7 +47,7 @@ builder's own records. Items marked **checked** were looked at again in the code
   how the bubbles line up, so they're built, tested and released together. At 320 wide “Breakfast” nearly touches its bubble's edge: look at that too.
 - **Future releases work on both** (the owner, 20 Dec 2026). Since 22 Dec the goal is an iOS and Android app to show, built with Capacitor; the
   steps are in `docs/native-app-plan.md`.
-- **Opening offline while signed in** (step 1b): scoped there, not built. It waits until after the Android step, and goes with B10.
+- **V15.1: opening offline while signed in** (step 1b; the owner, 24 Dec: "Ship, offline in V15.1"). Scoped in `docs/native-app-plan.md`, not built. It goes with B10, and covers the website and the apps.
 - **What the tests cover today:** Chrome on the Mac at phone sizes, Safari in the iPhone simulator, and (V14.5) Chrome on Android 14 and 17 emulators: Back, the keyboard,
   everyday use, the welcome page and the demo.
 - **To do on Android:** Add to Home Screen, on the owner's own phone. Sign-in and syncing work there (22 Dec).
@@ -56,7 +56,8 @@ builder's own records. Items marked **checked** were looked at again in the code
 
 - **Later, small:** Remarks has word suggestions switched off (`autocomplete="off"`), on both phones; the day strip's blur in the Log costs work on every scroll and barely shows
   (measure on a mid-range phone).
-- **The apps (V15), started 23 Dec:** the plan, the risks and what's next are in `docs/native-app-plan.md`.
+- **The apps (V15):** built, not released. Before anyone else gets them: a sign-in with a real account, a sign-in with an outsider's ("This YumTum is private"), real phones, Android 15 and 16, and a small iOS phone (two checks). The plan is in `docs/native-app-plan.md`.
+- **For the designer:** when the Add form opens, Save hides the fields below it (Date and on, at 390 by 664), and nothing says there's more. Not changed in V15.
 - **Screen reader tests (VoiceOver and TalkBack) are on hold** until a later release (the owner, 23 Dec). The names and roles already in the page stay, and so do the
   quick checks on them. Open question for then: in the iPhone app, an automated tap on "+" with VoiceOver on didn't open the Add sheet. It may only be how the test tapped.
 - **From the independent tests, still open:** only what `docs/v15-expert-tests.md` lists under Later.

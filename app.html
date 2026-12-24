@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="YumTum">
 <meta name="theme-color" content="#1E7A4C" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<meta name="yumtum-version" content="V14.6">
+<meta name="yumtum-version" content="V15">
 <!--TAGS-->
 <title>YumTum</title>
 <style>
@@ -1033,7 +1033,7 @@ const clone = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)
 // "Attempted to assign to readonly property" (the V11.6/11.7 week move failed exactly there, after the answer).
 // The page always works on its own copy, taken the moment a document arrives.
 const own = (v) => clone(v);
-const APP_VERSION = "14.6"; // also in <meta name="yumtum-version">; shown at the foot of Settings, sent with each note
+const APP_VERSION = "15"; // also in <meta name="yumtum-version">; shown at the foot of Settings, sent with each note
 const PENDING_KEY = "yumtum-pending-v8";
 // What has to outlast the page: changes waiting to save, and a half-typed expense.
 //   Website: the browser's own storage, written at once.

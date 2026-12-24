@@ -7,15 +7,27 @@ entry. Skipped numbers (such as V13.3) were never released.
 The app was called Makan Ledger until V13. V1 to V12.6 ran as a private page inside the Claude app.
 Some versions have longer notes in [`docs/archive/`](docs/archive/).
 
-## Next: V15, iOS and Android apps (not released)
+## Next: V15.1, opening offline (planned)
 
-**YumTum as iOS and Android apps, from this same code, wrapped with Capacitor.** They're built and tested on emulators with sample
-data. Google sign-in in the apps is set up, reaches Google's screen,
-but not yet tried with a real account.
+Opening the ledger with no connection, on the website and in the apps. Today a phone needs a connection to open YumTum; changes made after that wait
+on the phone until they can be saved.
 
-1. Protect entries that haven't synced yet, so the phone can't clear them. Done in V14.4, where the browser allows it.
-2. Fix and test the web app on Android, starting with the Back button and the keyboard. Done in V14.5.
-3. Build the two app projects and test them on emulators. Done. Real phones, and opening the ledger offline, come before a release.
+## V15 (24 Dec 2026): iOS and Android apps, from the same code
+
+**YumTum now also builds as an iOS app and an Android app, from the same code as the website.** The apps are built and tested on emulators with sample
+data, and aren't released. Signing in with Google in the apps is set up, but not yet tried with a real account.
+
+On the website:
+- The keyboard's Enter or Done no longer saves an expense by itself in the middle of a word. This happened in an old Chrome on Android.
+- With a physical keyboard connected to a phone, Save goes back to the foot of the form after you type.
+- Changes waiting to be saved are never written over if they can't be read: they're set aside, you're told, and YumTum tries again.
+- A share under 1% says "<1%" instead of 0%, amounts over $10,000 show one "~", and a note about blocked dates wraps instead of shrinking.
+- On iOS, opened from the Home Screen, the Log should no longer show through behind the keyboard.
+- The demo links to the code, and says who made it.
+
+In the apps:
+- "Added" appears once the entry is safely on the phone, and waiting changes are kept where the phone doesn't clear them.
+- Text follows the phone's own size, up to twice as large.
 
 ## V14.6 (24 Dec 2026): a half-typed expense comes back
 

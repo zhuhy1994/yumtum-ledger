@@ -108,12 +108,12 @@ membership is checked with the server before anything shows.
 
 ## V15 plan (23 Dec 2026)
 
-Branch `feature/v15-apps`, on GitHub since 24 Dec. The apps are in `native/` (see its README): built and tested on emulators with sample data, not released.
+On `main` since V15 (24 Dec). The apps are in `native/` (see its README): built and tested on emulators with sample data, not released.
 
 ### Done: the shell
 Both apps open the welcome page, the demo and, on the tests' stand-in, the ledger. Android's Back, the keyboard and the space under the clock work.
 
-### Next: opening offline (1b)
+### Next, in V15.1: opening offline (1b)
 | Part | How |
 |---|---|
 | **The last copy** | Each time the server sends a document, the phone keeps it, with the time and the member's id and names. |
