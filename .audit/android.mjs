@@ -68,7 +68,7 @@ const SETTINGS = {
     user_setup_complete: 1,
   },
 };
-const CHROME = "com.android.chrome", APP = "app.web.yumtumledger", KEYBOARD = "com.google.android.inputmethod.latin";
+const CHROME = "com.android.chrome", APP = "io.github.zhuhy1994.yumtum", KEYBOARD = "com.google.android.inputmethod.latin";
 let FRONT = CHROME; // what the tests run in: Chrome, or YumTum's own app (--app, V15)
 function quiet() {
   for (const [space, all] of Object.entries(SETTINGS)) for (const [k, v] of Object.entries(all)) adb("shell", "settings", "put", space, k, String(v));

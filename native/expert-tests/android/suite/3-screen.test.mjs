@@ -75,6 +75,7 @@ check("11", "Nothing to tap or read sits under the status bar, the camera or the
   const wrong = [];
   for (const mode of ["gestural", "threebutton"]) for (const turned of [false, true]) {
     await phone.setNavMode(mode);
+    await app.ready(); // (24 Dec 2026: Android 14 starts an app's screen again when this setting changes, seen in its log; Android 17 doesn't)
     await phone.rotate(turned);
     await app.wait("the page to turn", (t) => innerWidth > innerHeight === t, turned);
     const bars = await settled("the bars", () => phone.insets()), where = `${mode}, ${turned ? "on its side" : "upright"}`;

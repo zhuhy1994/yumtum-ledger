@@ -9,7 +9,7 @@ export const WORK = path.join(TESTS, ".work");
 export const ANDROID = process.env.APP_PROJECT || path.resolve(TESTS, "../../android");
 export const SDK = process.env.ANDROID_HOME || path.join(homedir(), "Library/Android/sdk");
 export const JAVA_HOME = process.env.JAVA_HOME || "/Applications/Android Studio.app/Contents/jbr/Contents/Home";
-export const PKG = "app.web.yumtumledger";
+export const PKG = "io.github.zhuhy1994.yumtum";
 export const DEBUG_APK = path.join(ANDROID, "app/build/outputs/apk/debug/app-debug.apk");
 export const RELEASE_APK = path.join(WORK, "app-release-signed.apk");
 

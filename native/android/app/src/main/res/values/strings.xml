@@ -2,6 +2,6 @@
 <resources>
     <string name="app_name">YumTum</string>
     <string name="title_activity_main">YumTum</string>
-    <string name="package_name">app.web.yumtumledger</string>
-    <string name="custom_url_scheme">app.web.yumtumledger</string>
+    <string name="package_name">io.github.zhuhy1994.yumtum</string>
+    <string name="custom_url_scheme">io.github.zhuhy1994.yumtum</string>
 </resources>

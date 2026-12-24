@@ -1,4 +1,4 @@
-package app.web.yumtumledger;
+package io.github.zhuhy1994.yumtum;
 
 import android.content.res.Configuration;
 import android.os.Bundle;
@@ -13,6 +13,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(KeepPlugin.class); // before the page starts
+        registerPlugin(SignInPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         getBridge().getWebView().setBackgroundColor(getColor(R.color.page)); // the page's own colour until it has drawn itself

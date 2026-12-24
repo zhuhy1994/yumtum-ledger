@@ -12,7 +12,10 @@ const from = (f) => { if (!existsSync(join(root, f))) stop(`${f} isn't there: ru
 // one place in the page, changed exactly once: if the website's build changes, this stops instead of making a broken app
 const swap = (page, a, b, what) => { if (page.split(a).length !== 2) stop(`the page has changed: ${what} isn't there once`); return page.replace(a, () => b); };
 const project = JSON.parse(from("firebase.config.json")).projectId, version = JSON.parse(from("node_modules/firebase/package.json")).version, cdn = `https://www.gstatic.com/firebasejs/${version}`;
-const top = `<!doctype html>\n<script>\n${readFileSync(join(here, "node_modules/@capacitor/core/dist/capacitor.js"), "utf8").replace(/\/\/# sourceMappingURL.*/, "")}\n${readFileSync(join(here, "shell.js"), "utf8")}</script>\n`;
+// Google sign-in in the real apps: the two public client ids, and the key the apps use for Firebase (the website's own key only answers the website).
+// native/google.json holds them, once the apps are registered (native/README.md). Without it, sign-in says it isn't set up. The tests' app never has it.
+const ids = !test && existsSync(join(here, "google.json")) ? JSON.parse(readFileSync(join(here, "google.json"), "utf8")) : {};
+const top = `<!doctype html>\n<script>\n${readFileSync(join(here, "node_modules/@capacitor/core/dist/capacitor.js"), "utf8").replace(/\/\/# sourceMappingURL.*/, "")}\n${readFileSync(join(here, "shell.js"), "utf8").replace("/*GOOGLE_IDS*/{}", () => JSON.stringify({ webClientId: ids.webClientId, iosClientId: ids.iosClientId }))}</script>\n`;
 
 // The tests' app starts signed in to the stand-in, on made-up spending; a test can open it with its own address instead
 const START = "web=1&now=2026-11-13&fbuser=alex&signedin=1";
@@ -25,6 +28,7 @@ window.__fbSeed = ${from(".audit/seed-rc.json").replace(/</g, "\\u003c")};</scri
 let page = (test ? from(".audit/site/index.html") : from("public/index.html")).replace(/^<!doctype html>\n/, "");
 page = swap(page, `/(^|\\.)${project}\\.(web\\.app|firebaseapp\\.com)$/.test(host)`, "true", "the check for the site's own address");
 page = swap(page, cdn, "./firebase", "the address of Google's files");
+if (ids.apiKey) page = swap(page, `"apiKey":${JSON.stringify(JSON.parse(from("firebase.config.json")).apiKey)}`, `"apiKey":${JSON.stringify(ids.apiKey)}`, "the website's Firebase key");
 rmSync(www(), { recursive: true, force: true });
 mkdirSync(www("demo"), { recursive: true }); mkdirSync(www("firebase"));
 const runTest = test ? `<script>if (/[?&]autorun/.test(location.search)) (() => { const errs = []; addEventListener("error", (e) => errs.push("uncaught: " + e.message));

@@ -81,7 +81,7 @@
   t("Z0", "× still closes the sheet", await until(() => !$("#sheet"), 1500));
   if (phone) {
     left = 0; await press(); t("Z1", "after closing with ×, one Back leaves: none is swallowed", left === 1, left);
-    t("Z2", "and Chrome was in front all along", (await phone("front")) === (window.YumTumShell ? "app.web.yumtumledger" : "com.android.chrome"), await phone("front"));
+    t("Z2", "and Chrome was in front all along", (await phone("front")) === (window.YumTumShell ? "io.github.zhuhy1994.yumtum" : "com.android.chrome"), await phone("front"));
   }
   return done();
 })();

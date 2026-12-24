@@ -18,5 +18,9 @@
   const row = $$("#splitcard .li").find((x) => /Bites/.test(x.textContent)); t("P1", "a share under 1% says so, not 0%", !!row && /<1% of F&B/.test(row.textContent) && !/\b0% of F&B/.test($("#main").textContent), row && row.textContent);
   const rep = $$("#main .rp-shares li, #main .rp-row").filter((x) => /Bites/.test(x.textContent)).map((x) => x.textContent); t("P2", "in the monthly report too", rep.length > 0 && rep.every((x) => !/(^|[^\d.])0%/.test(x)), rep);
   $("#splitcard .li[data-trend]").click(); await wait(500); const all = $("#main").textContent + $$("#main svg text").map((x) => x.textContent).join(" "), at = all.indexOf("~~"); t("M2", "nor is it doubled where a trend says what the month is on pace for", /on pace for ~\$[\d.]+k/.test(all) && at < 0, at < 0 ? "no pace" : all.slice(at - 30, at + 20));
+  // found by running the app on Android 14 (web engine 113): Enter while the keyboard still underlines a word saved the expense by itself
+  await tab("log"); $("#fab").click(); await until(() => $("#sheet")); await wait(300); set("#f-amt", "2.34");
+  for (const id of ["f-amt", "f-venue", "f-rm"]) { const f = $("#" + id); f.focus(); const go = f.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", isComposing: true, bubbles: true, cancelable: true })); t("E1 " + id, "Enter never saves by itself, not even in the middle of a word", !go && !!$("#sheet"), [go, !!$("#sheet")]); }
+  $('#sheetroot [aria-label="Close"]').click(); await wait(300); const c = $('.confirm [data-c="1"]'); if (c) c.click();
   return JSON.stringify({ total: R.length, passed: R.filter((q) => q.pass).length, failed: R.filter((q) => !q.pass) });
 })();

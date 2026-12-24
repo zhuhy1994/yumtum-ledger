@@ -4,7 +4,7 @@
   "use strict";
   const Cap = window.Capacitor;
   if (!Cap || !Cap.isNativePlatform || !Cap.isNativePlatform()) return;
-  const App = Cap.registerPlugin("App"), Files = Cap.registerPlugin("Keep"), platform = Cap.getPlatform(), inDemo = /\/demo\//.test(location.pathname);
+  const App = Cap.registerPlugin("App"), Files = Cap.registerPlugin("Keep"), SignIn = Cap.registerPlugin("SignIn"), platform = Cap.getPlatform(), inDemo = /\/demo\//.test(location.pathname);
   let hold = 0; // a second swipe right after one that closed something is an accident: until then it does nothing
   const backs = []; // who may answer Back, newest first; each says true if it closed something
   // What must outlast the page, in files of the app's own (KeepPlugin.java, KeepPlugin.swift). They're read once, when the page starts
@@ -20,9 +20,10 @@
   keep.ready = Files.all().then((r) => { Object.entries(r.values || {}).forEach(([k, v]) => { if (!(k in kept)) kept[k] = v; }); }, () => { keep.failed = true; });
   const leaveDemo = () => { location.href = "../index.html"; };
   window.YumTumShell = { platform, keep, onBack: (f) => backs.unshift(f), leaveDemo,
-    // Google refuses to show its sign-in page inside an app, so the phone's own Google sign-in gives a token instead.
-    // Not set up yet: it needs the two apps registered in the Firebase project (native/README.md)
-    googleToken: async () => { throw { code: "not-set-up" }; } };
+    // Google refuses to show its sign-in page inside an app, so the phone's own Google sign-in gives a token instead (SignInPlugin). The ids come from
+    // native/google.json, once the two apps are registered in the Firebase project (native/README.md); until then it says "not-set-up"
+    googleToken: async () => (await SignIn.google(/*GOOGLE_IDS*/{})).idToken,
+    signedOut: () => SignIn.forget().catch(() => {}) };
   // iOS app: the page follows the phone's text size (Settings > Display & Brightness, or Accessibility), from as designed up to twice as large.
   // Apple's own body text says how large that is: 17 px as standard. (Android's web view enlarges the page's text by itself.)
   if (platform === "ios") {

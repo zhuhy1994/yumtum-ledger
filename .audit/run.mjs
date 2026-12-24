@@ -333,7 +333,7 @@ if (args.includes("--webkit")) {
 // V15: --app-ios runs suites inside the iPhone app on the booted simulator: the suite is put beside the app's page, and its
 // result comes back through the app's console. No real touches there, as with --webkit.
 if (args.includes("--app-ios")) {
-  const { execFileSync } = await import("node:child_process"), ID = "app.web.yumtumledger", sim = (...a) => execFileSync("xcrun", ["simctl", ...a], { encoding: "utf8" }).trim();
+  const { execFileSync } = await import("node:child_process"), ID = "io.github.zhuhy1994.yumtum", sim = (...a) => execFileSync("xcrun", ["simctl", ...a], { encoding: "utf8" }).trim();
   sim("install", "booted", join(ROOT, "native/ios/DerivedData/Build/Products/Debug-iphonesimulator/App.app"));
   const names = picked, www = join(sim("get_app_container", "booted", ID), "public"); let bad = 0;
   for (const n of names.length ? names : ON_APP.filter((x) => !SUITES[x].phone && !SUITES[x].keys)) {

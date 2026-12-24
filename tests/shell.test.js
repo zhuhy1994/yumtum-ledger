@@ -47,9 +47,9 @@
     await phone("back"); t("D1", "Back closes the sheet", await until(() => !$("#sheet")), !!$("#sheet"));
     await wait(700); $('[data-tab="settings"]').click(); await wait(300);
     await phone("back"); await wait(900); // put away, not closed: the page goes on running, so it can say so itself
-    const front = await phone("front"); t("D2", "with nothing open, Back puts the app away", front && front !== "app.web.yumtumledger", front);
+    const front = await phone("front"); t("D2", "with nothing open, Back puts the app away", front && front !== "io.github.zhuhy1994.yumtum", front);
     await phone("stay"); await wait(600);
-    t("D3", "opening it again shows the same screen: it wasn't closed", (await phone("front")) === "app.web.yumtumledger" && $('[data-tab="settings"]').matches('[aria-current="page"],[aria-selected="true"],.on') && !!document.querySelector("#main"), [await phone("front"), $('[data-tab="settings"]').outerHTML.slice(0, 120)]);
+    t("D3", "opening it again shows the same screen: it wasn't closed", (await phone("front")) === "io.github.zhuhy1994.yumtum" && $('[data-tab="settings"]').matches('[aria-current="page"],[aria-selected="true"],.on') && !!document.querySelector("#main"), [await phone("front"), $('[data-tab="settings"]').outerHTML.slice(0, 120)]);
   } else { const x = $("#sheet [data-act='close'], #sheet .x, #sheet .close"); if (x) x.click(); await until(() => !$("#sheet"), 1500); }
 
   // V15 (written before the code): waiting changes and a half-typed expense are in the app's own files, not in the page's storage, which reaches

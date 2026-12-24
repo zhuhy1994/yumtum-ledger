@@ -27,6 +27,7 @@ With the tests' app built, in the repo:
 `shell` (`tests/shell.test.js`) covers what only the apps can get wrong. The other suites are the website's own.
 
 ## Not there yet
-- **Google sign-in.** Google doesn't allow its sign-in page inside an app, so it needs the phone's own sign-in, and both apps registered in the Firebase project.
+- **Google sign-in: written, not set up, never tried with an account.** The phone shows its own sign-in and gives a token to Firebase (`SignInPlugin`). It needs both apps registered in the Firebase project,
+  then `native/google.json` (not in git): `{ "webClientId": "…", "iosClientId": "…", "apiKey": "…" }`. All three are public ids; the rules decide who gets in.
 - **Opening the ledger offline.** The app opens; the ledger doesn't yet. See `docs/native-app-plan.md`.
 - Never commit `www/`, `google-services.json` or `GoogleService-Info.plist`. They're in `.gitignore`.

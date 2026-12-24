@@ -5184,11 +5184,14 @@ document.addEventListener("focusout", (ev) => {
 });
 document.addEventListener("focusin", (ev) => { if (ev.target.id === "f-venue" && sheet) paintSuggest(); else if (ev.target.id === "f-name" && sheet) paintNameSuggest(); });
 document.addEventListener("keydown", (ev) => {
-  if (ev.key !== "Enter" || ev.isComposing) return;
-  const t = ev.target;
-  if (t.id === "f-venue" || t.id === "f-name" || t.id === "f-rm" || t.id === "f-amt") { ev.preventDefault(); t.blur(); }
-  else if (t.id === "sq" || t.id === "rvg-q" || (t.matches && t.matches(ASK_FIELDS))) { ev.preventDefault(); t.blur(); }
-  else if (t.id === "rvg-newname") { ev.preventDefault(); rvCreate(); }
+  if (ev.key !== "Enter") return;
+  const t = ev.target, field = ["f-venue", "f-name", "f-rm", "f-amt", "sq", "rvg-q"].includes(t.id) || (t.matches && t.matches(ASK_FIELDS)), create = t.id === "rvg-newname";
+  if (!field && !create) return;
+  ev.preventDefault(); // V15: always, or an older Android web engine (113, on Android 14) saves the form in the middle of a word
+  // A word being put together: Enter picks it, and the field stays (Chinese or Japanese typing). Android: every word is "being put together"
+  // while it's underlined, so there Enter means done, as elsewhere
+  if (ev.isComposing && !ANDROID) return;
+  if (create) rvCreate(); else t.blur();
 });
 // A type, category, voucher or person always has a name: left blank, the field goes back to the one it had.
 const nameSlot = (ds) => ("ftName" in ds ? S.settings.fnbTypes[+ds.ftName] : "catName" in ds ? S.settings.categories[+ds.catName] : "vName" in ds ? S.settings.vouchers[+ds.vName] : "pName" in ds ? S.settings.people[+ds.pName] : null);

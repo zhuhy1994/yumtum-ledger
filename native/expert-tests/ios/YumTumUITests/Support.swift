@@ -15,7 +15,7 @@ enum Page: String {
 
 @MainActor
 class YumTumTest: XCTestCase {
-    let app = XCUIApplication(bundleIdentifier: "app.web.yumtumledger")
+    let app = XCUIApplication(bundleIdentifier: "io.github.zhuhy1994.yumtum")
     private var appearanceBefore = XCUIDevice.Appearance.unspecified
     private var folder = URL(fileURLWithPath: "/")
 

@@ -47,7 +47,13 @@ This page says what became of each finding. The tests are in `native/expert-test
 - **They had:** the phone closing or crashing the app, a slow phone, real touches on iOS's own keyboard, the largest text, and tests that ask "is anything covering this?".
 - **We have:** the website itself, in Chrome and Safari; widths from 320 to 440; two phones saving at once; backup and restore; the figures, worked out a second way; and the security rules.
 - **Taken into ours:** the covered check, the slow phone, the phone on its side, and the slower double tap.
+- **Changed in theirs, and why:** their iOS set also clears the app's own files before each test, since waiting changes are kept there now. Android 11 waits until the app is ready after the navigation style changes, because Android 14 starts the screen again.
 - **Wrong or unsteady in theirs:** one Android helper relied on the keyboard bug, and is corrected. Android 17 now expects the owner's decision. iOS D4 was a real race, not a bad test.
 
+## Found by running the app on Android 14 (24 Dec)
+| Finding | Website? | What was done | Tests |
+|---|---|---|---|
+| Enter in the middle of a word saves the expense by itself (web engine 113) | **Yes, in an old Chrome:** V14.6 in Chrome 113 on Android 14 saves on Enter and on the keyboard's own Done key. Chrome 145 doesn't | Enter in a box never saves by itself: it puts the keyboard away | `v15 E1`; Android 01, 05, 14a to 14d, 15 |
+
 ## Not covered by anyone yet
-A small iPhone, Android 14 and older web views in the app, and anything that needs a real phone.
+Android 15 and 16, and anything that needs a real phone. Google sign-in has never been tried with a real account.

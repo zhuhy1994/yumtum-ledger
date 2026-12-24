@@ -13,7 +13,7 @@ set -u
 here=${0:A:h}
 APP_PROJECT=${APP_PROJECT:-$here/../../ios/App/App.xcodeproj}
 WORK=${WORK:-$here/build}; mkdir -p $WORK; WORK=${WORK:A}
-BUNDLE=app.web.yumtumledger
+BUNDLE=io.github.zhuhy1994.yumtum
 
 sim=${SIM:-booted}
 id=$(xcrun simctl list devices booted | grep -F "${${sim:#booted}:-(}" | grep -oE '[0-9A-F]{8}-([0-9A-F]{4}-){3}[0-9A-F]{12}' | head -1)

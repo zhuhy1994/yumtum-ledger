@@ -1,5 +1,5 @@
 {
-  "appId": "app.web.yumtumledger",
+  "appId": "io.github.zhuhy1994.yumtum",
   "appName": "YumTum",
   "webDir": "www",
   "android": {

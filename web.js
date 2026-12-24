@@ -214,7 +214,7 @@
     auth = SHELL ? fb.auth.initializeAuth(app, { persistence: fb.auth.indexedDBLocalPersistence }) : fb.auth.getAuth(app);
     fdb = fb.firestore.initializeFirestore(app, { ignoreUndefinedProperties: true });
     // from the ledger: start clean (reload); from the private screen: straight back to the gate
-    W.signOut = async () => { remember(false); try { await fb.auth.signOut(auth); } catch (e) {} if (entered) location.reload(); else show("out"); };
+    W.signOut = async () => { remember(false); if (SHELL && SHELL.signedOut) await SHELL.signedOut(); try { await fb.auth.signOut(auth); } catch (e) {} if (entered) location.reload(); else show("out"); };
     if (!SHELL) try { await fb.auth.getRedirectResult(auth); } catch (e) { if (!entered) show("failed", e.code); }
     fb.auth.onAuthStateChanged(auth, (u) => { if (entered) { if (!W.demo && (!u || u.email !== W.email)) location.reload(); return; } if (u) check(u); else { remember(false); show("out"); } });
   }

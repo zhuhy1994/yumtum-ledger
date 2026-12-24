@@ -32,6 +32,7 @@ native/www/
 native/ios/App/App/public/
 native/android/app/src/main/assets/public/
 native/**/google-services.json
+native/google.json
 native/expert-tests/ios/build/
 native/expert-tests/android/.work/
 native/**/GoogleService-Info.plist

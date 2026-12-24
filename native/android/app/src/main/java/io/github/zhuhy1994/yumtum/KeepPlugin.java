@@ -1,4 +1,4 @@
-package app.web.yumtumledger;
+package io.github.zhuhy1994.yumtum;
 
 import android.util.AtomicFile;
 import com.getcapacitor.JSObject;

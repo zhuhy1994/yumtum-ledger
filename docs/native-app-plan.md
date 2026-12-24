@@ -129,7 +129,7 @@ Both apps open the welcome page, the demo and, on the tests' stand-in, the ledge
 ### Risks
 - **Google sign-in** needs the owner to register both apps in the Firebase project. The code is ready for a token from the phone; nothing has signed in for real yet.
 - **The web key** only works from the site's addresses, so the apps need a key of their own.
-- **The app's id**, `app.web.yumtumledger`, can change freely until it's registered. After that it's permanent.
+- **The app's id** is `io.github.zhuhy1994.yumtum` on both phones (the owner, 24 Dec: "io.github one"). It isn't registered yet. Once it is, changing it means registering again.
 - **iPhone:** a free install stops after 7 days and has to be put on again from the Mac.
 - **Phone backups:** Android's are off for the app, so an old waiting list can't come back on a new phone and be sent again. iPhone's need a small piece of code.
 - **Website and app on one phone** are two devices to the ledger, each with its own waiting entries.
