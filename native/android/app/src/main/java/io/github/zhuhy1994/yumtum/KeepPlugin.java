@@ -1,6 +1,7 @@
 package io.github.zhuhy1994.yumtum;
 
 import android.util.AtomicFile;
+import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -36,20 +37,24 @@ public class KeepPlugin extends Plugin {
         return new AtomicFile(new File(folder(), key));
     }
 
-    /** Everything kept, as { values: { key: text } }. The page asks once, before it starts. */
+    /** Everything kept, as { values: { key: text }, unreadable: [key] }. The page asks before it starts. */
     @PluginMethod
     public void all(PluginCall call) {
         JSObject values = new JSObject();
+        JSArray unreadable = new JSArray();
         File[] files = folder().listFiles((dir, name) -> name.matches("[a-z0-9-]+"));
-        for (File f : files == null ? new File[0] : files) {
+        if (files == null) {
+            call.reject("couldn't read the folder");
+            return;
+        }
+        for (File f : files) {
             try {
                 values.put(f.getName(), new String(new AtomicFile(f).readFully(), StandardCharsets.UTF_8));
             } catch (IOException e) {
-                call.reject("couldn't read " + f.getName(), e);
-                return;
+                unreadable.put(f.getName()); // said, never skipped: the page must not take it for an empty list
             }
         }
-        call.resolve(new JSObject().put("values", values));
+        call.resolve(new JSObject().put("values", values).put("unreadable", unreadable));
     }
 
     /** Answers once the text is on the phone, not before. */
@@ -69,6 +74,19 @@ public class KeepPlugin extends Plugin {
             if (out != null) f.failWrite(out);
             call.reject("couldn't write", e);
         }
+    }
+
+    /** Moves a file that couldn't be read to another name, as it is. Never over another file. */
+    @PluginMethod
+    public void aside(PluginCall call) {
+        String key = call.getString("key", ""), to = call.getString("to", "");
+        if (!key.matches("[a-z0-9-]+") || !to.matches("[a-z0-9-]+")) {
+            call.reject("not a key: " + key + ", " + to);
+            return;
+        }
+        File from = new File(folder(), key), there = new File(folder(), to);
+        if (!from.exists() || (!there.exists() && from.renameTo(there))) call.resolve();
+        else call.reject("couldn't set it aside");
     }
 
     @PluginMethod

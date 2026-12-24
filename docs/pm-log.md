@@ -449,3 +449,5 @@ No spending data in this file: no amounts, places or entries from the real ledge
 - **iOS D4, 20 times: 13 of 20, then 20 of 20.** Not midnight and not the app: the test tapped + while iOS was still zooming the app open. The builder had called it proof of the midnight fix after 3 runs, which was too few. The notes are corrected.
 - **Pictures:** `design/pictures/change.png` is retaken with the <1% shares. The one with the keyboard up is still to do: the simulator keeps its keyboard hidden.
 - **Waiting for the owner:** registering the two apps in Firebase, and the last line of the demo's credit ("Code and licence on GitHub", or "Licence").
+- **The PM's round 2, after the tech-lead's second review** (branch only; no push without the PM's word): waiting changes that can't be read are never written over; the kill test 20 of 20; sign-in's messages, keep rules and key.
+  What was done and how it was tested is in `docs/v15-expert-tests.md`. The owner registers the apps only after this.

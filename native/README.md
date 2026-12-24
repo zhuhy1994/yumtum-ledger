@@ -25,9 +25,14 @@ With the tests' app built, in the repo:
 - **iPhone:** `node .audit/run.mjs --app-ios [suites]`, on the booted simulator. No real touches there, so the keyboard is checked by eye.
 
 `shell` (`tests/shell.test.js`) covers what only the apps can get wrong. The other suites are the website's own.
+- **On the Mac:** `node .audit/run.mjs apps` runs the apps' page with a pretend phone (`.audit/fake-native.js`): files that can't be read or written, lost answers, and every way sign-in can fail.
+- **The apps' files, for real:** `node native/device-tests/files.mjs` (Android emulator) and `files-ios.mjs` (iOS Simulator).
+- **The release build:** `node native/check-release.mjs`, after `./gradlew assembleRelease`.
 
 ## Not there yet
 - **Google sign-in: written, not set up, never tried with an account.** The phone shows its own sign-in and gives a token to Firebase (`SignInPlugin`). It needs both apps registered in the Firebase project,
   then `native/google.json` (not in git): `{ "webClientId": "…", "iosClientId": "…", "apiKey": "…" }`. All three are public ids; the rules decide who gets in.
+- **The apps' Firebase key.** The website's key only answers the website: it refuses the Android app (`https://localhost`) and the iOS app, which sends no address (tried 24 Dec). A key restricted to an Android or iOS *app*
+  won't work either: Firebase's web code doesn't send the app's name or certificate. So the apps use the key Firebase makes when an app is registered, limited to Firebase's APIs and with no app restriction.
 - **Opening the ledger offline.** The app opens; the ledger doesn't yet. See `docs/native-app-plan.md`.
 - Never commit `www/`, `google-services.json` or `GoogleService-Info.plist`. They're in `.gitignore`.

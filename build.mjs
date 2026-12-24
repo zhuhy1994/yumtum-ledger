@@ -62,6 +62,8 @@ writeFileSync(join(here, "index.html"), built);
 writeFileSync(join(here, ".audit", "index-db.html"), "<!doctype html>\n<script>\n" + read(".audit/fake-db.js") + "</script>\n" + built);
 // the web test page: the Firebase stand-in (.audit/fb-mock.js) first, then the page as Firebase Hosting serves it
 writeFileSync(join(here, ".audit", "index-web.html"), "<!doctype html>\n<script>\n" + read(".audit/fb-mock.js") + "</script>\n" + built.replace(web, () => webTest));
+// the apps' page with a pretend phone (.audit/fake-native.js) in front of the real native/shell.js, for what only the apps do (V15)
+if (existsSync(join(here, "native", "shell.js"))) writeFileSync(join(here, ".audit", "index-app.html"), "<!doctype html>\n<script>\n" + read(".audit/fake-native.js") + read("native/shell.js") + "</script>\n<script>\n" + read(".audit/fb-mock.js") + "</script>\n" + built.replace(web, () => webTest));
 if (/__fbMock/.test(built)) { console.log("the site build contains the test hook"); process.exit(1); }
 // the copy for the Claude app once YumTum lives on Firebase (V13): closed, pointing to the web address
 const moved = built.replace("/*MOVED*/null", () => JSON.stringify(`https://${PROJECT}.web.app`));

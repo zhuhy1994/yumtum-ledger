@@ -88,9 +88,11 @@
       private: `<p>This YumTum is private.<br><span class="gwho">${esc(info)}</span> is not an authorised account.</p><div class="gbtns">${tryBtn(true)}${shotsB}${codeA}<button type="button" class="btn" data-g="signout">Sign out</button></div>`,
       offline: `<p>Can't connect right now.<br>Check your connection and try again.</p><div class="gbtns"><button type="button" class="btn primary" data-g="retry">Try again</button>${tryA}</div>`,
       failed: `<p>Can't connect right now.<br>Check your connection and try again.</p><div class="gbtns"><button type="button" class="btn primary" data-g="signin">Try again</button>${tryA}</div>`,
+      noaccount: `<p>There's no Google account on this phone yet.<br>Add one in the phone's settings, then try again.</p><div class="gbtns"><button type="button" class="btn primary" data-g="signin">Try again</button>${tryA}</div>`, // Apps
+      unfinished: `<p>Sign-in didn't finish.<br>Please try again.</p><div class="gbtns"><button type="button" class="btn primary" data-g="signin">Try again</button>${tryA}</div>`, // Apps: not the connection, as far as the phone says
       unready: `<p>Sign-in isn't set up in this app yet.</p><div class="gbtns">${tryBtn(true)}${shotsB}</div>`, // Apps: until they're registered with Google
     }[state];
-    if (state === "failed" && info) console.info("[yumtum] sign-in didn't finish: " + info);
+    if (/failed|unfinished|unready/.test(state) && info) console.info("[yumtum] sign-in didn't finish: " + info);
     const foot = state === "checking" ? "" : `<footer class="gfoot"><hr><p class="c">© 2026 Huaying</p><p>YumTum is licensed under the PolyForm Noncommercial License 1.0.0. You may use, change and share it for noncommercial purposes. Any other use needs the owner's permission.</p></footer>`;
     gate.innerHTML = `<div class="gcard">${head}${body}</div>${foot}`;
     gate.hidden = false; lock(true);
@@ -236,7 +238,10 @@
   async function signIn() {
     if (SHELL) { // Apps: the phone's own Google sign-in gives a token, and Firebase takes it from there. Google blocks its page inside apps
       try { await fb.auth.signInWithCredential(auth, fb.auth.GoogleAuthProvider.credential(await SHELL.googleToken())); }
-      catch (e) { const c = String((e && e.code) || ""); if (c === "cancelled") show("out"); else show(c === "not-set-up" ? "unready" : "failed", c.replace(/^auth\//, "")); }
+      catch (e) { // the phone's reasons come from native/shell.js, Firebase's start with auth/. The connection is blamed only when it's to blame
+        const c = String((e && e.code) || ""), setup = /not-set-up|api-key|referer|requests-from|configuration-not-found|operation-not-allowed|invalid-oauth/.test(c), net = c === "offline" || /network-request-failed/.test(c) || navigator.onLine === false;
+        show(c === "cancelled" ? "out" : c === "no-account" ? "noaccount" : setup ? "unready" : net ? "failed" : "unfinished", c.replace(/^auth\//, ""));
+      }
       return;
     }
     const p = new fb.auth.GoogleAuthProvider(); p.setCustomParameters({ prompt: "select_account" });

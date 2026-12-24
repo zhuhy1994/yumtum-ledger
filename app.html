@@ -1039,14 +1039,15 @@ const PENDING_KEY = "yumtum-pending-v8";
 //   Website: the browser's own storage, written at once.
 //   Apps (V15): a file of the app's own (native/shell.js). Inside an app the page's storage reaches the phone up to a second late, and the
 //   phone may clear it when it's short of space. The file is read once, before the ledger opens (Store.init). Writing it takes a moment, so
-//   Kept.busy is the promise of the last write until it's done, and "Added" waits for that (toast). The demo keeps to the page's storage.
+//   Kept.busy is a promise while any write is under way, and "Added" waits for that (toast). The demo keeps to the page's storage.
 const Kept = {
   busy: null,
   app: () => (APP && window.YumTumWeb && !YumTumWeb.demo ? APP.keep : null), // the ledger's page only: the demo has no YumTumWeb, and must never see these files
   get(k) { const a = this.app(); return a ? a.get(k) : localStorage.getItem(k); },
   set(k, v) { const a = this.app(); return a ? this.wait(a.set(k, v)) : localStorage.setItem(k, v); }, // website: throws if there's no room
   remove(k) { const a = this.app(); return a ? this.wait(a.remove(k)) : localStorage.removeItem(k); },
-  wait(p) { const mine = (this.busy = p.catch(() => {}).then(() => { if (this.busy === mine) this.busy = null; })); return p; },
+  keys() { const a = this.app(); try { return a ? a.keys() : Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i)); } catch (e) { return []; } },
+  wait(p) { const mine = (this.busy = Promise.all([this.busy, p.catch(() => {})]).then(() => { if (this.busy === mine) this.busy = null; })); return p; }, // every write still under way, not only the newest
 };
 const SAVE_SHOW_AFTER = 2; // failed saves in a row before the pill says so
 // A short trace of week moves and save errors, kept in the ledger's own db (diag/weekmove) so a failure on a phone can be read.
@@ -1072,7 +1073,7 @@ const Store = {
     try { const user = await window.claude.use("user"); ME = user ? await user.id() : null; Store.user = user; } catch (e) { ME = null; }
     if (Kept.app()) await Kept.app().ready; // Apps: what was kept has been read
     try { this.reviving = new Set(JSON.parse(Kept.get("yumtum-reviving") || "[]")); } catch (e) {}
-    try { this.ops = JSON.parse(Kept.get(PENDING_KEY) || "{}") || {}; } catch (e) { this.ops = {}; }
+    this.loadOps();
     if (window.YumTumWeb && YumTumWeb.demo) this.ops = {}; // the demo starts clean, whatever this browser holds
     setSync();
     this.askKeep();
@@ -1089,6 +1090,25 @@ const Store = {
       renderSettings(); }), 2500);
     this.kick();
   },
+  // V15: what was waiting to be saved, as it was left. A list that can't be read, or makes no sense, is never written over: it's set aside as it is
+  // (…-unread-…; an unreadable file by native/shell.js), the person is told, and it's tried again at every start. Its changes are older than
+  // the list's own, so they go in underneath.
+  loadOps() {
+    const app = Kept.app(), ASIDE = PENDING_KEY + "-unread-", list = (text) => { const o = JSON.parse(text || "{}"); if (!o || typeof o !== "object" || Array.isArray(o)) throw new Error("not a list"); return o; };
+    let fresh = !!app && (app.failed || app.unread.includes(PENDING_KEY)), text = null;
+    try { text = Kept.get(PENDING_KEY); this.ops = list(text); }
+    catch (e) {
+      this.ops = {}; fresh = true;
+      try { const p = Kept.set(ASIDE + Date.now().toString(36), text); if (p) p.catch(() => { this.hold = true; }); } catch (e2) { this.hold = true; } // no room for a copy: then nothing is written over it
+    }
+    const back = []; let still = !!app && (app.still || []).some((k) => k.startsWith(ASIDE));
+    Kept.keys().filter((k) => k.startsWith(ASIDE)).forEach((k) => {
+      try { Object.entries(list(Kept.get(k))).forEach(([path, old]) => { this.ops[path] = this.ops[path] ? (path === "config/settings" ? Core.mergeSettingsOps : Core.mergeOps)(old, this.ops[path]) : old; }); back.push(k); } catch (e) { still = true; }
+    });
+    if (back.length) { this.persist(); const gone = () => { if (!this.unkept) back.forEach((k) => { try { const p = Kept.remove(k); if (p) p.catch(() => {}); } catch (e) {} }); }; if (Kept.busy) Kept.busy.then(gone); else gone(); }
+    this.unread = fresh || still;
+    if (fresh) { Diag.add("queue-unread", { app: !!app, folder: !!app && app.failed }); setTimeout(() => toast("Some changes waiting on this phone couldn’t be read. They’re kept, and YumTum will try again next time."), 600); }
+  },
   // V14.4: a browser may clear a site's storage when the phone runs short of space, and with it changes still waiting to save.
   // A member's app asks for it to be protected (no question is shown on iOS or in Chrome); Settings says the answer.
   // Apps: waiting changes are in a file of the app's own, which the phone doesn't clear, so there's nothing to ask.
@@ -1098,7 +1118,7 @@ const Store = {
     try { this.kept = (await navigator.storage.persisted()) || (await navigator.storage.persist()); } catch (e) { return; }
     const el = $("#keepline"); if (el) el.textContent = this.keepLine();
   },
-  keepLine() { return this.kept === undefined ? "" : `Changes waiting to save: ${this.kept ? "protected on this phone" : "not protected. Wait for “Synced” before closing."}`; },
+  keepLine() { return this.unread ? "Some changes made on this phone couldn’t be read. They’re kept here, and tried again each time YumTum opens." : this.kept === undefined ? "" : `Changes waiting to save: ${this.kept ? "protected on this phone" : "not protected. Wait for “Synced” before closing."}`; },
   subscribe(which) {
     const on = (name, start) => { if (!which || which === name) { const old = this.subs[name]; if (old && old.off) try { old.off(); } catch (e) {} this.subs[name] = { dead: false }; this.subs[name].off = start(); } };
     on("months", () => this.db.collection("months").onSnapshot((snap) => this.onMonths(snap), (e) => this.subError("months", e)));
@@ -1190,7 +1210,13 @@ const Store = {
     const bad = (e) => { if (!this.unkept) Diag.add("queue-not-kept", { name: String((e && e.name) || "") }); this.unkept = true;
       if (!this.pending()) { this.unkeptSay = false; try { const p = Kept.remove(PENDING_KEY); if (p) p.catch(() => {}); } catch (e2) {} } }; // all saved: leave no old queue to send again
     const good = () => { this.unkept = this.unkeptSay = false; };
-    try { const p = Kept.set(PENDING_KEY, JSON.stringify(this.ops)); if (p) p.then(good, (e) => { bad(e); if (this.unkept) this.warnUnkept(1500); setSync(); }); else good(); } catch (e) { bad(e); }
+    const failed = (e) => { bad(e); if (this.unkept) this.warnUnkept(1500); setSync(); };
+    try {
+      if (this.hold) throw Object.assign(new Error("the old list couldn't be set aside"), { name: "Unread" });
+      const p = Kept.set(PENDING_KEY, JSON.stringify(this.ops)); if (!p) { good(); return; }
+      let over = false; p.then(() => { over = true; good(); setSync(); }, (e) => { over = true; failed(e); });
+      setTimeout(() => { if (!over) failed({ name: "NoAnswer" }); }, 4000); // Apps: no answer isn't a yes. It's asked again meanwhile (native/shell.js)
+    } catch (e) { bad(e); }
   },
   // V14.4: the queue isn't on the phone (no room, or storage is off), so closing the app would lose it. A save that lands
   // within a moment needs no warning; after that the pill says it, and a message, which never takes an Undo away.

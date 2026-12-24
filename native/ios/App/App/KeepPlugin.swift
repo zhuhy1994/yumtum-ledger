@@ -13,6 +13,7 @@ class KeepPlugin: CAPPlugin, CAPBridgedPlugin {
     let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "all", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "set", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "aside", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "remove", returnType: CAPPluginReturnPromise)
     ]
 
@@ -37,14 +38,15 @@ class KeepPlugin: CAPPlugin, CAPBridgedPlugin {
         return try folder().appendingPathComponent(key)
     }
 
-    /// Everything kept, as { values: { key: text } }. The page asks once, before it starts.
+    /// Everything kept, as { values: { key: text }, unreadable: [key] }. The page asks before it starts.
     @objc func all(_ call: CAPPluginCall) {
         do {
-            var values: [String: String] = [:]
+            var values: [String: String] = [:], unreadable: [String] = []
             for url in try FileManager.default.contentsOfDirectory(at: folder(), includingPropertiesForKeys: nil, options: .skipsHiddenFiles) {
-                values[url.lastPathComponent] = try String(contentsOf: url, encoding: .utf8)
+                // said, never skipped: the page must not take it for an empty list
+                if let text = try? String(contentsOf: url, encoding: .utf8) { values[url.lastPathComponent] = text } else { unreadable.append(url.lastPathComponent) }
             }
-            call.resolve(["values": values])
+            call.resolve(["values": values, "unreadable": unreadable])
         } catch {
             call.reject("couldn't read", nil, error)
         }
@@ -58,6 +60,22 @@ class KeepPlugin: CAPPlugin, CAPBridgedPlugin {
             call.resolve()
         } catch {
             call.reject("couldn't write", nil, error)
+        }
+    }
+
+    /// Moves a file that couldn't be read to another name, as it is. Never over another file.
+    @objc func aside(_ call: CAPPluginCall) {
+        do {
+            let ok = "^[a-z0-9-]+$", key = call.getString("key") ?? "", to = call.getString("to") ?? ""
+            guard key.range(of: ok, options: .regularExpression) != nil, to.range(of: ok, options: .regularExpression) != nil else {
+                call.reject("not a key: \(key), \(to)")
+                return
+            }
+            let from = try folder().appendingPathComponent(key)
+            if FileManager.default.fileExists(atPath: from.path) { try FileManager.default.moveItem(at: from, to: folder().appendingPathComponent(to)) }
+            call.resolve()
+        } catch {
+            call.reject("couldn't set it aside", nil, error)
         }
     }
 

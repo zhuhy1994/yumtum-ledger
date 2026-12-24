@@ -61,6 +61,15 @@ This page says what became of each finding. The tests are in `native/expert-test
 | Android app: it sometimes stayed on "Connecting…" for good. New that day: the ledger waited for the phone's answer about kept changes, and that answer can get lost when a page opens right after another | No | What gets no answer is asked again, and a second try never writes an older value. Stuck 5 times in 45 before, 0 in 70 after | `keep`; Android 07, 14d, 22 |
 | Android app: Google's sign-in library brought along two fingerprint permissions, and a service open to Google Play services | No | All three removed: YumTum doesn't use them. To check again once sign-in is set up | Android 25 |
 
+## The tech-lead reviewer's second round (24 Dec)
+| Finding | Website? | What was done | Tests |
+|---|---|---|---|
+| Waiting changes that can't be read at the start: the app went on with an empty list and wrote over them | A damaged list, yes. A file that can't be read, no | The old list is set aside as it is, the person is told, and it's tried again at every start. If nothing can be read at all, nothing is written | `app-files`; `native/device-tests/files.mjs unread` on Android 17, `files-ios.mjs` on iOS |
+| "Added" waited only for the newest write, not for the save itself (found while testing the one above) | No | It waits for every write under way. After 1.5 s without an answer it's said anyway; after 4 s, or if the write failed, the app says to keep it open | `app-files E1` to `E3` |
+| App killed right after "Added", 20 times instead of 5 | - | 20 of 20 kept, with the app gone 62 to 200 ms after the word | `files.mjs kill 20` |
+| Sign-in blamed the connection for everything | No | It says what's wrong: not set up, no Google account, not finished, or no connection. Android's own words for a cancel were heard on Android 17 | `app-signin` |
+| The release build throws away code that's only called by name | No | Keep rules for our plugins and Google's part, and a check that looks inside the build | `native/check-release.mjs` |
+
 ## The small iPhone, with a Home button (iPhone SE, 24 Dec)
 - **30 of 32 pass.** First 25: six tests expected a big iPhone (a tall clock strip, a home bar, Remarks clear of Save), and the new simulator ignored dark mode until it was restarted, in Apple's Settings too.
 - **Open:** the keyboard's ⌄ arrow doesn't move from Amount to Name (iOS B2, 2 of 2). It does on the big iPhone. Tapping Name works. Not looked into yet.

@@ -17,19 +17,45 @@
     const go = () => { if (over) return; n++; ask().then((r) => { over = true; ok(r); }, (e) => { over = true; no(e); }); setTimeout(go, Math.min(4000, 250 * 2 ** (n - 1))); };
     go();
   });
+  const held = new Set(); // what's there couldn't be read, nor set aside: nothing is written over it
   const change = (key, value) => {
+    if (keep.failed || held.has(key)) { if (value === undefined) delete kept[key]; else kept[key] = value; const no = Promise.reject({ name: "Unread", message: "what's there couldn't be read, so it isn't written over" }); no.catch(() => {}); return no; }
     if (done[key] && kept[key] === value) return done[key]; // nothing new to write
     if (value === undefined) delete kept[key]; else kept[key] = value;
     const p = (done[key] = sure(() => (key in kept ? Files.set({ key, value: kept[key] }) : Files.remove({ key })))); p.catch(() => { if (done[key] === p) delete done[key]; });
     return p;
   };
-  const keep = { failed: false, get: (key) => (key in kept ? kept[key] : null), set: (key, value) => change(key, String(value)), remove: (key) => change(key) };
-  keep.ready = sure(() => Files.all()).then((r) => { Object.entries(r.values || {}).forEach(([k, v]) => { if (!(k in kept)) kept[k] = v; }); }, () => { keep.failed = true; });
+  const keep = { failed: false, unread: [], keys: () => Object.keys(kept), get: (key) => (key in kept ? kept[key] : null), set: (key, value) => change(key, String(value)), remove: (key) => change(key) };
+  // What can't be read is asked for twice more, and then set aside under another name, exactly as it is: the page starts a new list and never
+  // writes over the old one. `unread` names what was set aside now; one set aside earlier (…-unread-…) is read like any other, once it can be
+  const pause = (ms) => new Promise((ok) => setTimeout(ok, ms)), ASIDE = "-unread-";
+  keep.ready = (async () => {
+    let r = null;
+    for (const ms of [0, 300, 900]) { if (ms) await pause(ms); try { r = await sure(() => Files.all()); if (!(r.unreadable || []).length) break; } catch (e) { r = null; } }
+    if (!r) { keep.failed = true; return; }
+    Object.entries(r.values || {}).forEach(([k, v]) => { if (!(k in kept)) kept[k] = v; });
+    keep.still = (r.unreadable || []).filter((k) => k.includes(ASIDE)); // set aside earlier, and still unreadable
+    for (const key of (r.unreadable || []).filter((k) => !k.includes(ASIDE))) {
+      const to = key + ASIDE + Date.now().toString(36); keep.unread.push(key);
+      try { await sure(() => Files.aside({ key, to })); } catch (e) { held.add(key); }
+    }
+  })();
+  // Why Google sign-in didn't work, in one word for the page (signIn in web.js). The phones say it in their own ways, and some of them mislead:
+  //   28444, "Developer console"   Android: Google doesn't know this app. It's our setup, not the person's connection
+  //   16, "reauth failed"          Android calls it cancelled, though nobody cancelled. (A real cancel is 16 too: "Cancelled by user.")
+  // With no Google account on the phone, Android opens Google's own screen for adding one (seen on Android 17)
+  const why = (e) => {
+    const said = String((e && e.message) || ""), code = String((e && e.code) || "failed");
+    if (/28444|developer console|invalid_client|unauthorized_client/i.test(said)) return "not-set-up";
+    if (/reauth/i.test(said)) return "unfinished";
+    if (/network error|internet connection|offline|timed out|unreachable|could not connect/i.test(said)) return "offline";
+    return code === "failed" || code === "unexpected" ? "unfinished" : code;
+  };
   const leaveDemo = () => { location.href = "../index.html"; };
   window.YumTumShell = { platform, keep, onBack: (f) => backs.unshift(f), leaveDemo,
     // Google refuses to show its sign-in page inside an app, so the phone's own Google sign-in gives a token instead (SignInPlugin). The ids come from
     // native/google.json, once the two apps are registered in the Firebase project (native/README.md); until then it says "not-set-up"
-    googleToken: async () => (await SignIn.google(/*GOOGLE_IDS*/{})).idToken,
+    googleToken: async () => { try { return (await SignIn.google(/*GOOGLE_IDS*/{})).idToken; } catch (e) { throw { code: why(e) }; } },
     signedOut: () => SignIn.forget().catch(() => {}) };
   // iOS app: the page follows the phone's text size (Settings > Display & Brightness, or Accessibility), from as designed up to twice as large.
   // Apple's own body text says how large that is: 17 px as standard. (Android's web view enlarges the page's text by itself.)

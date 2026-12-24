@@ -23,6 +23,7 @@ public/
 .audit/index-web.html
 .audit/index-moved.html
 .audit/index-demo.html
+.audit/index-app.html
 .audit/site/
 .audit/oracle-results-*.json
 .audit/.times.json
