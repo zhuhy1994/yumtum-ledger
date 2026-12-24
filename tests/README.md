@@ -23,7 +23,7 @@ A change to words only runs nothing. The map from parts to areas is in `.audit/g
 
 | What | Where |
 |---|---|
-| The suites: what's checked | `tests/*.test.js`, one file each. A suite can run at several sizes |
+| The suites: what's checked | `tests/*.test.js`, one file each. A suite can run at several sizes. `tests/hunt-entries-*.js` are suites too: six bugs from the pre-launch hunt that must never come back (`regress-…`) |
 | The runner, and the list of suites with their size and data | `.audit/run.mjs` (`SUITES`) |
 | Which suites a change needs | `.audit/groups.mjs` |
 | The core logic tests, run by every build | `tests/core.test.js` |
@@ -34,6 +34,13 @@ A change to words only runs nothing. The map from parts to areas is in `.audit/g
 | The apps: their files on a phone, their release build | `native/device-tests/`, `native/check-release.mjs` |
 | The independent sets | `native/expert-tests/` |
 | What ran where for the last release | `docs/v15-where-tests-ran.md` |
+
+**Tools, not suites.** Nothing runs these for you:
+- `tests/oracle-*`: the Summary's figures worked out a second way, by code that shares nothing with ours. `node tests/oracle-run.mjs` compares the two (`oracle-scenarios.js` says on which made-up ledgers, `oracle-seeds.js`
+  makes them, `oracle-page.js` reads the page, and `oracle-coverage.js` says how many of a rule's edges a ledger reaches).
+- `.audit/insights-sim.mjs` and `insights-stress.mjs`: try a change to the Summary's rules on whole months.
+- `.audit/user.mjs`: uses the app step by step, for a reviewer who doesn't know the code. `.audit/scale.js`: ten times the entries. `.audit/probe-*.js`: measure contrast, sizes and focus; `sweep` uses the first.
+- `.audit/preview.html`, `open-sheet.html` and `frame.html`: pages to open by hand.
 
 ## The areas
 

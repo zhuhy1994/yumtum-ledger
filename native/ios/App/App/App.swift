@@ -1,3 +1,4 @@
+// iOS app: Capacitor's iOS starting point, unchanged. It opens the one screen (CapacitorView.swift) over the whole display, and passes links on.
 import SwiftUI
 import Capacitor
 

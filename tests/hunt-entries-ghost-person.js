@@ -1,3 +1,6 @@
+// Regression (pre-launch hunt): By person silently drops counted spend of a person id that is not in settings (removed on another phone, or a stale
+// entry), so the rows no longer add up to the budget's spent figure and the bars do not reach 100%. It must never come back. Runs as
+// regress-ghost-person
 (async () => {
 const F = window.__fake, $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -10,9 +13,6 @@ const settings = async (fn) => { const d = JSON.parse(JSON.stringify(F.docs["con
 const weeksDoc = async (fn) => { const d = JSON.parse(JSON.stringify(F.docs["config/weeks"])); fn(d); F.push("config/weeks", d); await wait(150); };
 const day = (ym, i) => ym + "-" + String(i).padStart(2, "0");
 await wait(800);
-// BUG: By person silently drops counted spend of a person id that is not in settings (removed on another phone, or a
-// stale entry), so the rows no longer add up to the budget's spent figure and the bars do not reach 100%.
-// Run: node .audit/run.mjs --script tests/hunt-entries-ghost-person.js --query 'seed=seed-live.json&now=2026-11-14' --w 402 --h 874
 await tab("summary", "budget");
 $("#prev").click(); await wait(150);
 const money = (s) => +String(s).replace(/[^0-9.\-]/g, "");

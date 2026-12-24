@@ -1,3 +1,5 @@
+// Regression (pre-launch hunt): a booked (future-dated) entry counts as "so far" in the trend/donut but not in the report or the on-pace dot. It must
+// never come back. Runs as regress-future-trend
 (async () => {
 const F = window.__fake, $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -10,8 +12,6 @@ const settings = async (fn) => { const d = JSON.parse(JSON.stringify(F.docs["con
 const weeksDoc = async (fn) => { const d = JSON.parse(JSON.stringify(F.docs["config/weeks"])); fn(d); F.push("config/weeks", d); await wait(150); };
 const day = (ym, i) => ym + "-" + String(i).padStart(2, "0");
 await wait(800);
-// BUG: a booked (future-dated) entry counts as "so far" in the trend/donut but not in the report or the on-pace dot.
-// Run: node .audit/run.mjs --script tests/hunt-entries-future-trend.js --query 'seed=seed-live.json&now=2026-11-14' --w 402 --h 874
 const n = [];
 for (let i = 1; i <= 8; i++) n.push(E(day("2026-11", i), 10));
 n.push(E("2026-11-25", 500, { n: "Dinner (Fancy)", t: "dinner", pl: "Fancy" }));   // booked, 11 days ahead of "today" (14 Nov)

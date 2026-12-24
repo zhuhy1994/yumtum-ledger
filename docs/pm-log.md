@@ -484,4 +484,8 @@ labels name the platform only ("iOS:", "Android:", "Website:", "Apps:"), a syste
 - Only comments changed: every changed code file was parsed before and after and compared (74 files; the one difference is a comment inside the tests' page that `native/build.mjs`
   writes). The built page and demo are the live V15 ones, comments aside. Quick set and the apps' suites: 15 of 15.
 - The nine points in the code are in the backlog (B11 to B19), each with how likely it is. B11 to B13 are for V15.1.
-- Not seen by the builder: the tech lead's review file. The sections of `native/README.md` and the list of files with a header are the builder's reading of the PM's summary.
+- Then matched to the tech lead's review, whose list the PM passed on: headers for the two Swift files Capacitor made (checked against its own template: unchanged), the six
+  regression suites and `oracle-scenarios.js`; `native/README.md` in the review's shape; plain words for "first-fit decreasing" and CloseWatcher; the tests' guide says which files are
+  tools. One change to code: `IOS_APP`, a name nothing used, is gone. Rerun after it: quick, apps and Summary suites, 27 of 27, and the page is the live one, comments and that name aside.
+- Kept to the PM's rule over the review's wording: the regression headers don't name a version. The pointer to the overview is on `app.html`'s second line, because the build insists on the
+  character set first.

@@ -1,82 +1,67 @@
 # The iOS and Android apps
 
-**Built and tested on emulators with sample data. Not released.**
+The website's own page, inside an iOS app and an Android app, in a [Capacitor](https://capacitorjs.com) shell: one page to write and test, and native code only where a page can't do the job.
 
-## What this is, and why
-YumTum is one web page. Here the same page runs inside an iOS app and an Android app, in a [Capacitor](https://capacitorjs.com) shell: a small native app
-that shows a page and lets it ask the phone for things.
+**Built and tested on emulators with sample data. Not in an app store; Google sign-in reaches Google's screen but isn't yet tried with a real account.**
 
-- **One page, not three apps.** A fix or a new feature is written once, and the website's tests check it for all three.
-- **The website doesn't notice.** Its build, tests and hosting don't use this folder.
-- **Native code only where a page can't do the job.** That turned out to be four things, below.
+Why it was built this way: [`docs/native-app-plan.md`](../docs/native-app-plan.md), the decision record. What the tests found, and what became of it: [`docs/v15-expert-tests.md`](../docs/v15-expert-tests.md), the evidence.
 
-## What the phone does for the page
+## What's the same, and what differs
+The page, its rules and its look are the same everywhere, and the website doesn't use this folder. These differ:
 
-| The page needs | Why the page can't | What does it |
+| | Website | iOS app | Android app |
+|---|---|---|---|
+| **Back** | Android: the browser tells the page (CloseWatcher). iOS has no Back | None. The demo has its own way out | The app hears it first. It closes what's open, then leaves the demo or puts the app away |
+| **Keyboard** | Lies over the page. The form follows the part that's left | The same, and see-through, so the form's colour goes on underneath | Makes the whole page shorter, so the page compares its height with before |
+| **Text size** | As designed | Follows the phone's, up to twice as large | The same |
+| **Waiting changes** | In the browser's storage | In a file of the app's own | The same |
+| **Sign-in** | Google's page | The system's sign-in window | Android's own account list |
+| **Area behind the clock** | The browser's bar is there | The page starts below it | The same |
+
+Each place in the code has a label ("iOS:", "Android:", "Apps:"). The list of labels is at "iOS and Android" in [`app.html`](../app.html).
+
+## What the apps add (native code)
+- **Keep**, files for what must outlast the page: changes waiting to save, and a half-typed expense. Inside an app, a page's own storage reaches the phone up to a second late, and may be cleared. Keep answers only once
+  the file is written, and never takes a file it can't read for an empty one. [`KeepPlugin.swift`](ios/App/App/KeepPlugin.swift), [`KeepPlugin.java`](android/app/src/main/java/io/github/zhuhy1994/yumtum/KeepPlugin.java)
+- **SignIn**, Google sign-in, because Google doesn't allow its page inside an app. The page gets a token to give to Firebase. [`SignInPlugin.swift`](ios/App/App/SignInPlugin.swift),
+  [`SignInPlugin.java`](android/app/src/main/java/io/github/zhuhy1994/yumtum/SignInPlugin.java)
+- **The Android screen** starts again if Android stops the page's process, and passes on a new text size. [`MainActivity.java`](android/app/src/main/java/io/github/zhuhy1994/yumtum/MainActivity.java). The iOS one only adds the two plugins:
+  [`CapacitorView.swift`](ios/App/App/CapacitorView.swift)
+- **Between the page and the phone:** [`shell.js`](shell.js), which the page knows as `window.YumTumShell`. It also asks again when an answer from the phone gets lost.
+
+## How it's tested
+The last full run was on 24 Dec 2026, on commit `68ace87`, on an iOS simulator and an Android 17 emulator. Everything passed. The commits since then changed words, one test's tolerance and the iOS app's name.
+
+| What | Passed | Command, in the repo |
 |---|---|---|
-| Changes waiting to save, and a half-typed expense, safely on the phone | Inside an app, a page's storage reaches the phone up to a second late, and the phone may clear it when it's short of space | `KeepPlugin.java`, `KeepPlugin.swift`: one small file each, and an answer only once it's written |
-| Google sign-in | Google doesn't allow its sign-in page inside an app | `SignInPlugin.java` (Android's own account list), `SignInPlugin.swift` (the system's sign-in window, OAuth 2.0 with PKCE) |
-| Back, on Android | It goes to the app before the page | `shell.js`: closes what's open, then leaves the demo or puts the app away |
-| The phone's text size | iOS doesn't pass it on to a page. Android only does when the page is made | `shell.js` on iOS, `MainActivity.java` on Android |
+| Our suites, inside the Android app: real taps, keyboard and Back | 13 suites | `node .audit/run.mjs --app` |
+| Our suites, inside the iOS app: no real touches | 5 suites | `node .audit/run.mjs --app-ios` |
+| Independent set for iOS, written by a tester who hadn't seen ours: real touches and keyboard | 32 of 32 | `native/expert-tests/ios/run.sh` |
+| Independent set for Android, the same way | 29 of 29 | `node native/expert-tests/android/run.mjs` |
+| The apps' own files when they can't be read | iOS 4 of 4, Android 8 of 8 | `node native/device-tests/files-ios.mjs`, `files.mjs unread` |
+| Android app closed right after "Added": is the expense still there? | 20 of 20 | `node native/device-tests/files.mjs kill 20` |
+| Android's release build still has what's only called by name | 4 of 4 | `node native/check-release.mjs`, after `./gradlew assembleRelease` |
 
-The page asks for all of it through one object, `window.YumTumShell`, made by `shell.js`. On the website it isn't there.
-
-## Where iOS and Android differ
-The whole list, and the labels that mark each place in the code, are at "iOS and Android" in [`app.html`](../app.html). The keyboard differs most: iOS lays a see-through keyboard over
-the page, while Android makes the whole page shorter.
-
-## Problems the tests found, and what fixed them
-
-| What happened | The fix |
-|---|---|
-| Android: 2 starts in 20 stayed on "Connecting…", because the phone's answer got lost while a page was opening | The files are asked again until there's an answer, each time with what's current. 0 in 70 since |
-| A waiting list that couldn't be read was taken for an empty one, and written over | It's set aside as it is, the person is told, and it's tried again at every start |
-| "Added" waited only for the newest write to the phone | It waits for every write under way. Closed right after "Added", the app kept the expense 20 times out of 20 |
-| Android's release build removes code that's only called by name, which would break saving and sign-in | Keep rules (`proguard-rules.pro`), and `check-release.mjs`, which looks inside the release build |
-| Android closes the app when it stops the page's process | The screen is made again, and what was waiting is still there |
-| iOS: the Log showed through the keyboard | The form's own colour goes on underneath |
-
-Two sets of tests written by testers who hadn't seen ours, one for each app, found some of these. The rest of their findings: [`docs/v15-expert-tests.md`](../docs/v15-expert-tests.md).
-
-## What's in this folder
-
-| File | What it is |
-|---|---|
-| `build.mjs` | Makes `www/`, the files inside the apps, from the website's build. Google's three database files go inside too, so nothing is fetched to open the app |
-| `shell.js` | What the page needs from the phone, in front of the page |
-| `ios/`, `android/` | The two projects. Written by Capacitor, then given YumTum's icon, colours and plugins |
-| `capacitor.config.json` | The app's id and name |
-| `device-tests/`, `check-release.mjs` | The apps' files on a phone, and the release build |
-| `expert-tests/` | The two independent sets |
+On a computer, `node .audit/run.mjs apps` plays the phone: files that can't be read or written, lost answers, and every way sign-in can fail. Which suite ran where: [`docs/v15-where-tests-ran.md`](../docs/v15-where-tests-ran.md).
 
 ## Build and run
 Needs Xcode 27, Android Studio with Android 17's SDK, and Node 24.
 
 1. `npm ci && node build.mjs` in the repo, then `npm ci` here.
-2. `node build.mjs` here for the real app, or `node build.mjs --test` for the tests' app: made-up data, never the real ledger.
+2. `node build.mjs` here for the real app, or `node build.mjs --test` for the tests' app: made-up data, never the real ledger. It makes `www/`, the files inside the apps, from the website's build. Google's three database files go
+   inside too, so nothing is fetched to open the app.
 3. `npx cap sync`, which copies `www/` into both projects.
 4. **iOS:** `xcodebuild -project ios/App/App.xcodeproj -scheme App -destination 'platform=iOS Simulator,name=iPhone 18 Pro Max' -derivedDataPath ios/DerivedData build`
 5. **Android:** `./gradlew assembleDebug` in `android/`, with `JAVA_HOME` set to Android Studio's own Java.
 
-## Test
-With the tests' app built, in the repo:
+**Sign-in needs three ids** in `native/google.json` (not in git): `{ "webClientId": "…", "iosClientId": "…", "apiKey": "…" }`, from `npx firebase apps:sdkconfig`. All three are public; the database rules decide who gets in. Without the
+file, the app says sign-in isn't set up. The key is the one Firebase makes when an app is registered, limited to Firebase's APIs. The website's key only answers the website, and a key limited to one app doesn't work, because Firebase's web
+code doesn't say which app it's in (tried 24 Dec).
 
-| What | Command |
-|---|---|
-| On a computer, with a pretend phone: files that can't be read or written, lost answers, every way sign-in can fail | `node .audit/run.mjs apps` |
-| Android app, on the emulator, with the real Back and keyboard | `node .audit/run.mjs --app [suites]` |
-| iOS app, on the booted simulator. No real touches, so the keyboard is checked by the independent set | `node .audit/run.mjs --app-ios [suites]` |
-| The apps' own files | `node native/device-tests/files.mjs` (Android), `files-ios.mjs` (iOS) |
-| The release build, after `./gradlew assembleRelease` | `node native/check-release.mjs` |
-| The independent sets | `expert-tests/android/run.mjs`, `expert-tests/ios/run.sh` |
+Never commit `www/`, `google-services.json` or `GoogleService-Info.plist`. They're in `.gitignore`.
 
-The last complete run is in [`docs/v15-where-tests-ran.md`](../docs/v15-where-tests-ran.md): every suite, and both independent sets (32 checks on iOS, 29 on Android), passed on one commit.
-
-## Not there yet
-- **Real phones.** Everything here ran on a simulator and emulators.
-- **Google sign-in: set up, reaches Google's screen, not yet tried with a real account.** Both apps are registered in the Firebase project. The ids go in `native/google.json` (not in git):
-  `{ "webClientId": "…", "iosClientId": "…", "apiKey": "…" }`, from `npx firebase apps:sdkconfig`. All three are public ids; the rules decide who gets in. Without the file, the app says sign-in isn't set up.
-- **The apps' Firebase key.** The website's key only answers the website: it refuses the Android app (`https://localhost`) and the iOS app, which sends no address (tried 24 Dec). A key restricted to an Android or iOS *app*
-  won't work either: Firebase's web code doesn't send the app's name or certificate. So the apps use the key Firebase makes when an app is registered, limited to Firebase's APIs and with no app restriction.
-- **Opening the ledger offline.** The app opens; the ledger doesn't yet. See [`docs/native-app-plan.md`](../docs/native-app-plan.md).
-- Never commit `www/`, `google-services.json` or `GoogleService-Info.plist`. They're in `.gitignore`.
+## Not done yet
+- A sign-in with a real Google account, and one with an account that isn't a member.
+- Real phones, Android 15 and 16, and two checks on a small iOS phone.
+- Opening the ledger with no connection. The app opens; the ledger doesn't yet.
+- An app store.

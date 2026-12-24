@@ -1,4 +1,5 @@
 <meta charset="utf-8">
+<!-- YumTum, the whole app in one page: the styles, then the script. What's where: the overview where the script starts ("The app: everything on screen") -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -11,11 +12,6 @@
 <meta name="yumtum-version" content="V15">
 <!--TAGS-->
 <title>YumTum</title>
-<!-- YumTum: a shared food-and-drinks ledger. This is the whole app in one page: the styles first, then the script.
-     Why one page: no framework and nothing to set up, so the browser, the phone apps and the demo all run the same code, and it can be read from
-     top to bottom. build.mjs puts the other files into it: core.js (merging, weeks, backups), insights.js (what changed), and web.js (signing in
-     and the database) or demo.js (the same, pretend).
-     Where to start in the script: "How a save works" for the data, "iOS and Android" for what differs between the phones. -->
 <style>
 /* YumTum design system (v5)
    - Native type: SF Pro on Apple, Roboto on Android, via the system stack. iOS-like scale; nothing under 12px; inputs 16px+ so iOS never zooms.
@@ -915,14 +911,16 @@ html.big .searchbtn,html.big .fab{width:50px;height:50px}
 /*WEB*/
 </script>
 <script>
-/* The app: everything on screen, and saving. No framework: the page keeps one object, S (settings, months, weeks), and
-   render() redraws the tab in view from it. Changing something means: change S, call a save function, render.
+/* The app: everything on screen, and saving. One page and no framework, so the browser, the phone apps and the demo all run the same code, and
+   it can be read from top to bottom. build.mjs puts core.js, insights.js and web.js (or demo.js) into it.
+   The page keeps one object, S (settings, months, weeks), and render() redraws the tab in view from it. Changing something means: change S,
+   call a save function, render.
    What's where, top to bottom (each part starts with a "---------- name ----------" line):
    - helpers and starting settings, then the Store: sync, saves, backup and restore (start at "How a save works")
    - lookups, weeks and the Log
    - charts, Food habits and the monthly report (Summary)
    - Settings, with blocked dates and Repeat visits groups
-   - the dock, the confirm sheet, the expense and week sheets, the keyboard, search
+   - the dock, "iOS and Android" (what differs between the phones), the confirm sheet, the expense and week sheets, the keyboard, search
    - events: the taps, all handled in one place
    The sums and rules live in core.js and insights.js, which are tested on their own (tests/core.test.js). The database comes
    from window.claude.use("db"): the Claude app's own, or the same shape made by web.js (Firestore) or demo.js (the demo). */
@@ -3540,7 +3538,8 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) chec
 setInterval(checkNewDay, 60000);
 
 /* ---------- bubbles that pack into the fewest rows ---------- */
-// .chips[data-pack]: bubbles are re-ordered so they fill the width in as few rows as possible (first-fit decreasing),
+// .chips[data-pack]: bubbles are re-ordered so they fill the width in as few rows as possible ("first-fit decreasing": the widest first, each into the first row
+// that still has room for it),
 // with data-pin bubbles kept first; inside a row they keep their own order. data-pack="rank" keeps priority instead
 // (best first) and data-maxrows hides what doesn't fit, so only the best-ranked show. Runs after each draw and on resize.
 // a line may take one more bubble when its bubbles give up this much side padding each (3 pt a side): see .chip.snug
@@ -3599,7 +3598,7 @@ addEventListener("resize", () => { clearTimeout(packT); packT = setTimeout(() =>
      Android:                     the website on Android, and the Android app   ANDROID, html.android
      Website:                     the website only, on both                     !APP
      Apps:                        both apps, never the website                  APP, html.shell
-     iOS app:  /  Android app:    that app only                                 IOS_APP, ANDROID_APP
+     iOS app:  /  Android app:    that app only                                 APP && !ANDROID, ANDROID_APP
      Android website:             the website on Android only                   ANDROID && !APP
    A system version is added only where the behaviour depends on it ("iOS 26+:"). Our own versions are in CHANGELOG.md and docs/history.md.
    What differs:
@@ -3612,12 +3611,13 @@ addEventListener("resize", () => { clearTimeout(packT); packT = setTimeout(() =>
      Waiting changes      Apps: in a file of the app's own (Kept). Website: in the browser's storage.
      Text size            Apps: as large as the phone's own, up to twice (html.big). Website: as designed.
      Sign-in              Apps: the phone's own Google sign-in (web.js). Website: Google's page. */
-const APP = window.YumTumShell || null, ANDROID = /Android/.test(navigator.userAgent), ANDROID_APP = !!APP && ANDROID, IOS_APP = !!APP && !ANDROID;
+const APP = window.YumTumShell || null, ANDROID = /Android/.test(navigator.userAgent), ANDROID_APP = !!APP && ANDROID;
 document.documentElement.classList.toggle("android", ANDROID);
 document.documentElement.classList.toggle("shell", !!APP);
 
 // Android: Back (the button, or a swipe from either side) closes the top thing that's open, and leaves only when nothing is.
-//   - CloseWatcher hears it without touching the page's history. It hears Escape too, so the Escape handlers leave that to it.
+//   - CloseWatcher is the browser's own way to tell a page that someone wants to close what's on top. It hears Back without touching the page's
+//     history. It hears Escape too, so the Escape handlers leave that to it.
 //   - A second swipe right after the first closes the next thing, if there is one. If not, it's an accident, and a watcher that stays on for 0.4 s
 //     keeps it from leaving the page.
 // iOS: off. There's no Back button, and Safari's own CloseWatcher (from 27.3) hasn't been tried.

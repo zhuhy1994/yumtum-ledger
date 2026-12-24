@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The one command:  node tests/run.mjs
+// The one command:  node native/expert-tests/android/run.mjs
 //   --runs 3                 the whole set three times, and which results changed
 //   --only 05,14c            just these tests
 //   --avd YumTum_Android_14  another emulator (default: YumTum_Android_17)

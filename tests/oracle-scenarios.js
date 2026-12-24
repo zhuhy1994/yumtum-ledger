@@ -1,3 +1,6 @@
+// A tool, not a suite: which made-up ledgers and which days oracle-run.mjs checks. For each, the page's Summary figures are compared with the ones
+// oracle-lib.js works out on its own, from the rules and not from our code. An ordinary month hides mistakes, so these are the awkward ones: a busy
+// first week, a change of habit, a trip, few entries, and figures right on a rule's edge. The ledgers come from oracle-seeds.js.
 const NOV = ["2026-11-07", "2026-11-10", "2026-11-14", "2026-11-21"], DEC = ["2026-12-07", "2026-12-10", "2026-12-14", "2026-12-21"];
 const SCENARIOS = [
   { name: "s1-real", seed: "seed-live.json", nows: ["2026-11-01"] },

@@ -1,3 +1,5 @@
+// Regression (pre-launch hunt): notCountedDays() hard-codes c === "travel", so after Travel is switched to "Counts" in Settings its day is still
+// reported as "not counted" while its money is in the budget. It must never come back. Runs as regress-travel-flag
 (async () => {
 const F = window.__fake, $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -10,9 +12,6 @@ const settings = async (fn) => { const d = JSON.parse(JSON.stringify(F.docs["con
 const weeksDoc = async (fn) => { const d = JSON.parse(JSON.stringify(F.docs["config/weeks"])); fn(d); F.push("config/weeks", d); await wait(150); };
 const day = (ym, i) => ym + "-" + String(i).padStart(2, "0");
 await wait(800);
-// BUG: notCountedDays() hard-codes c === "travel", so after Travel is switched to "Counts" in Settings its day is still
-// reported as "not counted" while its money is in the budget.
-// Run: node .audit/run.mjs --script tests/hunt-entries-travel-flag.js --query 'seed=seed-live.json&now=2026-11-14' --w 402 --h 874
 await tab("summary", "budget");
 $("#prev").click(); await wait(150);
 const t = E("2026-10-10", 700, { c: "travel", n: "Flights" }); delete t.t;

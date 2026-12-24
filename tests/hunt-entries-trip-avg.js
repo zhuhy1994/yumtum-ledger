@@ -1,3 +1,6 @@
+// Regression (pre-launch hunt): trendCard treats a month with only Travel entries (a trip) as "logged" and counts it as a real $0 F&B month in the
+// average; the report card says "Nothing logged in <month>" for the same month (it looks at F&B only). It must never come back. Runs as
+// regress-trip-avg
 (async () => {
 const F = window.__fake, $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -10,9 +13,6 @@ const settings = async (fn) => { const d = JSON.parse(JSON.stringify(F.docs["con
 const weeksDoc = async (fn) => { const d = JSON.parse(JSON.stringify(F.docs["config/weeks"])); fn(d); F.push("config/weeks", d); await wait(150); };
 const day = (ym, i) => ym + "-" + String(i).padStart(2, "0");
 await wait(800);
-// BUG: trendCard treats a month with only Travel entries (a trip) as "logged" and counts it as a real $0 F&B month in the
-// average; the report card says "Nothing logged in <month>" for the same month (it looks at F&B only).
-// Run: node .audit/run.mjs --script tests/hunt-entries-trip-avg.js --query 'seed=seed-live.json&now=2026-11-14' --w 402 --h 874
 await tab("summary", "food");
 $("#splitcard .li[data-trend]").click(); await wait(200);
 const avg = () => +/Average \$([\d,.]+)/.exec(tx(".trend-facts"))[1].replace(",", "");

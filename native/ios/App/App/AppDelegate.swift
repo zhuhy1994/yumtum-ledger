@@ -1,3 +1,4 @@
+// iOS app: Capacitor's iOS starting point, unchanged. iOS asks it which scene to use and which way round the screen may be; Capacitor answers.
 import UIKit
 import Capacitor
 

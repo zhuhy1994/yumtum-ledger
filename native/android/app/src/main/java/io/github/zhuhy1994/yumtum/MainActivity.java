@@ -10,7 +10,7 @@ import com.getcapacitor.WebViewListener;
 
 /**
  * Android app: its one screen, Capacitor's page. What Capacitor doesn't do by itself is here: YumTum's own two plugins, and what Android needs
- * when it stops the page's process or the text size changes. Back is heard in native/shell.js.
+ * when it stops the page's process or the text size changes. Back is heard in native/shell.js. The same screen on iOS: CapacitorView.swift.
  */
 public class MainActivity extends BridgeActivity {
 

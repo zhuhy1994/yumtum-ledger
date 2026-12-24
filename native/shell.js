@@ -14,7 +14,8 @@
   const kept = {}, done = {};
   // An answer from the phone can get lost when a page opens right after another (Android: 2 starts in 20 stayed on "Connecting…"). So the
   // files are asked again until there's an answer, after 0.25 s at first and every 4 s in the end. (Sign-in isn't: it waits for the person.)
-  // `ask` looks up what's current each time, so a second try never writes an older value
+  // `ask` looks up what's current each time, so a second try never writes an older value. Asks can overlap: one that was only slow is still done,
+  // as well as the next. That's harmless: the phone does them in the order they were asked, doing one twice changes nothing, and the first answer counts
   const sure = (ask) => new Promise((ok, no) => {
     let over = false, n = 0;
     const go = () => { if (over) return; n++; ask().then((r) => { over = true; ok(r); }, (e) => { over = true; no(e); }); setTimeout(go, Math.min(4000, 250 * 2 ** (n - 1))); };

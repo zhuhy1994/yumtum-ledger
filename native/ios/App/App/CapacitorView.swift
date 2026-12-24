@@ -2,6 +2,7 @@ import SwiftUI
 import Capacitor
 
 /// iOS app: its one screen, Capacitor's page, with YumTum's own two plugins added before the page starts.
+/// iOS needs nothing more here: it reloads a page that stopped by itself, and native/shell.js follows the text size. The same screen on Android: MainActivity.java.
 class PageViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(KeepPlugin())
