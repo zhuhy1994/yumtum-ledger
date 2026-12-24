@@ -23,16 +23,17 @@ This page says what became of each finding. The tests are in `native/expert-test
 | Android app: it never knows it's offline, so changes go out 8 to 12 s late | No | One permission was missing. They now go out in about 0.2 s | Android 20 |
 | Android app: if the web engine stops, the app closes | No | The page is made again | Android 18 |
 | The apps' demo says "in this browser", and its bar stops short of the sides | No | Its own wording, and the bar goes from side to side | `demo` in the apps |
+| Android app: a save is lost if the app stops just after "Added" | Rarely: see below | Waiting changes and a half-typed expense are now in a file of the app's own, on both phones, and "Added" waits until it's written. App killed within half a second of "Added": 0 of 5 kept before, 5 of 5 after | `shell F1` to `F5`; Android 15, 16, 17; iOS D2 |
+| Settings always says waiting changes are "not protected" | The website shows the browser's own answer | True now in the apps: the phone doesn't clear an app's own files, so it says "protected" | `shell F5` |
+| Text ignores the phone's size (iOS A7). At the largest size, + and the month arrows go off the screen (Android 13b). Changing the font size closes the form (14d) | The first: yes. The other two: no, the website's text doesn't change | Both apps follow the phone's text size, up to twice as large. From about 1.35 times, rows are stacked. An open form stays open | `big-text-316`, `-411`, `-some`; iOS A7; Android 13a, 13b, 14d |
+| A phone-to-phone copy might carry the waiting list along | No | That file is left out of backups and copies on both phones | From the phones' documentation, not tried |
 
 ## Later, with the reason
 
 | Finding | Website? | Why later |
 |---|---|---|
-| Text ignores the phone's size (iOS A7). At the largest size, + and the month arrows go off the screen (Android 13b). Changing the font size closes the form (14d) | The first: yes. The other two: no, the website's text doesn't change | All three are R5, larger text, planned for V15 and not built yet. The tests stay as its target |
-| An offline save is lost if the app stops within about a second | Only if the browser itself dies: 2 of 3 lost at 2.5 s, 0 of 3 at 9 s. With Home pressed first, 0 of 6 | Rare, and only while offline. Opening offline reworks where waiting changes are kept, so it's fixed there. A half-typed expense's last tap has the same limit in the Android app (Android 17: 0 of 4 kept when closed 0.7 s after Home, 4 of 4 after 1.1 s). In Chrome it's kept, 8 of 8 |
-| Settings always says waiting changes are "not protected" | The website shows the browser's own answer. Not checked on the owners' phones | The apps will keep them in a file of their own (opening offline), and then the line can be true |
+| On the website, an offline save is lost if the browser itself dies within a couple of seconds | 2 of 3 lost at 2.5 s, 0 of 3 at 9 s. With Home pressed first, 0 of 6 | The browser decides when its storage reaches the phone. Rare, and only while offline |
 | Tap areas under 48 on Android | Yes | The owner: together with the bubbles, in a later release |
-| A phone-to-phone copy might carry the waiting list along | No | From Google's documentation, not tried. One setting, before any app release |
 | Screen reader tests, and a chart without a name | – | On hold (the owner, 23 Dec) |
 
 ## Not accepted

@@ -18,7 +18,7 @@ Check a design or a wording against this page before proposing it. Why the app w
 - A suggestion is offered, never applied. Spellings are folded when the app reads the entries, never in what's saved.
 - Name holds the item, or the place when no item is named. The shop goes in Remarks, unless it's a repeat brand on its own.
 - For meals, food courts, areas and side notes are remarks, so the meal stays "Everyday".
-- Official brand spellings, but keep the owners' own short forms.
+- Official brand spellings, but keep the short forms already used in the ledger.
 - Before changing old entries, ask about the unsure ones, with dates.
 - Names, notes and colours come from editable data, never from code.
 

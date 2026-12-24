@@ -42,7 +42,7 @@ Mac, which is never pushed.
   Without `members.json` nothing is written, so a deploy fails instead of locking the owners out.
 - **Names:** the repo, the tests and the demo use Alex and Sam. `node build.mjs` puts the two members' own names, from
   `members.json`, into `public/index.html` only: the people the app shows until its saved settings arrive. The only real
-  name in the repo is the owner's, in the licence lines: © (`LICENSE`, `README.md`, `web.js` and its test) and the CC BY credit in `design/`.
+  name in the repo is the owner's, in the licence lines: © (`LICENSE`, `README.md`, `web.js` and its test), the CC BY credit in `design/`, and the demo's credit (`demo.js` and its test).
 - **Data (Firestore):**
   - `months/{YYYY-MM}`: `{schema, entries[], deleted[]}`, where `deleted` keeps removed entries for 30 days.
   - `config/settings`, `config/weeks` (`{list[]}`), and `config/people` (email → id; admin script only).

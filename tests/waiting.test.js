@@ -34,6 +34,7 @@
   const line = $("#keepline"), yes = ANSWER !== "no";
   t("K3", "Settings says what the browser answered", !!line && line.textContent.trim() === (yes ? "Changes waiting to save: protected on this phone" : "Changes waiting to save: not protected. Wait for “Synced” before closing."), line && line.textContent);
   t("K4", "the line is 13 px or more, sits under the version and stays on the screen", !!line && parseFloat(getComputedStyle(line).fontSize) >= 13 && line.getBoundingClientRect().top >= $(".appver").getBoundingClientRect().bottom - 1 && line.scrollWidth <= line.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth);
+  t("K4b", "the demo's credit isn't in the owners' Settings (V15)", !$(".credit") && !/Designed by/.test(document.body.innerText));
   $('[data-tab="log"]').click(); await wait(300);
 
   // ---- 2. a full phone, but the network is fine: the change lands at once, so there's nothing to warn about

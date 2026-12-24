@@ -19,11 +19,13 @@
   const ownerKeys = () => Object.keys(raw).filter((k) => k.startsWith("yumtum") && !k.startsWith("yumtum-demo:")).sort().map((k) => k + "=" + raw.getItem(k)).join("\n");
   raw.setItem("yumtum-member", "1"); raw.setItem("yumtum-pending-v8", '{"owner":"unsent"}'); // as an owner's phone would hold them
   const owners0 = ownerKeys();
+  // in the apps (V15) the owner's waiting changes are in the app's own files: the demo leaves those alone too
+  const files = window.YumTumShell && window.Capacitor.registerPlugin("Keep"); if (files) await files.set({ key: "yumtum-pending-v8", value: '{"owner":"unsent"}' });
 
   // ---- 1. it opens straight into a ledger of made-up spending, with nothing of the real one
   t("O1", "no sign-in: the ledger opens with entries, and no gate", $$(".entry").length > 3 && !$("#gate"), $$(".entry").length);
   const app = !!window.YumTumShell; // V15: in the apps it says so, and has its own way out
-  t("O2", "the banner: Demo · sample data, saved only in this browser, with Start over", (($("#demo-bar") || {}).textContent || "").startsWith(app ? "Demo · sample data, only in this app" : "Demo · sample data, saved only in this browser") && !!$("#demo-reset") && !!$("#demo-out") === app);
+  t("O2", "the bar says it's a demo, with Start over (the rest of it: demo-bar.test.js)", /^Demo · sample data, kept in this (browser|app)/.test(($("#demo-bar") || {}).textContent || "") && !!$("#demo-reset") && !!$("#demo-out") === app);
   if (app) { const b = $("#demo-bar").getBoundingClientRect(); t("O2b", "in the apps the bar fills the top, from side to side", b.left <= 0.5 && b.right >= innerWidth - 0.5 && b.top <= 0.5, [b.left, b.right, b.top, innerWidth]); }
   const all = JSON.stringify(store());
   t("O3", "the made-up people are Both, Alex and Sam, and no one else; no real email", /"Alex"/.test(all) && /"Sam"/.test(all) && !/@gmail/.test(all + text()) && JSON.stringify(window.__demoPeople = (Object.values(store()).map((d) => d && d.people).find(Array.isArray) || []).map((p) => p.name)) === '["Both","Alex","Sam"]', window.__demoPeople);
@@ -97,6 +99,7 @@
   const demoKeys = Object.keys(raw).filter((k) => k.startsWith("yumtum-demo:"));
   t("K1", "everything the demo keeps is under yumtum-demo: (its data, and the app's own settings like the tab)", demoKeys.includes("yumtum-demo:yumtum-demo-db-v1") && demoKeys.some((k) => /^yumtum-demo:yumtum-(view|device)$/.test(k)), demoKeys);
   t("K2", "after adding, editing, deleting and settings, the real app's keys are exactly as they were", ownerKeys() === owners0, [owners0, ownerKeys()]);
+  if (files) { const f = (await files.all()).values; t("K2b", "nor are the owner's waiting changes in the app's files, or anything added to them", f["yumtum-pending-v8"] === '{"owner":"unsent"}' && !f["yumtum-draft"], f); await files.remove({ key: "yumtum-pending-v8" }); }
   localStorage.clear(); // what Start over does before it reloads
   t("K3", "Start over clears only the demo's keys: an owner's sign-in and unsent saves stay", !Object.keys(raw).some((k) => k.startsWith("yumtum-demo:")) && raw.getItem("yumtum-member") === "1" && raw.getItem("yumtum-pending-v8") === '{"owner":"unsent"}', Object.keys(raw));
   raw.removeItem("yumtum-member"); raw.removeItem("yumtum-pending-v8");

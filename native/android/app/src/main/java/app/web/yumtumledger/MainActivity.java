@@ -1,5 +1,6 @@
 package app.web.yumtumledger;
 
+import android.content.res.Configuration;
 import android.os.Bundle;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebView;
@@ -11,6 +12,7 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        registerPlugin(KeepPlugin.class); // before the page starts
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         getBridge().getWebView().setBackgroundColor(getColor(R.color.page)); // the page's own colour until it has drawn itself
@@ -24,5 +26,13 @@ public class MainActivity extends BridgeActivity {
                 return true;
             }
         });
+    }
+
+    // A new text size in the phone's settings: the page's letters follow, and an open form stays open (fontScale in the manifest's
+    // configChanges; without it Android starts the screen again).
+    @Override
+    public void onConfigurationChanged(Configuration now) {
+        super.onConfigurationChanged(now);
+        getBridge().getWebView().getSettings().setTextZoom(Math.round(100 * now.fontScale));
     }
 }

@@ -789,9 +789,7 @@ html .toast.kbtop{bottom:auto} /* top set in placeTypingToast: above the keyboar
 .cd.sel.edge::after{border-top-color:var(--bg)}
 .cd.edge::before{content:"";position:absolute;left:50%;top:50%;width:36px;height:36px;margin:-18px 0 0 -18px;box-sizing:border-box;border:1.5px dashed var(--accent);border-radius:50%;pointer-events:none}
 .cd.pull .cdn{color:var(--accent);font-weight:700;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 45%,transparent)}
-.daynote.edgenote{display:inline-block;max-width:100%;box-sizing:border-box;white-space:nowrap;overflow:hidden;margin:0 0 8px;padding:2px 10px;border:1px solid var(--line-2);background:var(--surface);border-radius:0;font-size:12px;font-weight:600;color:var(--ink-2)}
-.daynote.edgenote.sm{font-size:11px;padding-inline:8px}
-.daynote.edgenote.bare .rng{display:none}
+.daynote.edgenote{display:inline-block;max-width:100%;box-sizing:border-box;margin:0 0 8px;padding:2px 10px;border:1px solid var(--line-2);background:var(--surface);border-radius:0;font-size:12px;font-weight:600;color:var(--ink-2)}
 .confirm button small.csub{display:block;font-size:14px;color:var(--ink-2);margin-top:2px}
 /* the expense sheet's category row: F&B, Supermarket, Friends and Blocked share one line, shrinking before they wrap */
 /* V13.7: Category is one row of joined segments, sized to their text, 44 pt tall, no colour marks; 13 pt if the text
@@ -833,6 +831,39 @@ html .toast.kbtop{bottom:auto} /* top set in placeTypingToast: above the keyboar
 .setsep{border:0;border-top:1px solid var(--line);margin:14px 0 12px}
 .catbtns{display:grid;grid-template-columns:auto auto;justify-content:start;gap:8px}
 .catbtns .btn{white-space:normal;text-align:center}
+/* ---------- larger text (V15) ----------
+   Apps: the phone's own text size is followed, up to twice as large (Android's app does it by itself; iOS is asked to, in native/shell.js).
+   Sizes of text grow, sizes of boxes don't, so from about 1.35 times (html.big, noteText) the rows that hold side by side what no longer
+   fits are stacked, and the very large letters grow less. Nothing goes off the side, down to 316 px wide (tests/big-text.test.js).
+   The website's text keeps its size, so none of this applies there. */
+html.big .brand{flex-wrap:wrap;gap:4px 12px}
+html.big .monthnav{flex-wrap:wrap}
+html.big .monthnav .m{flex:1 1 100%;font-size:22px;overflow-wrap:anywhere}
+html.big .wgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+html.big .top{grid-template-columns:minmax(0,1fr)}
+html.big .weekinfo,html.big .weekinfo *{min-width:0;flex-wrap:wrap;white-space:normal}
+html.big .wi-tab{grid-template-columns:minmax(0,1fr) auto}
+html.big .wi-tab .wl{grid-column:1/-1}
+html.big .chip.wk .wn{white-space:normal}
+html.big .chips.meals{grid-template-columns:repeat(2,minmax(0,1fr))}
+html.big .toggle{white-space:normal}
+html.big .setrow.cat > .toggles{flex-wrap:wrap}
+html.big :is(.rp-l,.rp-m,.rp-tags){padding-left:0} /* the monthly report: names above their figures */
+html.big .rp-m{grid-template-columns:minmax(0,1fr);gap:2px}
+html.big :is(.dl,.rp-by,.rp-v,.kept,.rp-v *){white-space:normal;flex-wrap:wrap}
+html.big .chips.meals .chip{padding-inline:4px;font-size:13px}
+html.big .wi-tab .ic{flex-wrap:nowrap;overflow-wrap:anywhere}
+html.big .rp-shares li{grid-template-columns:auto minmax(0,1fr)} html.big .rp-shares .rp-v{grid-column:2;text-align:left}
+html.big .nw{white-space:normal}
+html.big .tbl{font-size:10.5px;table-layout:fixed} html.big .tbl td.cnt{font-size:12px} html.big .tbl :is(th,td,th *){padding-inline:2px;overflow-wrap:anywhere;white-space:normal} html.big .tbl .chg{font-size:9.5px} /* tables grow less: four columns have to fit */
+html.big .big{font-size:22px}
+html.big .ticket,html.big .ticket > *{min-width:0}
+html.big .ticket .pace,html.big .ticket .head > *{flex-wrap:wrap;min-width:0}
+html.big .vgrid{grid-template-columns:minmax(0,1fr)}
+html.big .vgrid .vv{white-space:normal;text-align:left}
+html.big .tb{min-height:48px;min-width:50px;font-size:0;gap:0} /* the pictures alone, as when the page is scrolled; their names are still read out */
+html.big .tabbar{gap:6px;padding-inline:8px}
+html.big .searchbtn,html.big .fab{width:50px;height:50px}
 </style>
 
 <div class="wrap">
@@ -901,6 +932,8 @@ const addDays = (s, n) => { const d = pd(s); d.setDate(d.getDate()+n); return is
 const r2 = (n) => Math.round(n*100)/100;
 const sum = (list) => list.reduce((t, e) => t + Math.round(e.a * 100), 0) / 100; // whole cents, as core.js does
 // $10,000 and up shows in thousands with at most 2 decimals: $10k, $10.1k, ~$10.12k ("~" when that's rounded)
+// an estimate: one "~", also when money() has already put one before thousands (V15)
+const about = (n) => { const m = money(n, 0); return m.startsWith("~") ? m : "~" + m; };
 const money = (n, dp=2) => {
   const a = Math.abs(n), sign = n < 0 ? "−" : "";
   if (a >= 9999.995) { const k = Math.round(a / 10) / 100; return (Math.abs(k * 1000 - a) > 0.004 ? "~" : "") + sign + "$" + k.toLocaleString("en-SG", { maximumFractionDigits: 2 }) + "k"; }
@@ -1002,6 +1035,19 @@ const clone = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)
 const own = (v) => clone(v);
 const APP_VERSION = "14.6"; // also in <meta name="yumtum-version">; shown at the foot of Settings, sent with each note
 const PENDING_KEY = "yumtum-pending-v8";
+// What has to outlast the page: changes waiting to save, and a half-typed expense.
+//   Website: the browser's own storage, written at once.
+//   Apps (V15): a file of the app's own (native/shell.js). Inside an app the page's storage reaches the phone up to a second late, and the
+//   phone may clear it when it's short of space. The file is read once, before the ledger opens (Store.init). Writing it takes a moment, so
+//   Kept.busy is the promise of the last write until it's done, and "Added" waits for that (toast). The demo keeps to the page's storage.
+const Kept = {
+  busy: null,
+  app: () => (APP && window.YumTumWeb && !YumTumWeb.demo ? APP.keep : null), // the ledger's page only: the demo has no YumTumWeb, and must never see these files
+  get(k) { const a = this.app(); return a ? a.get(k) : localStorage.getItem(k); },
+  set(k, v) { const a = this.app(); return a ? this.wait(a.set(k, v)) : localStorage.setItem(k, v); }, // website: throws if there's no room
+  remove(k) { const a = this.app(); return a ? this.wait(a.remove(k)) : localStorage.removeItem(k); },
+  wait(p) { const mine = (this.busy = p.catch(() => {}).then(() => { if (this.busy === mine) this.busy = null; })); return p; },
+};
 const SAVE_SHOW_AFTER = 2; // failed saves in a row before the pill says so
 // A short trace of week moves and save errors, kept in the ledger's own db (diag/weekmove) so a failure on a phone can be read.
 const Diag = { log: [], t: null,
@@ -1015,16 +1061,18 @@ const Store = {
   base: { months: {}, settings: null, weeks: [] },                 // what this page last showed, for diffs
   ops: {}, busy: {}, retryAt: {}, failures: 0, saveErr: null, subs: {}, timer: null,
   backedUp: null, backupP: null, bmeta: undefined, bmetaErr: false, backupErr: null, restoring: false, feedback: null, feedbackErr: false, fbNames: {},
-  reviving: new Set((() => { try { return JSON.parse(localStorage.getItem("yumtum-reviving") || "[]"); } catch (e) { return []; } })()),
+  reviving: new Set(), // (read in init)
   kept: undefined, unkept: false, unkeptSay: false, unkeptT: null, // V14.4: storage protected? queue not on the phone? said so?
-  keepReviving() { try { localStorage.setItem("yumtum-reviving", JSON.stringify([...this.reviving].slice(-200))); } catch (e) {} },
+  keepReviving() { try { const p = Kept.set("yumtum-reviving", JSON.stringify([...this.reviving].slice(-200))); if (p) p.catch(() => {}); } catch (e) {} },
   async init() {
     let db = null;
     try { db = window.claude && window.claude.use ? await window.claude.use("db") : null; } catch (e) { db = null; }
     if (!db) { this.mode = "local"; this.loadLocal(); setSync(); render(); return; }
     this.db = db; this.mode = "db";
     try { const user = await window.claude.use("user"); ME = user ? await user.id() : null; Store.user = user; } catch (e) { ME = null; }
-    try { this.ops = JSON.parse(localStorage.getItem(PENDING_KEY) || "{}") || {}; } catch (e) { this.ops = {}; }
+    if (Kept.app()) await Kept.app().ready; // Apps: what was kept has been read
+    try { this.reviving = new Set(JSON.parse(Kept.get("yumtum-reviving") || "[]")); } catch (e) {}
+    try { this.ops = JSON.parse(Kept.get(PENDING_KEY) || "{}") || {}; } catch (e) { this.ops = {}; }
     if (window.YumTumWeb && YumTumWeb.demo) this.ops = {}; // the demo starts clean, whatever this browser holds
     setSync();
     this.askKeep();
@@ -1043,7 +1091,9 @@ const Store = {
   },
   // V14.4: a browser may clear a site's storage when the phone runs short of space, and with it changes still waiting to save.
   // A member's app asks for it to be protected (no question is shown on iOS or in Chrome); Settings says the answer.
+  // Apps: waiting changes are in a file of the app's own, which the phone doesn't clear, so there's nothing to ask.
   async askKeep() {
+    if (Kept.app()) { this.kept = !Kept.app().failed; return; }
     if (!window.YumTumWeb || YumTumWeb.demo || !navigator.storage || !navigator.storage.persist) return;
     try { this.kept = (await navigator.storage.persisted()) || (await navigator.storage.persist()); } catch (e) { return; }
     const el = $("#keepline"); if (el) el.textContent = this.keepLine();
@@ -1137,9 +1187,10 @@ const Store = {
   // changes made in one go (both halves of a move) are queued before any is sent
   queue(path, add, merge) { this.ops[path] = merge(this.ops[path], add); this.persist(); if (this.unkept) this.warnUnkept(1500); setSync(); if (!this.soonT) this.soonT = setTimeout(() => { this.soonT = null; this.kick(); }, 0); },
   persist() {
-    try { localStorage.setItem(PENDING_KEY, JSON.stringify(this.ops)); this.unkept = this.unkeptSay = false; }
-    catch (e) { if (!this.unkept) Diag.add("queue-not-kept", { name: String((e && e.name) || "") }); this.unkept = true;
-      if (!this.pending()) { this.unkeptSay = false; try { localStorage.removeItem(PENDING_KEY); } catch (e2) {} } } // all saved: leave no old queue to send again
+    const bad = (e) => { if (!this.unkept) Diag.add("queue-not-kept", { name: String((e && e.name) || "") }); this.unkept = true;
+      if (!this.pending()) { this.unkeptSay = false; try { const p = Kept.remove(PENDING_KEY); if (p) p.catch(() => {}); } catch (e2) {} } }; // all saved: leave no old queue to send again
+    const good = () => { this.unkept = this.unkeptSay = false; };
+    try { const p = Kept.set(PENDING_KEY, JSON.stringify(this.ops)); if (p) p.then(good, (e) => { bad(e); if (this.unkept) this.warnUnkept(1500); setSync(); }); else good(); } catch (e) { bad(e); }
   },
   // V14.4: the queue isn't on the phone (no room, or storage is off), so closing the app would lose it. A save that lands
   // within a moment needs no warning; after that the pill says it, and a message, which never takes an Undo away.
@@ -1831,7 +1882,7 @@ function renderBudget() {
     const ws = sum(weekEntries(w).filter(counts)), cap = softCap(w);
     const wr = weekRisk(ws, cap);
     h += `<div class="soft"><span>${esc(shortWeek(w))}</span><div class="track"><i class="${wr}" style="width:${cap ? Math.min(100, ws / cap * 100) : 0}%"></i></div>
-      <span class="num">${money(ws, 0)} / ~${money(cap, 0)}${wr === "over" ? ` · <span class="risk-t over">over guide</span>` : wr ? ` · <span class="risk-t ${wr}">${money(cap - ws, 0)} left</span>` : ""}</span></div>`;
+      <span class="num">${money(ws, 0)} / ${about(cap)}${wr === "over" ? ` · <span class="risk-t over">over guide</span>` : wr ? ` · <span class="risk-t ${wr}">${money(cap - ws, 0)} left</span>` : ""}</span></div>`;
   }
 
   // voucher balances as they stood at the end of the viewed month or week
@@ -1948,7 +1999,6 @@ function renderLog() {
   if (!w && view.cat === "all" && !view.who && blkEntriesOf(view.ym).length) h += `<div class="section-title">Blocked dates <span class="muted">· not counted</span></div>${blkGroupsHtml(view.ym)}`;
   $("#main").innerHTML = h;
   packChips($("#fpanel"));
-  fitEdgeNotes();
 }
 
 /* ---------- drag to rearrange (same day or onto another day) ---------- */
@@ -2276,7 +2326,7 @@ function trendCard(key, src) {
   if (pace !== null) placed.push({ x0: x(n - 1) - 7, x1: x(n - 1) + 7, y0: y(pace) - 7, y1: y(pace) + 7 });
   let paceLbl = "", avgLbl = "";
   if (pace !== null) {
-    const t = `~${money(pace, 0)}`, w = textW(t), avgY = avg !== null && full.length > 1 ? y(avg) : null;
+    const t = about(pace), w = textW(t), avgY = avg !== null && full.length > 1 ? y(avg) : null;
     const clearOfAvg = (b) => avgY === null || b.y1 < avgY - 2 || b.y0 > avgY + 2;
     let best = null;
     for (const dy of [5, -8, 18, -20]) for (const anchor of ["start", "end"]) {
@@ -2345,7 +2395,7 @@ function trendCard(key, src) {
   const facts = [];
   if (avg !== null) facts.push(`Average <b>${money(avg)}</b> a month`);
   if (peak && full.length > 1) facts.push(`highest in ${MON[+peak.k.slice(5) - 1]} (${money(peak.a, 0)})`);
-  if (pace !== null && avg) { const c = pct(pace, avg); facts.push(`${MON[+nowYm.slice(5) - 1]} on pace for <b>~${money(pace, 0)}</b>${c !== null ? ` (${signed(c)}% vs average)` : ""}`); }
+  if (pace !== null && avg) { const c = pct(pace, avg); facts.push(`${MON[+nowYm.slice(5) - 1]} on pace for <b>${about(pace)}</b>${c !== null ? ` (${signed(c)}% vs average)` : ""}`); }
   const zeros = data.filter((d) => d.n === 0).length;
   const sym = (inner) => `<svg class="mk" width="22" height="12" viewBox="0 0 22 12" aria-hidden="true">${inner}</svg>`;
   const notes = [];
@@ -2386,7 +2436,7 @@ function donut(parts, total, P) {
   const r = 52, C = 2 * Math.PI * r; let off = 0;
   const segs = parts.map((p) => {
     const len = total ? p.a / total * C : 0;
-    const spec = { title: p.name, rows: [{ k: p.key, c: p.color, v: money(p.a), label: `${Math.round(p.a / total * 100)}% of F&B` }, { k: p.key, c: p.color, v: String(p.n), label: p.n === 1 ? "visit" : "visits" }], notes: p.note ? [p.note] : [] };
+    const spec = { title: p.name, rows: [{ k: p.key, c: p.color, v: money(p.a), label: `${sharePct(p.a / total * 100).replace("&lt;", "<")} of F&B` }, { k: p.key, c: p.color, v: String(p.n), label: p.n === 1 ? "visit" : "visits" }], notes: p.note ? [p.note] : [] };
     const s = `<circle class="dim${view.trend === p.key ? " pick" : ""}" data-trend="${p.key}" r="${r}" cx="70" cy="70" fill="none" stroke="var(--${p.color})" stroke-width="24" stroke-dasharray="${Math.max(0, len - 1.2)} ${C - Math.max(0, len - 1.2)}" stroke-dashoffset="${-off}" transform="rotate(-90 70 70)"${tipAttr(spec, p.key)}></circle>`;
     off += len; return s;
   });
@@ -2403,11 +2453,12 @@ const dlNew = `<span class="dl new">new</span>`;
 const kept = `<span class="kept">Maintained</span>`;
 const dlFew = (word, mon) => `<span class="dl few">${word}${mon ? ` in ${esc(mon)}` : ""}</span>`;
 const rpPct = (n) => `${Math.round(Math.abs(n))}%`;
+const sharePct = (n) => (n > 0 && n < 1 ? "&lt;1%" : `${Math.round(n)}%`); // V15: a small share isn't 0%
 const rpMoney = (d, dp = 2) => `${d < 0 ? "−" : "+"}${money(Math.abs(d), dp)}`;
 const rpCount = (d) => `${d < 0 ? "−" : "+"}${Math.abs(d)}`;
 const rpDelta = (d, p) => { const dir = d > 0 ? "up" : "down"; return dl(dir, `${dir} ${rpPct(p)}`); };
 const rpDeltaMoney = (d) => { const dir = d > 0 ? "up" : "down"; return dl(dir, `${dir} ${money(Math.abs(d))}`); };
-const rpFromTo = (a, b) => `<b>${a}%</b> ${dl(b > a ? "up" : "down")} <b>${b}%</b>`;
+const rpFromTo = (a, b) => `<b>${sharePct(a)}</b> ${dl(b > a ? "up" : "down")} <b>${sharePct(b)}</b>`;
 const rpBy = (x) => `<span class="rp-by">(${x})</span>`; // the size of the change, kept in one piece
 // each measure on its own aligned line: label, then its value and change
 const rpM = (k, v, flow) => `<div class="rp-m${flow ? " flow" : ""}"><span class="rp-k">${k}</span><span class="rp-v">${v}</span></div>`;
@@ -2421,7 +2472,7 @@ function rpState(st, { word, mon, by, at }) {
 }
 const rpVisits = (r, Ps) => rpState(r.visits, { word: "Few visits", mon: Ps, by: r.dn ? rpCount(r.dn) : "", at: r.c.n });
 const rpSpend = (r, Ps) => rpState(r.spend, { word: "Little spend", mon: Ps, by: Math.abs(r.da) >= 0.5 ? rpMoney(r.da, 0) : "" });
-const rpShare = (r) => (r.share.state === "kept" ? `<b>${Math.round(r.shareC)}%</b> · ${kept}` : rpFromTo(Math.round(r.shareP), Math.round(r.shareC)));
+const rpShare = (r) => (r.share.state === "kept" ? `<b>${sharePct(r.shareC)}</b> · ${kept}` : rpFromTo(r.shareP, r.shareC));
 // Average per visit: only where a visit has a usual price, meals out and the two drink groups. Bakery, desserts, bites and
 // other drinks are impromptu by nature, so an average says nothing. "Everyday" meals split it by person.
 const RP_AVG = ["f:restaurant", "f:coffee", "f:tea"];
@@ -2460,7 +2511,7 @@ function reportCard(ym) {
     h += `<ul class="rp-list">` +
       rep.rows.filter((r) => r.c.n).sort((a, b) => b.c.a - a.c.a).map((r) => { const g = groupMeta(r.key);
         return `<li class="rp-row"><div class="rp-h">${mark(r.key, g.color)}<b class="rp-name">${esc(g.name)}</b><span class="rp-amt">${money(r.c.a)}</span></div>
-          <div class="rp-l">${r.c.n} visit${r.c.n === 1 ? "" : "s"} · ${Math.round(r.shareC)}% of F&amp;B${RP_AVG.includes(r.key) || r.key === "f:everyday" ? ` · avg ${money(r.c.avg)}` : ""}</div></li>`; }).join("") + `</ul>${sortNote}</div>`;
+          <div class="rp-l">${r.c.n} visit${r.c.n === 1 ? "" : "s"} · ${sharePct(r.shareC)} of F&amp;B${RP_AVG.includes(r.key) || r.key === "f:everyday" ? ` · avg ${money(r.c.avg)}` : ""}</div></li>`; }).join("") + `</ul>${sortNote}</div>`;
     return h;
   }
   // the month in progress: nothing until a week's worth is logged
@@ -2540,9 +2591,9 @@ function renderFood() {
   // 2. Split (donut) with change vs last month; slices and legend rows are interactive
   const shown = parts.filter((g) => g.a > 0);
   h += `<div class="card chartbox${view.trend ? " selmode" : ""}" id="splitcard"><h2>Where the F&amp;B money went<small>Tap a slice or a row for its trend by month</small></h2>${monthStep(ym)}${daysPair(ym, P)}<div class="donutwrap">${donut(shown, total, P)}
-    <div class="legend">${shown.map((g) => { const spec = { title: g.name, rows: [{ k: g.key, c: g.color, v: money(g.a), label: `${Math.round(g.a / total * 100)}% of F&B` }, { k: g.key, c: g.color, v: String(g.n), label: g.n === 1 ? "visit" : "visits" }], notes: g.note ? [g.note] : [] };
+    <div class="legend">${shown.map((g) => { const spec = { title: g.name, rows: [{ k: g.key, c: g.color, v: money(g.a), label: `${sharePct(g.a / total * 100).replace("&lt;", "<")} of F&B` }, { k: g.key, c: g.color, v: String(g.n), label: g.n === 1 ? "visit" : "visits" }], notes: g.note ? [g.note] : [] };
       return `<div class="li dim${view.trend === g.key ? " pick" : ""}" data-trend="${g.key}" aria-expanded="${view.trend === g.key}"${tipAttr(spec, g.key)}>${mark(g.key, g.color, { size: 12 })}<span>${esc(g.name)}</span><b>${money(g.a)}</b>
-        <small class="ls"><span>${Math.round(g.a / total * 100)}% of F&amp;B</span><span>${legShare(g)}</span></small><small class="la">${legAmt(g)}</small></div>`; }).join("")}</div></div>
+        <small class="ls"><span>${sharePct(g.a / total * 100)} of F&amp;B</span><span>${legShare(g)}</span></small><small class="la">${legAmt(g)}</small></div>`; }).join("")}</div></div>
     ${view.trend ? trendCard(view.trend) : ""}</div>`;
 
   // 3. Month by month, stacked by group: tap a month for its breakdown, or a legend item to follow one group across months
@@ -2668,7 +2719,7 @@ function renderFood() {
       }[r.kind]();
       return `<li class="rd" style="--tone:var(--${tone})"><div class="rd-k">${markG}<span>${T[0]}</span>${tagP}</div><p class="rd-t">${T[1]}</p>${T[2] ? `<div class="rd-e">${T[2]}</div>` : ""}${T[3]}</li>`;
     };
-    h += `<div class="card" id="patterncard"><h2>Little patterns<small>What each of you favours, and what changed, read from every entry from ${esc(shortDate(first))} to ${esc(shortDate(cut))}${waiting ? `. ${esc(MONTH[+nowYm.slice(5) - 1])} joins once it ends` : ""}</small></h2>` +
+    h += `<div class="card" id="patterncard"><h2>Little patterns<small>Who favours what, and what changed, read from every entry from ${esc(shortDate(first))} to ${esc(shortDate(cut))}${waiting ? `. ${esc(MONTH[+nowYm.slice(5) - 1])} joins once it ends` : ""}</small></h2>` +
       (rd.length ? `<ul class="rd-list">${rd.map(card).join("")}</ul>` : `<div class="empty">Not enough logged yet to read any patterns.</div>`) + `</div>`;
   }
   return h;
@@ -2794,6 +2845,7 @@ function renderSettings() {
   if (window.YumTumWeb && YumTumWeb.email) h += `<div class="card"><h2>Account</h2><div class="vrow"><div style="min-width:0;overflow-wrap:anywhere">Signed in as <b>${esc(YumTumWeb.email)}</b></div><button type="button" class="btn" data-act="signout">Sign out</button></div></div>`;
   h += `<div class="card setlinks">${link("backup", "Backup and restore", bm && bm.day ? `end of ${dayName(bm.day)}` : "")}${link("report", "Report bugs and ideas", Store.feedback ? (fbOpen ? `${fbOpen} open` : "None open") : "")}</div>`;
   h += `<p class="muted appver" style="text-align:center;font-size:13px;margin:14px 0 0">YumTum V${APP_VERSION}</p>`;
+  h += (window.claude && window.claude.credit) || ""; // who made it: only demo.js has it (V15)
   if (window.YumTumWeb && !YumTumWeb.demo) h += `<p class="muted" id="keepline" style="text-align:center;font-size:13px;margin:4px 0 0">${Store.keepLine()}</p>`;
   h += `</div>`;
   $("#main").innerHTML = h;
@@ -3518,6 +3570,8 @@ addEventListener("resize", () => { clearTimeout(packT); packT = setTimeout(() =>
      Behind the keys      iOS: the form's colour goes on underneath, because the keyboard is see-through.
      Foot of the screen   iOS: the dock may use part of the home bar's space. Android: it stays above all of it.
      Status bar colour    Android website: dims with the page behind a form or a question.
+     Waiting changes      Apps: in a file of the app's own (Kept). Website: in the browser's storage.
+     Text size            Apps: as large as the phone's own, up to twice (html.big). Website: as designed.
      Sign-in              Apps: the phone's own Google sign-in (web.js). Website: Google's page. */
 const APP = window.YumTumShell || null, ANDROID = /Android/.test(navigator.userAgent), ANDROID_APP = !!APP && ANDROID, IOS_APP = !!APP && !ANDROID;
 document.documentElement.classList.toggle("android", ANDROID);
@@ -3672,11 +3726,6 @@ function paintSheet() {
   $("#f-blk").hidden = !blk; if (blk) paintBlk(); else $("#f-blk").innerHTML = "";
   packChips($("#sheet"));
   fitCatRow($("#f-cats"));
-}
-// a blocked range's first or last day: its note stays on one line, a size smaller, then without the range (the day heading has the date)
-function fitEdgeNotes() {
-  document.querySelectorAll(".edgenote").forEach((n) => { n.classList.remove("sm", "bare"); const over = () => n.scrollWidth > n.clientWidth + 1;
-    if (over()) n.classList.add("sm"); if (over()) n.classList.add("bare"); });
 }
 // one row for the category segments: 13 pt if the text needs it; two rows only if even that won't fit (V13.7)
 function fitCatRow(box) {
@@ -3880,23 +3929,22 @@ function reopenExpense(p, weekId) {
 const DRAFT_KEY = "yumtum-draft", DRAFT_DAYS = 7;
 const typedIn = () => ["#f-amt", "#f-name", "#f-venue", "#f-rm"].some((id) => (($(id) || {}).value || "").trim());
 let draftT = null;
-const dropDraft = () => { clearTimeout(draftT); try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} };
+const dropDraft = () => { clearTimeout(draftT); try { if (Kept.get(DRAFT_KEY) !== null) { const p = Kept.remove(DRAFT_KEY); if (p) p.catch(() => {}); } } catch (e) {} };
 function keepDraft() {
   clearTimeout(draftT);
   if (!sheet || sheet.kind !== "entry" || sheet.id || isBlkCat(sheet.c)) return;
   if (!typedIn()) { dropDraft(); return; }
   const { s, vals } = captureExpense(), { c, w, vt, pay, wk, wym, t, v, sub, addToWeekOff } = s;
-  try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ at: nowIso(), by: ME, day: TODAY, s: { c, w, vt, pay, wk, wym, t, v, sub, addToWeekOff }, vals })); } catch (e) { /* no room: then it isn't kept, as before */ }
+  try { const p = Kept.set(DRAFT_KEY, JSON.stringify({ at: nowIso(), by: ME, day: TODAY, s: { c, w, vt, pay, wk, wym, t, v, sub, addToWeekOff }, vals })); if (p) p.catch(() => {}); } catch (e) { /* no room: then it isn't kept, as before */ }
 }
 // At once, after the tap or key has been dealt with, so as little as possible is lost if the page is closed right then
-// (Android app: its storage reaches the phone about a second later, so the last choice before that can still be lost. Chrome keeps it.)
 const draftSoon = () => { if (sheet && sheet.kind === "entry" && !sheet.id) { clearTimeout(draftT); draftT = setTimeout(keepDraft, 0); } };
 // The last moment a phone reliably gives a page is when it's hidden (Chrome's page lifecycle guide); the rest is kept while typing
 document.addEventListener("visibilitychange", () => { if (document.hidden) keepDraft(); });
 addEventListener("pagehide", keepDraft);
 // What was kept, if it's this person's, recent and still makes sense. What has gone since (a week, a voucher, a type) is left out.
 function readDraft() {
-  let p = null; try { p = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); } catch (e) { p = null; }
+  let p = null; try { p = JSON.parse(Kept.get(DRAFT_KEY) || "null"); } catch (e) { p = null; }
   if (!p || !p.s || !Array.isArray(p.vals) || p.by !== ME || !(Date.now() - Date.parse(p.at) < DRAFT_DAYS * 864e5)) return null;
   const { s } = p, known = S.settings.categories.find((c) => c.id === s.c && !c.archived);
   if (!known || isBlkCat(s.c)) return null;
@@ -4127,6 +4175,10 @@ function updateSheetHints() {
 const typing = () => { const a = document.activeElement; return a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA") && !["date", "checkbox", "radio", "button"].includes(a.type) ? a : null; };
 // Android: always touch. Some phones say their screen is a mouse, which switched all of the keyboard handling off (V14.5).
 const touchUI = matchMedia("(pointer: coarse)").matches || ANDROID;
+// V15: how large the phone draws the text: a letter that should be 100 px high, measured. 1 on the website, whose text keeps its size
+const textScale = () => { const d = document.body.appendChild(Object.assign(document.createElement("div"), { textContent: "X", style: "position:absolute;visibility:hidden;font-size:100px;line-height:1;white-space:nowrap" })), h = d.getBoundingClientRect().height; d.remove(); return h / 100; };
+const noteText = () => { const was = document.documentElement.classList.contains("big"), now = textScale() >= 1.35; if (was !== now) { document.documentElement.classList.toggle("big", now); if (typeof packChips === "function") packChips(); } };
+noteText(); addEventListener("resize", noteText); document.addEventListener("visibilitychange", () => { if (!document.hidden) { noteText(); setTimeout(noteText, 400); } }); // it's changed in the phone's settings, and the letters may follow a moment later
 const KB = { on: false, h: 0, pad: 0, measured: false }; // h: the keyboard's height. pad: how much of it the page has to make room for
 // iOS: the keyboard with its suggestion row and the form toolbar ≈ 43% of the screen in portrait (measured on 6.1"–6.9")
 const FRAMED = window.top !== window;
@@ -4656,7 +4708,9 @@ let toastT = null, undoFn = null, toastGo = null;
 // that adds the wrong thing). For a moment after a message with Undo closes, taps on the spot where it was are ignored.
 let toastGone = null;
 const closeToast = () => { const el = $("#toastroot .toast"); if (el && (undoFn || toastGo)) toastGone = { at: Date.now(), r: el.getBoundingClientRect() }; clearTimeout(toastT); $("#toastroot").innerHTML = ""; undoFn = null; toastGo = null; };
-function toast(msg, undo, goId) {
+// Apps: "Added" and the like wait until the change is on the phone (Kept.busy: a few thousandths of a second), so they're never said too early
+function toast(...a) { const p = Kept.busy; if (p) Promise.race([p, new Promise((ok) => setTimeout(ok, 1500))]).then(() => showToast(...a)); else showToast(...a); }
+function showToast(msg, undo, goId) {
   if (sheet) goId = null; // over a form there is no row to jump to: the person is staying here
   undoFn = undo || null; toastGo = goId || null;
   $("#toastroot").innerHTML = `<div class="toast${goId || undo ? "" : " plain"}${sheet ? " insheet" : ""}" role="status">${goId ? `<button type="button" class="toast-go" data-act="toastgo"><span>${esc(msg)}</span><span class="tg" aria-hidden="true">›</span></button>` : `<span>${esc(msg)}</span>`}${undo ? `<button type="button" class="link toast-undo" data-act="undo">Undo</button>` : ""}</div>`;

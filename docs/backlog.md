@@ -45,8 +45,6 @@ builder's own records. Items marked **checked** were looked at again in the code
 ## Release goal: Android and iOS
 - **Tap sizes, in a later release of their own** (the owner, 23 Dec): 48 on Android through invisible padding, and whether the 36-high bubbles stay on iOS. Both change
   how the bubbles line up, so they're built, tested and released together. At 320 wide “Breakfast” nearly touches its bubble's edge: look at that too.
-- **V15's code pass, after the experts' tests:** text that follows the phone's size; the 11 px note wraps instead; a share under 1% says “<1%”, not 0%; “What each of you
-  favours” becomes “Who favours what”; and “iPhone:” in code comments becomes “iOS:”.
 - **Future releases work on both** (the owner, 20 Dec 2026). Since 22 Dec the goal is an iOS and Android app to show, built with Capacitor; the
   steps are in `docs/native-app-plan.md`.
 - **Opening offline while signed in** (step 1b): scoped there, not built. It waits until after the Android step, and goes with B10.
@@ -61,12 +59,9 @@ builder's own records. Items marked **checked** were looked at again in the code
 - **The apps (V15), started 23 Dec:** the plan, the risks and what's next are in `docs/native-app-plan.md`.
 - **Screen reader tests (VoiceOver and TalkBack) are on hold** until a later release (the owner, 23 Dec). The names and roles already in the page stay, and so do the
   quick checks on them. Open question for then: in the iPhone app, an automated tap on "+" with VoiceOver on didn't open the Add sheet. It may only be how the test tapped.
-- **From the independent tests, still open** (the full list, with reasons, is in `docs/v15-expert-tests.md`): an offline save lost if the app dies within about a second (goes with opening
-  offline); the "not protected" line in the apps (the same); and one Android setting so a
-  phone-to-phone copy leaves the waiting list behind.
-- **Not tested yet:** a small iPhone, and the app on Android 14 or an older web view.
-- **Larger text (R5):** the Android app already follows the phone's text size, because Android does that for every app's web view. The iPhone app and the
-  website don't. Whichever way the owner decides, one of the two has to change.
+- **From the independent tests, still open:** only what `docs/v15-expert-tests.md` lists under Later.
+- **Larger text on the website:** the apps follow the phone's text size (V15). The website keeps its own, as designed; nobody has asked for more there.
+- **Phones still to test:** Android 15 and 16 (their system images need downloading, and Google's licence accepted), and any real phone.
 
 ## Small fix for the next change
 - **The build doesn't clear old screenshots** from `public/shots/`. V14.1 deployed the retired Settings shot until it was deleted by hand and

@@ -1,9 +1,16 @@
 import SwiftUI
 import Capacitor
 
+/// Capacitor's page, with the app's own plugin added before the page starts.
+class PageViewController: CAPBridgeViewController {
+    override func capacitorDidLoad() {
+        bridge?.registerPluginInstance(KeepPlugin())
+    }
+}
+
 public struct CapacitorView: UIViewControllerRepresentable {
     public func makeUIViewController(context: Context) -> CAPBridgeViewController {
-        let page = CAPBridgeViewController()
+        let page = PageViewController()
         page.view.backgroundColor = UIColor(named: "Page") // the page's own colour, light or dark, until it has drawn itself
         return page
     }

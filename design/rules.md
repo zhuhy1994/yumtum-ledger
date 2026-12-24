@@ -21,7 +21,7 @@ The owner's own short list is [`docs/ui-rules.md`](../docs/ui-rules.md). If the 
 |---|---|---|---|---|
 | L1 | Nothing scrolls sideways. Bubbles and rows wrap. One exception: a zoomed trend chart scrolls inside its own card | The owner's rule from the first version. It also ruled out paged cards, which need sideways swipes | V1, V5 | `sweep`, `layout`, `bubbles Z1`, `ui X7b` |
 | L2 | Check at 320 wide and at the 440-wide phone it was designed on, and on Android at 360 and 411 | A row that fits one width wraps on another. “Bites” fitted at 440 and dropped to a new line on everything narrower | V5, V14.5 | `layout`, `bubbles` |
-| L3 | One spacing scale: sheets and tiles use gaps of 4, 8, 12 or 16. Older CSS still has 6, 10 and 14 | The owner, 1 Nov: “check around your spacings and wrappings used to see which are the settings that need to be universally applied”. Guidance: a small set of steps keeps spacing consistent across layouts ([Atlassian](https://atlassian.design/foundations/spacing)) | V10 | By eye |
+| L3 | One spacing scale: sheets and tiles use gaps of 4, 8, 12 or 16. Older CSS still has 6, 10 and 14, and a sheet has 10 at its top and 20 above its title | The owner, 1 Nov: “check around your spacings and wrappings used to see which are the settings that need to be universally applied”. Guidance: a small set of steps keeps spacing consistent across layouts ([Atlassian](https://atlassian.design/foundations/spacing)) | V10 | By eye |
 | L4 | Bubbles fill the width in as few rows as possible. A row gives up side padding, then goes to 13 px text, before it wraps | The owner asked for the fewest rows, and for narrow phones to match the wide one | V9, V14.5 | `ui9 A3`, `ui9 L4`, `bubbles T1` |
 | L5 | One component per job: one week tile, one calendar, one table builder | A new pairing becomes a one-line change | V6.5, V9.9 | By eye |
 | L6 | What you tapped stays under your finger. A redraw never moves it | Sheets jumped while a choice was being tapped | V9.5 | `ui95 P1`, `v12 T1` |
@@ -112,7 +112,7 @@ that isn't settled: see [`docs/backlog.md`](../docs/backlog.md).
 | N7 | Chart labels never overlap. If there's no room, the less important ones go | The owner, 18 Oct, asking for the trend graph: “simple but clear”. Guidance: on a small screen, hide the least important annotations ([Datawrapper](https://www.datawrapper.de/blog/text-in-data-visualizations)) | V6.5 | `ui X7a`, `ui X7d`, `v113 A7` |
 | N8 | Facts that explain each other stay in one list | Shares add up to a whole, so splitting them over pages hides why one moved | V7 | By eye |
 | N9 | A short reading about habits must be countable from the entries, fair to each person, and not repeat a card above | Early drafts guessed from side notes, or read a change in logging as a change in habit | V10.7 | `core` |
-| N10 | An amount shortened to thousands says “~” when that rounds it: $10,123.45 is ~$10.12k. So do estimates | The owner asked for it | V9.5 | `ui95 N1` |
+| N10 | An amount shortened to thousands says “~” when that rounds it: $10,123.45 is ~$10.12k. So do estimates, with one “~”, not two | The owner asked for it | V9.5, V15 | Part: `ui95 N1` for amounts, `v15 M1` and `M2` for two of the estimates |
 
 The thresholds behind N2 to N5, and the reasons, are in [`docs/insights.md`](../docs/insights.md).
 

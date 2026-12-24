@@ -115,19 +115,29 @@
     reset() { store.clear(); location.reload(); }, // only the demo's own keys
   });
   let ready; const whenReady = new Promise((r) => (ready = r));
-  window.claude = { use: (name) => whenReady.then(() => (name === "db" ? db : name === "user" ? user : null)) };
-  const css = `#demo-bar{position:sticky;top:0;z-index:14;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 16px;padding-top:calc(8px + env(safe-area-inset-top,0px));background:var(--accent,#1f7a4d);color:var(--accent-ink,#fff);font-size:13px;line-height:1.3}
-#demo-bar button{flex:none;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid currentColor;background:transparent;color:inherit;font:inherit;font-weight:600}`;
+  // who made it: under the version at the foot of the demo's Settings, in its style (V15; the owner's words). Not in the bar above, and not on
+  // Log or Summary, where the tab bar floats over the foot. The link's own padding makes it 44 high to tap without moving the lines apart
+  const CODE = "https://github.com/zhuhy1994/yumtum-ledger"; // the public code
+  const credit = `<div class="credit"><p class="muted">Designed by Huaying, built with Claude.</p><p class="muted">© 2026 Huaying&nbsp;· <a href="${CODE}" target="_blank" rel="noopener">Code and licence on GitHub</a></p></div>`;
+  window.claude = { credit, use: (name) => whenReady.then(() => (name === "db" ? db : name === "user" ? user : null)) };
+  const css = `.credit p{margin:4px 0 0;text-align:center;font-size:13px;line-height:1.4;text-wrap:balance}
+.credit a{display:inline-block;color:inherit;text-decoration:underline;text-underline-offset:2px;padding:13px 0;margin:-13px 0}
+body{margin-inline:0;padding-inline:24px} /* the same 24 as in the app (8 + 16), in one piece: the page clips what's drawn past its box, and the bar goes to the sides */
+#demo-bar{position:relative;z-index:14;display:grid;gap:6px;margin:-8px -24px 0;padding:8px 16px 10px;background:var(--accent,#1f7a4d);color:var(--accent-ink,#fff);font-size:13px;line-height:1.3}
+#demo-bar .demo-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 8px}
+#demo-bar :is(a,button){display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid currentColor;background:transparent;color:inherit;font:inherit;font-weight:600;text-decoration:none;white-space:nowrap}`;
   addEventListener("DOMContentLoaded", () => {
     if (!docs) { docs = seed(); try { save(); } catch (e) {} }
     const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
     const bar = document.createElement("div"); bar.id = "demo-bar"; bar.setAttribute("role", "status");
-    bar.innerHTML = `<span>Demo · sample data, saved only in this browser</span><button type="button" id="demo-reset">Start over</button>`;
+    // two rows at every width (V15): what this is; then the code, as on the welcome page, and Start over. It scrolls away with the page: the label
+    // beside the name goes on saying where changes are kept
+    bar.innerHTML = `<span>Demo · sample data, kept in this browser</span><div class="demo-row"><a href="${CODE}" target="_blank" rel="noopener">See the code on GitHub</a><button type="button" id="demo-reset">Start over</button></div>`;
     document.body.insertBefore(bar, document.body.firstChild);
     if (window.YumTumShell) { // Apps: there's no browser Back, so the demo has its own way out
-      const out = document.createElement("button"); out.type = "button"; out.id = "demo-out"; out.textContent = "Close demo"; out.onclick = () => YumTumShell.leaveDemo(); bar.appendChild(out);
-      bar.querySelector("span").textContent = "Demo · sample data, only in this app";
-      bar.style.margin = "calc(-8px - env(safe-area-inset-top,0px)) calc(50% - 50vw) 0"; // it fills the space behind the clock, from side to side (8px: the page's own margin)
+      const out = document.createElement("button"); out.type = "button"; out.id = "demo-out"; out.textContent = "Close demo"; out.onclick = () => YumTumShell.leaveDemo(); bar.querySelector(".demo-row").appendChild(out);
+      bar.querySelector("span").textContent = "Demo · sample data, kept in this app";
+      bar.style.marginTop = "calc(-8px - env(safe-area-inset-top,0px))"; bar.style.paddingTop = "calc(8px + env(safe-area-inset-top,0px))"; // it fills the space behind the clock (8px: the page's own margin)
     }
     bar.querySelector("#demo-reset").onclick = () => { if (confirm("Start over with fresh made-up data? What you added here is removed.")) W.reset(); };
     ready();

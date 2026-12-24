@@ -70,7 +70,7 @@
   const blkt = $(".blkgrp .blkt"), addb = $(".blkgrp .addblk"), addw = $(".addwk");
   t("B3", "its title is a square solid box (V11.7), + Add to Blocked dates a square dashed button; + Add to Week stays round", getComputedStyle(blkt).borderTopStyle === "solid" && getComputedStyle(blkt).borderTopLeftRadius === "0px" && getComputedStyle(addb).borderTopLeftRadius === "0px" && getComputedStyle(addb).borderTopStyle === "dashed" && /^\+ Add to Blocked dates$/.test(addb.textContent) && (!addw || parseFloat(getComputedStyle(addw).borderTopLeftRadius) > 8));
   const en = $('.day[data-day="2026-07-18"] .edgenote');
-  t("B4", "the Log's Entries allowed line: a square solid box (V11.7), one line", en && getComputedStyle(en).borderTopLeftRadius === "0px" && getComputedStyle(en).borderTopStyle === "solid" && en.scrollWidth <= en.clientWidth + 1);
+  t("B4", "the Log's Entries allowed line: a square solid box (V11.7), whole, with its dates, and never under 12 px (V15: it wraps where it doesn't fit)", en && parseFloat(getComputedStyle(en).fontSize) >= 12 && en.querySelector(".rng").offsetHeight > 0 && getComputedStyle(en).borderTopLeftRadius === "0px" && getComputedStyle(en).borderTopStyle === "solid" && en.scrollWidth <= en.clientWidth + 1);
   last.click(); await wait(250);
   t("B5", "Blocked view: only the blocked list, the top says Blocked dates · Travel $268.40", $$("#main .entry").length === 1 && /Blocked dates\s*Travel\s*\$268\.40/.test($("#weekinfo").textContent) && last.isConnected !== undefined && $('#weeks [data-week="@blk"]').getAttribute("aria-pressed") === "true", [$$("#main .entry").length, $("#weekinfo").textContent]);
   $(".addblk").click(); await wait(450);

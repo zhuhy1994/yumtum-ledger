@@ -99,7 +99,11 @@ const SUITES = {
   "bubbles-360": { file: "tests/bubbles.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", w: 360, h: 834, touch: true },
   "shell": { file: "tests/shell.test.js", page: "index-web.html", query: "web=1&now=2026-11-13&fbuser=alex&signedin=1", app: true }, // V15: only inside the apps
   "gestures": { file: "tests/gestures.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", phone: true }, // the Android phone only
-  "draft-402": { file: "tests/draft.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", w: 402, h: 874, touch: true }, // V15
+  "v15": { file: "tests/v15.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", w: 390, h: 844, touch: true }, // V15: small wording fixes
+  "big-text-316": { file: "tests/big-text.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", w: 316, h: 700, touch: true, webOnly: true }, // V15: the largest text and display Android has
+  "big-text-411": { file: "tests/big-text.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", w: 411, h: 890, touch: true, webOnly: true },
+  "big-text-some": { file: "tests/big-text.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1&text=1.4", w: 360, h: 740, touch: true, webOnly: true }, // just past where the rows are stacked
+  "draft-402": { file: "tests/draft.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", w: 402, h: 874, touch: true, webOnly: true }, // V14.6. Not in the apps: it opens the page in frames, and their files (V15) answer only the main page
   "real-keys": { file: "tests/real-keys.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", w: 440, h: 796, touch: true, keys: true }, // V15: a physical keyboard, so none of the phone's own keys
   "late-keyboard-low": { file: "tests/late-keyboard.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1&low=1", w: 874, h: 330, touch: true, keys: true }, // V14.6: on its side in a browser with its own bars: 70 px left above the keys (measured in Chrome)
   "late-keyboard-side": { file: "tests/late-keyboard.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", w: 874, h: 402, touch: true, keys: true }, // V14.6: the phone on its side
@@ -117,6 +121,12 @@ const SUITES = {
   "v126-320": { file: "tests/v126.test.js", query: "seed=seed-rc.json&now=2026-11-13", w: 320, h: 700, touch: true },
   "demo-390": { file: "tests/demo.test.js", page: "index-demo.html", query: "", w: 390, h: 844, touch: true },
   "demo-320": { file: "tests/demo.test.js", page: "index-demo.html", query: "", w: 320, h: 700, touch: true },
+  "demo-bar-320": { file: "tests/demo-bar.test.js", page: "index-demo.html", query: "", w: 320, h: 700, touch: true },
+  "demo-bar-320-dark": { file: "tests/demo-bar.test.js", page: "index-demo.html", query: "", w: 320, h: 700, touch: true, dark: true },
+  "demo-bar-360": { file: "tests/demo-bar.test.js", page: "index-demo.html", query: "", w: 360, h: 740, touch: true },
+  "demo-bar-360-dark": { file: "tests/demo-bar.test.js", page: "index-demo.html", query: "", w: 360, h: 740, touch: true, dark: true },
+  "demo-bar-440": { file: "tests/demo-bar.test.js", page: "index-demo.html", query: "", w: 440, h: 956, touch: true },
+  "demo-bar-440-dark": { file: "tests/demo-bar.test.js", page: "index-demo.html", query: "", w: 440, h: 956, touch: true, dark: true }, // V15: the demo's bar and its credit
   accuracy: { file: ".audit/testcases.js", ...DESK, kind: "accuracy" },
   "sweep-light": { file: ".audit/sweep-v5.js", w: 320, h: 700, kind: "sweep" },
   "sweep-dark": { file: ".audit/sweep-v5.js", w: 320, h: 700, dark: true, kind: "sweep" },
@@ -270,7 +280,7 @@ const stray = given.filter((n) => n !== "quick" && !AREAS[n] && !SUITES[n]); if 
 { // every suite has one home in groups.mjs, or --changed would miss it
   const homes = Object.values(AREAS).flatMap((a) => a.suites), odd = [...Object.keys(SUITES).filter((n) => homes.filter((h) => h === n).length !== 1), ...homes.filter((n) => !SUITES[n])];
   if (odd.length) { console.log("groups.mjs: these need exactly one area: " + [...new Set(odd)].join(", ")); process.exit(1); } }
-const canRun = (n) => { const s = SUITES[n]; return inApp || args.includes("--app-ios") ? !!appPage(s.page) && !(args.includes("--app-ios") && (s.phone || s.keys)) : args.includes("--webkit") ? !n.startsWith("sweep") && !s.phone && !s.keys && !s.app : args.includes("--android") ? !s.app && !/^(sweep|design|layout|regress)/.test(n) : !s.phone && !s.app; };
+const canRun = (n) => { const s = SUITES[n]; return inApp || args.includes("--app-ios") ? !!appPage(s.page) && !s.webOnly && !(args.includes("--app-ios") && (s.phone || s.keys)) : args.includes("--webkit") ? !n.startsWith("sweep") && !s.phone && !s.keys && !s.app : args.includes("--android") ? !s.app && !/^(sweep|design|layout|regress)/.test(n) : !s.phone && !s.app; };
 // A phone has one size, its own: where a suite runs at several sizes on the Mac, once is enough there
 const onceOn = (list) => { if (!["--android", "--webkit", "--app", "--app-ios"].some((k) => args.includes(k))) return list; const had = new Set(); return list.filter((n) => { const s = SUITES[n], k = s.file + "|" + s.query + "|" + !!s.dark; if (given.includes(n) || s.phone) return true; if (had.has(k)) return false; had.add(k); return true; }); };
 let picked = onceOn(expand(given).filter((n) => given.includes(n) || canRun(n)));
@@ -296,6 +306,10 @@ if (onMac && !args.includes("--one")) {
     })));
     writeFileSync(TIMES, JSON.stringify(took));
     const lost = all.filter((n) => !seen[n]); // a suite that said nothing isn't a pass
+    if (!picked.length) { // everything: say so by the numbers, so a suite that's listed but never runs can't hide
+      const names = Object.keys(SUITES), later = names.filter((n) => !all.includes(n)), ran = Object.keys(seen).length;
+      console.log(`Listed: ${names.length} suites. Run here: ${ran} of the ${all.length} that can run on a computer. Only on a phone or in the apps: ${later.length} (${later.join(", ")}): add --android, --app or --app-ios`);
+    }
     console.log(`${all.length - bad.length - lost.length} of ${all.length} suites pass, in ${Math.round((Date.now() - t0) / 1000)} s${bad.length ? `. Failed: ${bad.join(", ")}` : ""}${lost.length ? `. No result: ${lost.join(", ")}` : ""}`);
     process.exit(bad.length || lost.length ? 1 : 0);
   }

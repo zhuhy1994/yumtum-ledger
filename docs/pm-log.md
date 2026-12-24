@@ -424,3 +424,16 @@ No spending data in this file: no amounts, places or entries from the real ledge
 - **Save with a physical keyboard** (the PM asked for a check): yes, it happens on the website, on an iPhone. In Safari's simulator, on the live demo with no on-screen keys, Save stayed about 220 pt too
   high after leaving Remarks. Not on a Mac, in Chrome or in Safari's engine. Fixed on `feature/v15-apps` (`real-keys`); not in V14.6, which has only what the PM listed.
 - **For the PM:** the README's "How a save works" link points to line 972 of `app.html`. From V14.6 it's line 974.
+- **V14.6 went live on 24 Dec** (the owner: "Yes, deploy V14.6 on d45fdba as described"). Backup first, `main` at `6272c2b`, hosting only. The live page is byte for byte the tested build. All 81 Mac suites,
+  74 in Safari, 16 on Android, rules 91, real SDK 6 and restore 6 passed. Two tests were corrected on the way: the version typed into `h1`, and `keyboard P1b`, which counted a dock behind the keyboard.
+- **V15, the reviewer's blockers** (the owner: "start the V15 round: push feature/v15-apps after the privacy sweep, then the blockers, the leftovers and the three Capacitor questions"):
+  - **Waiting changes and a half-typed expense are in a file of the app's own** (`Kept` in `app.html`, `native/shell.js`, `KeepPlugin`). "Added" waits until it's written. Android, app killed within half a second
+    of "Added": 0 of 5 kept before, 5 of 5 after. Not Preferences, as first suggested: on Android it answers before the file is on the phone.
+  - **Found on the way:** the demo inside the apps would have used the owner's waiting changes. Never released; closed, with a test (`demo K2b`).
+  - **Larger text:** both apps follow the phone's text size, up to twice as large. From about 1.35 times rows are stacked (`html.big`). `big-text` checks every screen at 316, 360 and 411 wide.
+  - **`--all` prints how many suites are listed, how many ran and which need a phone.**
+- **The leftovers:** one "~" on $10,000 and more; "<1%" for a small share; "Who favours what"; the 11 px note wraps instead; N10, L3 and one line of `ui-rules.md`.
+- **The demo's credit** (the owner's words, 24 Dec: "Designed by Huaying, built with Claude."): at the foot of the demo's Settings only. The bar at the top has two rows, with the code's link and Start over, and scrolls away (the PM and the design reviewer).
+- **Capacitor, the PM's three questions:** (1) sign-in will be the phone's own Google sign-in, giving a token to Firebase; never a web view. It isn't set up, so it has never been tried with a real account. (2) Capacitor is 9.2.1, with its
+  recommended handling of the system bars, so the page needs no `--safe-area-inset-*` variables and there's no edge-to-edge plugin. (3) Waiting changes and drafts are in files; Firestore's own offline cache isn't used at all, and
+  opening offline must not rely on it. Firebase is pinned at 13.3.0.

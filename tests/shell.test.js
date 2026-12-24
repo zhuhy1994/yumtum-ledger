@@ -52,6 +52,20 @@
     t("D3", "opening it again shows the same screen: it wasn't closed", (await phone("front")) === "app.web.yumtumledger" && $('[data-tab="settings"]').matches('[aria-current="page"],[aria-selected="true"],.on') && !!document.querySelector("#main"), [await phone("front"), $('[data-tab="settings"]').outerHTML.slice(0, 120)]);
   } else { const x = $("#sheet [data-act='close'], #sheet .x, #sheet .close"); if (x) x.click(); await until(() => !$("#sheet"), 1500); }
 
+  // V15 (written before the code): waiting changes and a half-typed expense are in the app's own files, not in the page's storage, which reaches
+  // the phone late and can be cleared. The answer comes when it's written: what's on the phone then is read back from the phone itself
+  const files = async () => (await window.Capacitor.registerPlugin("Keep").all()).values;
+  await S.keep.set("test-note", "é “kept”"); const f1 = await files(); await S.keep.remove("test-note"); const f2 = await files();
+  t("F1", "what's kept is in the app's own files when it says so, and gone when removed", f1["test-note"] === "é “kept”" && !("test-note" in f2) && S.keep.get("test-note") === null, [f1["test-note"], "test-note" in f2]);
+  let refused = ""; try { await S.keep.set("../out", "x"); } catch (e) { refused = String(e.message || e); } t("F2", "and nothing can be written outside that folder", /not a key/.test(refused), refused);
+  localStorage.removeItem("yumtum-pending-v8"); localStorage.removeItem("yumtum-draft");
+  if (!$("#sheet")) { $("#fab").click(); await until(() => $("#sheet")); } await wait(400); const amt = $("#f-amt"); amt.value = "6.21"; amt.dispatchEvent(new Event("input", { bubbles: true })); await wait(300);
+  const f3 = await files(); t("F3", "a half-typed expense goes there, not to the page's storage", /6\.21/.test(f3["yumtum-draft"] || "") && !localStorage.getItem("yumtum-draft"), Object.keys(f3));
+  $("#sheet").requestSubmit(); await until(() => !$("#sheet")); await until(() => /Added/.test($("#toastroot").textContent)); const f4 = await files();
+  t("F4", "so does a saved one, by the time it says Added", "yumtum-pending-v8" in f4 && !localStorage.getItem("yumtum-pending-v8") && !("yumtum-draft" in f4), Object.keys(f4));
+  await until(() => /Synced/.test($("#sync").textContent)); await wait(700); $('[data-tab="settings"]').click(); await wait(400);
+  t("F5", "Settings says waiting changes are protected", /protected on this phone/.test(($("#keepline") || {}).textContent), ($("#keepline") || {}).textContent); $('[data-tab="log"]').click(); await wait(300);
+
   // sign-in: until the apps are registered with Google the shell says so, and never opens a web sign-in
   let code = ""; try { await S.googleToken(); } catch (e) { code = e.code; }
   t("E1", "Google sign-in says it isn't set up yet", code === "not-set-up", code);

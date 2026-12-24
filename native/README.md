@@ -6,6 +6,7 @@ The same page as the website, in a [Capacitor](https://capacitorjs.com) shell. T
 |---|---|
 | `build.mjs` | Makes `www/`, the files inside the apps, from the website's build. Google's three database files go inside too, so nothing is fetched to open the app |
 | `shell.js` | What the page needs from the phone: Android's Back, the way out of the demo and, later, Google sign-in. The page asks for `window.YumTumShell` |
+| `KeepPlugin.java`, `KeepPlugin.swift` | Waiting changes and a half-typed expense, one small file each, in the app's own folder. The page's storage reaches the phone late and can be cleared; Capacitor's Preferences answers before the file is written |
 | `ios/`, `android/` | The two projects. Written by Capacitor, then given YumTum's icon and colours |
 | `capacitor.config.json` | The app's id and name |
 

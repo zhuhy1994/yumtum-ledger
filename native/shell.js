@@ -4,14 +4,35 @@
   "use strict";
   const Cap = window.Capacitor;
   if (!Cap || !Cap.isNativePlatform || !Cap.isNativePlatform()) return;
-  const App = Cap.registerPlugin("App"), platform = Cap.getPlatform(), inDemo = /\/demo\//.test(location.pathname);
+  const App = Cap.registerPlugin("App"), Files = Cap.registerPlugin("Keep"), platform = Cap.getPlatform(), inDemo = /\/demo\//.test(location.pathname);
   let hold = 0; // a second swipe right after one that closed something is an accident: until then it does nothing
   const backs = []; // who may answer Back, newest first; each says true if it closed something
+  // What must outlast the page, in files of the app's own (KeepPlugin.java, KeepPlugin.swift). They're read once, when the page starts
+  // (`ready`), and kept here too, so the page can look things up at once. `set` and `remove` answer when it's done on the phone.
+  const kept = {}, done = {};
+  const change = (key, value) => {
+    if (done[key] && kept[key] === value) return done[key]; // nothing new to write
+    if (value === undefined) delete kept[key]; else kept[key] = value;
+    const p = (done[key] = value === undefined ? Files.remove({ key }) : Files.set({ key, value })); p.catch(() => { if (done[key] === p) delete done[key]; });
+    return p;
+  };
+  const keep = { failed: false, get: (key) => (key in kept ? kept[key] : null), set: (key, value) => change(key, String(value)), remove: (key) => change(key) };
+  keep.ready = Files.all().then((r) => { Object.entries(r.values || {}).forEach(([k, v]) => { if (!(k in kept)) kept[k] = v; }); }, () => { keep.failed = true; });
   const leaveDemo = () => { location.href = "../index.html"; };
-  window.YumTumShell = { platform, onBack: (f) => backs.unshift(f), leaveDemo,
+  window.YumTumShell = { platform, keep, onBack: (f) => backs.unshift(f), leaveDemo,
     // Google refuses to show its sign-in page inside an app, so the phone's own Google sign-in gives a token instead.
     // Not set up yet: it needs the two apps registered in the Firebase project (native/README.md)
     googleToken: async () => { throw { code: "not-set-up" }; } };
+  // iOS app: the page follows the phone's text size (Settings > Display & Brightness, or Accessibility), from as designed up to twice as large.
+  // Apple's own body text says how large that is: 17 px as standard. (Android's web view enlarges the page's text by itself.)
+  if (platform === "ios") {
+    const root = document.documentElement, follow = () => {
+      const p = root.appendChild(document.createElement("span")); p.style.cssText = "font:-apple-system-body;-webkit-text-size-adjust:none;position:absolute;visibility:hidden";
+      const times = Math.min(2, Math.max(1, parseFloat(getComputedStyle(p).fontSize) / 17 || 1)); p.remove();
+      root.style.setProperty("-webkit-text-size-adjust", `${Math.round(times * 100)}%`); dispatchEvent(new Event("resize")); // the page looks again (noteText in app.html)
+    };
+    follow(); document.addEventListener("visibilitychange", () => { if (!document.hidden) follow(); });
+  }
   // Android app: Back goes to the app before the page. With nothing to close it leaves the demo, or puts YumTum away, still open.
   // iOS app: there's no Back; the demo has its own way out (demo.js).
   if (platform === "android") App.addListener("backButton", () => {

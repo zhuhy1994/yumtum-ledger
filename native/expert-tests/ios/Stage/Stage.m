@@ -41,6 +41,10 @@ __attribute__((constructor)) static void stage(void) {
     NSDictionary *env = NSProcessInfo.processInfo.environment;
     outDir = env[@"YT_OUT"]; page = env[@"YT_PAGE"];
     if (!outDir.length) return;
+    if (env[@"YT_FRESH"]) { // (24 Dec: waiting changes are now in the app's own files, so a fresh phone has none)
+        NSURL *support = [NSFileManager.defaultManager URLsForDirectory:NSApplicationSupportDirectory inDomains:NSUserDomainMask].firstObject;
+        [NSFileManager.defaultManager removeItemAtURL:[support URLByAppendingPathComponent:@"keep"] error:nil];
+    }
 
     // 1. the first load goes to the address asked for; later loads are the app's own
     replace(WKWebView.class, @selector(loadRequest:), ^id(IMP old) {

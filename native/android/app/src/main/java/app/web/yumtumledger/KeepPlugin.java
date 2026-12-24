@@ -1,0 +1,81 @@
+package app.web.yumtumledger;
+
+import android.util.AtomicFile;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+
+/**
+ * What must outlast the page: changes waiting to save, and a half-typed expense. One small file for each.
+ *
+ * Why not the page's own storage: it reaches the phone up to a second late, and Android may clear it when it's short of space.
+ * Why not Capacitor's Preferences: it answers before the data is on the phone (SharedPreferences.apply), and "Added" waits for this answer.
+ * The folder isn't part of Android's backups or of a copy to another phone: a waiting change belongs to this phone only.
+ */
+@CapacitorPlugin(name = "Keep")
+public class KeepPlugin extends Plugin {
+
+    private File folder() {
+        File f = new File(getContext().getNoBackupFilesDir(), "keep");
+        f.mkdirs();
+        return f;
+    }
+
+    private AtomicFile file(PluginCall call) {
+        String key = call.getString("key", "");
+        if (!key.matches("[a-z0-9-]+")) {
+            call.reject("not a key: " + key);
+            return null;
+        }
+        return new AtomicFile(new File(folder(), key));
+    }
+
+    /** Everything kept, as { values: { key: text } }. The page asks once, before it starts. */
+    @PluginMethod
+    public void all(PluginCall call) {
+        JSObject values = new JSObject();
+        File[] files = folder().listFiles((dir, name) -> name.matches("[a-z0-9-]+"));
+        for (File f : files == null ? new File[0] : files) {
+            try {
+                values.put(f.getName(), new String(new AtomicFile(f).readFully(), StandardCharsets.UTF_8));
+            } catch (IOException e) {
+                call.reject("couldn't read " + f.getName(), e);
+                return;
+            }
+        }
+        call.resolve(new JSObject().put("values", values));
+    }
+
+    /** Answers once the text is on the phone, not before. */
+    @PluginMethod
+    public void set(PluginCall call) {
+        AtomicFile f = file(call);
+        if (f == null) return;
+        FileOutputStream out = null;
+        try {
+            out = f.startWrite();
+            out.write(call.getString("value", "").getBytes(StandardCharsets.UTF_8));
+            out.flush();
+            out.getFD().sync();
+            f.finishWrite(out);
+            call.resolve();
+        } catch (IOException e) {
+            if (out != null) f.failWrite(out);
+            call.reject("couldn't write", e);
+        }
+    }
+
+    @PluginMethod
+    public void remove(PluginCall call) {
+        AtomicFile f = file(call);
+        if (f == null) return;
+        f.delete();
+        call.resolve();
+    }
+}

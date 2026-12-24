@@ -27,9 +27,9 @@
   t("L2", "the top has Spent, Not counted and Blocked dates · Travel $268.40, the labels in one column", /Blocked dates\s*Travel\s*\$268\.40/.test(julyTop()) && lab.filter(([s]) => s).length === 3 && new Set(lab.filter(([s]) => s).map((x) => x[1])).size === 1, lab);
   t("L3", "3 days not in a week (the Island trip day, 18 Jul, is in a week)", /3\s*days not in a week/.test(julyTop()), julyTop().slice(0, 80));
   const note = (d) => $(`.day[data-day="${d}"] .edgenote`);
-  const oneLine = (n) => n && n.scrollWidth <= n.clientWidth + 1 && n.getBoundingClientRect().height < 30;
-  t("L4", "18 Jul: Entries allowed · Start of the blocked dates, one line, dashed oval", note("2026-07-18") && /^Entries allowed · Start of the blocked dates/.test(note("2026-07-18").textContent) && oneLine(note("2026-07-18")) && getComputedStyle(note("2026-07-18")).borderTopStyle === "solid", note("2026-07-18") && [note("2026-07-18").textContent, note("2026-07-18").scrollWidth, note("2026-07-18").clientWidth]);
-  t("L5", "22 Jul: … End of the blocked dates, one line", note("2026-07-22") && /End of the blocked dates/.test(note("2026-07-22").textContent) && oneLine(note("2026-07-22")));
+  const whole = (n) => n && n.scrollWidth <= n.clientWidth + 1 && n.getBoundingClientRect().height < (innerWidth < 360 ? 50 : 30) && parseFloat(getComputedStyle(n).fontSize) >= 12; // V15: on two lines at 320, instead of smaller
+  t("L4", "18 Jul: Entries allowed · Start of the blocked dates, whole, in a box", note("2026-07-18") && /^Entries allowed · Start of the blocked dates/.test(note("2026-07-18").textContent) && whole(note("2026-07-18")) && getComputedStyle(note("2026-07-18")).borderTopStyle === "solid", note("2026-07-18") && [note("2026-07-18").textContent, note("2026-07-18").scrollWidth, note("2026-07-18").clientWidth]);
+  t("L5", "22 Jul: … End of the blocked dates, whole", note("2026-07-22") && /End of the blocked dates/.test(note("2026-07-22").textContent) && whole(note("2026-07-22")));
   t("L6", "18 Jul's day total leaves out the trip", /\$19\.90/.test($('.day[data-day="2026-07-18"] .dayhead').textContent), $('.day[data-day="2026-07-18"] .dayhead').textContent);
 
   // ---- 3. the week page: struck-through blocked days, circled allowed ones, and the reported move

@@ -12,13 +12,13 @@ import { join } from "node:path";
 export const AREAS = {
   log: { about: "the Log: entries, weeks, budget card, dragging, the dock", suites: ["ui", "ui8b", "ui99", "h1", "h2", "v113-320", "v113-402", "v117-320", "v117-402"] },
   add: { about: "Add and Edit: the form, its bubbles, the keyboard, double taps", suites: ["e2e", "ui9", "sheet-402", "sheet-840", "h5", "h6", "v132-402", "v132-320", "v135-402", "v135-320", "v137-402", "v137-390", "v137-320", "bubbles-440", "bubbles-411", "bubbles-393", "bubbles-375", "bubbles-360", "late-keyboard", "late-keyboard-side", "real-keys", "late-keyboard-low", "draft-402", "back"] },
-  summary: { about: "Summary: charts, the monthly report, Repeat visits, the figures", suites: ["ui95", "layout-320", "layout-402", "v125-320", "v125-402", "v126b-402", "accuracy", "regress-future-trend", "regress-ghost-person", "regress-sort-week", "regress-travel-flag", "regress-trip-avg", "regress-unsorted-note"] },
+  summary: { about: "Summary: charts, the monthly report, Repeat visits, the figures", suites: ["v15", "ui95", "layout-320", "layout-402", "v125-320", "v125-402", "v126b-402", "accuracy", "regress-future-trend", "regress-ghost-person", "regress-sort-week", "regress-travel-flag", "regress-trip-avg", "regress-unsorted-note"] },
   settings: { about: "Settings: names, groupings, blocked dates, budgets", suites: ["h4", "v115-320", "v115-402", "v116-320", "v116-402", "v12-320", "v12-402", "v131-402"] },
   search: { about: "Search and its filters", suites: ["ui75", "h3"] },
   saving: { about: "Saving, two phones at once, offline, backup and restore", suites: ["ui8", "v126-320", "v126-402", "v136-402", "v136-320", "v142-402", "waiting-402", "waiting-320", "waiting-held"] },
   welcome: { about: "The welcome page, signing in, the private page", suites: ["web-visitor", "web-visitor-390", "web-visitor-320", "web-visitor-dark", "web-offline", "web-failed", "web-member", "web-kept", "web-private", "back-welcome", "moved"] },
-  demo: { about: "The demo", suites: ["demo-390", "demo-320"] },
-  look: { about: "Colours, contrast, sizes and nothing sideways, on every screen", suites: ["design-light", "design-dark", "sweep-light", "sweep-dark"] },
+  demo: { about: "The demo", suites: ["demo-390", "demo-320", "demo-bar-320", "demo-bar-320-dark", "demo-bar-360", "demo-bar-360-dark", "demo-bar-440", "demo-bar-440-dark"] },
+  look: { about: "Colours, contrast, sizes and nothing sideways, on every screen", suites: ["big-text-316", "big-text-411", "big-text-some", "design-light", "design-dark", "sweep-light", "sweep-dark"] },
   phone: { about: "What only a real phone does: Back, swipes, its keyboard, turning it", suites: ["android", "gestures", "gestures-buttons", "keyboard", "keyboard-360", "keyboard-slow", "keyboard-buttons", "bubbles-phone-360"] },
   apps: { about: "What only the iOS and Android apps do", suites: ["shell"] },
 };
