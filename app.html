@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="YumTum">
 <meta name="theme-color" content="#1E7A4C" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<meta name="yumtum-version" content="V14.5">
+<meta name="yumtum-version" content="V14.6">
 <!--TAGS-->
 <title>YumTum</title>
 <style>
@@ -676,6 +676,8 @@ html:not(.kb) .sheet > .btnrow:last-child{position:sticky;z-index:3;background:v
 @keyframes cup{from{transform:translateY(110%)}} @keyframes cfade{from{background:transparent}}
 @media (min-width:700px){.scrim{align-items:center}.sheet{border-radius:var(--r-xl);max-height:88%}.sheet .sh::before{display:none}}
 .sheet .sh{display:flex;justify-content:space-between;align-items:center}
+.draftnote{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);background:var(--surface-2);border-radius:var(--r-md);padding:var(--sp-1) var(--sp-1) var(--sp-1) var(--sp-3);font-size:14px;color:var(--ink-2)} .draftnote .btn{min-height:44px;flex:none}
+html.kb-low .sheet .sh{position:static} /* hardly any room above the keys: the title scrolls away, and the room goes to the field */
 .sheet .sh h2{margin:0;font-size:20px;font-weight:700}
 .clrwrap{position:relative;display:block;min-width:0;flex:1 1 auto;width:100%}
 .clrwrap > .inp{padding-right:40px}
@@ -988,7 +990,7 @@ const clone = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)
 // "Attempted to assign to readonly property" (the V11.6/11.7 week move failed exactly there, after the answer).
 // The page always works on its own copy, taken the moment a document arrives.
 const own = (v) => clone(v);
-const APP_VERSION = "14.5"; // also in <meta name="yumtum-version">; shown at the foot of Settings, sent with each note
+const APP_VERSION = "14.6"; // also in <meta name="yumtum-version">; shown at the foot of Settings, sent with each note
 const PENDING_KEY = "yumtum-pending-v8";
 const SAVE_SHOW_AFTER = 2; // failed saves in a row before the pill says so
 // A short trace of week moves and save errors, kept in the ledger's own db (diag/weekmove) so a failure on a phone can be read.
@@ -3844,6 +3846,64 @@ function reopenExpense(p, weekId) {
   if (weekId) { const w = weekById(weekId); if (w && cat(sheet.c).weekly) { sheet.wk = w.id; sheet.wym = w.days[w.days.length - 1].slice(0, 7); } sheet.addToWeekOff = false; }
   paintSheet();
 }
+/* ---------- a half-typed expense (V14.6) ---------- */
+// A phone short of memory closes a page in the background without a word. If a new expense was being typed, the next tap on + brings it
+// back, with a line that says so and Discard. It's kept in this phone's storage only, until the form is saved or closed. Nothing
+// reaches the ledger without Save. (An expense already in the ledger, and blocked dates, aren't kept: their form starts from what's saved.)
+const DRAFT_KEY = "yumtum-draft", DRAFT_DAYS = 7;
+const typedIn = () => ["#f-amt", "#f-name", "#f-venue", "#f-rm"].some((id) => (($(id) || {}).value || "").trim());
+let draftT = null;
+const dropDraft = () => { clearTimeout(draftT); try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} };
+function keepDraft() {
+  clearTimeout(draftT);
+  if (!sheet || sheet.kind !== "entry" || sheet.id || isBlkCat(sheet.c)) return;
+  if (!typedIn()) { dropDraft(); return; }
+  const { s, vals } = captureExpense(), { c, w, vt, pay, wk, wym, t, v, sub, addToWeekOff } = s;
+  try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ at: nowIso(), by: ME, day: TODAY, s: { c, w, vt, pay, wk, wym, t, v, sub, addToWeekOff }, vals })); } catch (e) { /* no room: then it isn't kept, as before */ }
+}
+// At once, after the tap or key has been dealt with, so as little as possible is lost if the page is closed right then
+const draftSoon = () => { if (sheet && sheet.kind === "entry" && !sheet.id) { clearTimeout(draftT); draftT = setTimeout(keepDraft, 0); } };
+// The last moment a phone reliably gives a page is when it's hidden (Chrome's page lifecycle guide); the rest is kept while typing
+document.addEventListener("visibilitychange", () => { if (document.hidden) keepDraft(); });
+addEventListener("pagehide", keepDraft);
+// What was kept, if it's this person's, recent and still makes sense. What has gone since (a week, a voucher, a type) is left out.
+function readDraft() {
+  let p = null; try { p = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); } catch (e) { p = null; }
+  if (!p || !p.s || !Array.isArray(p.vals) || p.by !== ME || !(Date.now() - Date.parse(p.at) < DRAFT_DAYS * 864e5)) return null;
+  const { s } = p, known = S.settings.categories.find((c) => c.id === s.c && !c.archived);
+  if (!known || isBlkCat(s.c)) return null;
+  if (s.t && !typeById(s.t)) s.t = null;
+  if (s.vt && !S.settings.vouchers.some((v) => v.id === s.vt)) s.vt = null;
+  if (s.wk && !weekById(s.wk)) s.wk = null;
+  if (!S.settings.people.some((x) => x.id === s.w)) s.w = "both";
+  // It's a later day now. The date (or, for a category that counts by the week, the week) was only that day's own: it moves to today's,
+  // and the form says so. One picked by hand stays
+  if (p.day && p.day !== TODAY) {
+    const own = s.wk && weekById(s.wk), now = own && weekOf(TODAY);
+    if (own ? now && now !== own && own.days.includes(p.day) : p.vals[3] === p.day) { p.moved = own ? "this week" : "today"; if (own) s.wk = now.id; p.vals[3] = TODAY; s.wym = TODAY.slice(0, 7); }
+  }
+  return p;
+}
+function fillDraft(p) { // into an empty form; it counts as typed, so closing asks as usual
+  const blank = sheet.start; Object.assign(sheet, p.s);
+  ["#f-amt", "#f-name", "#f-rm", "#f-date"].forEach((id, i) => { const el = $(id); if (el && p.vals[i]) el.value = p.vals[i]; });
+  paintSheet(); sheet.start = blank;
+  $("#sheet .sh").insertAdjacentHTML("afterend", `<div class="draftnote" id="f-draft"><span>${p.moved ? `You typed this on ${dayName(p.day)}. It’s now set to ${p.moved}, and isn’t saved yet.` : "You typed this before. It isn’t saved yet."}</span><button type="button" class="btn" data-act="dropdraft">Discard</button></div>`);
+  keepDraft();
+}
+function openNew() { // the + button
+  checkNewDay(); // just after midnight, before the page has noticed by itself
+  const p = readDraft(); if (!p) dropDraft();
+  const ym = p && (p.vals[3] || "").slice(0, 7);
+  if (ym && ym !== view.ym) { view.ym = ym; view.week = null; render(); } // the month it was typed for
+  openSheet(null);
+  if (p) fillDraft(p);
+}
+function discardDraft() {
+  const { s, vals } = captureExpense(), p = { s, vals }; delete s.start;
+  dropDraft(); openSheet(null);
+  toast("Discarded.", () => { if (!sheet) openSheet(null); if (sheet.kind === "entry" && !sheet.id && !typedIn()) fillDraft(p); });
+}
 // Typed-name suggestions (replaces the browser's list, which matched anywhere in a name and covered the field on iOS):
 // names that START with what's typed, most used first, at most five. If nothing starts that way, a likely slip of a
 // known name is offered instead ("Did you mean"). Nothing is changed until a suggestion is tapped.
@@ -4090,6 +4150,8 @@ function kbUpdate() {
   KB.on = on; KB.measured = m > 0; KB.h = on ? m || kbEstimate() : 0;
   const root = document.documentElement;
   root.classList.toggle("kb", on); root.classList.toggle("kb-overlay", on && !KB.measured);
+  // V14.6: a phone on its side, in a browser with its own bars, leaves as little as 70 px above the keys (measured in Chrome)
+  root.classList.toggle("kb-low", on && KB.measured && visualViewport.height < 170);
   root.style.setProperty("--kb", KB.h + "px");
   fitPanels();
 }
@@ -4111,10 +4173,13 @@ function keepVisible(el, below, extra = 0) {
   if (!el || !el.isConnected) return;
   const band = visibleBand(), sc = scrollerOf(el);
   const r = el.getBoundingClientRect(), b0 = (below && below.isConnected ? below : el).getBoundingClientRect(), last = { bottom: b0.bottom + extra };
-  const room = band.bottom - band.top, top = band.top + Math.min(88, room * 0.2);
+  // V14.6: never behind the form's title row, which stays at the top. On its side a phone shows only about 200 px above the keys
+  const lid = sc && !document.documentElement.classList.contains("kb-low") && sc.querySelector(".sh"), free = Math.max(band.top, lid ? lid.getBoundingClientRect().bottom : band.top) + 8;
+  const room = band.bottom - band.top, top = Math.max(free, band.top + Math.min(88, room * 0.2));
   let dy = 0;
   if (last.bottom > band.bottom - 12) dy = Math.min(last.bottom - (band.bottom - 12), r.top - top); // lift, never past the field
-  if (r.top < band.top + 8) dy = r.top - top;
+  if (room < r.height + 28) dy = r.top - band.top - Math.max(0, (room - r.height) / 2); // V14.6: no room for margins: in the middle
+  else if (r.top < free) dy = r.top - top;
   if (Math.abs(dy) < 2) return;
   if (sc) sc.scrollTop += dy; else window.scrollBy(0, dy);
 }
@@ -4198,11 +4263,16 @@ function lockBehindSheet(on) {
   pageLock(on || search.open);
 }
 // The second tap of a double tap must not land on whatever just appeared or was uncovered (Save twice opening a new sheet,
-// or changing "From" on the next one). Real taps are ignored briefly after a sheet, confirm or search opens or closes.
-let tapShield = 0;
-const shieldTaps = () => { tapShield = performance.now(); }; // V14.5: against when the finger tapped (timeStamp), not when a busy phone got round to it
+// or changing "From" on the next one). Real taps are ignored for 0.3 s after a sheet, confirm or search opens or closes.
+// V14.6: for 0.5 s in the same place, if it was a tap that opened or closed it. A slower second tap on Save landed on the + right under
+// it, and the empty form that opened looked as if the expense was lost.
+// (Not longer: someone adding two in a row taps + from about 0.54 s.)
+let tapShield = 0, tapAt = null, lastTap = null;
+const shieldTaps = () => { tapShield = performance.now(); tapAt = lastTap && tapShield - lastTap.t < 400 ? lastTap : null; }; // V14.5: against when the finger tapped (timeStamp), not when a busy phone got round to it
 document.addEventListener("click", (ev) => {
-  if (ev.isTrusted && tapShield && ev.timeStamp - tapShield < 300) { ev.preventDefault(); ev.stopPropagation(); return; }
+  const same = tapAt && Math.hypot(ev.clientX - tapAt.x, ev.clientY - tapAt.y) < 40;
+  if (ev.isTrusted && tapShield && ev.timeStamp - tapShield < (same ? 500 : 300)) { ev.preventDefault(); ev.stopPropagation(); return; }
+  if (ev.isTrusted && ev.detail) lastTap = { x: ev.clientX, y: ev.clientY, t: performance.now() }; // (detail 0: a key press, not a tap)
   const g = toastGone;
   if (ev.isTrusted && g && Date.now() - g.at < 700 && ev.clientX >= g.r.left - 10 && ev.clientX <= g.r.right + 10 && ev.clientY >= g.r.top - 10 && ev.clientY <= g.r.bottom + 10) { ev.preventDefault(); ev.stopPropagation(); }
 }, true);
@@ -4210,6 +4280,7 @@ function closeSheet() {
   shieldTaps();
   if (sheet && sheet.ask) sheet.ask(false);
   const tm = $("#toastroot .toast"); if (tm) { tm.classList.remove("insheet"); tm.style.top = ""; } // (a message from the save: back to its usual place)
+  if (sheet && sheet.kind === "entry" && !sheet.id) dropDraft(); // saved, or closed by hand: nothing to bring back
   sheet = null; $("#sheetroot").innerHTML = ""; lockBehindSheet(false);
   if (search.open) renderSearchResults();
   if (sheetReturn && sheetReturn.isConnected) sheetReturn.focus({ preventScroll: true });
@@ -4285,6 +4356,7 @@ function saveSheet(again) {
   if (ym !== view.ym) { view.ym = ym; view.week = null; }
   render();
   const isEdit = !!sheet.id, wkWord = wkW ? ` in ${shortWeek(wkW)}` : "";
+  if (!sheet.id) dropDraft();
   if (again) { const keep = { c: sheet.c, w: sheet.w, wk: sheet.wk, t: sheet.t }; openSheet(null); Object.assign(sheet, keep); if (!wkW) $("#f-date").value = d; paintSheet(); sheet.start = formState(); }
   else closeSheet();
   toast(`${isEdit ? "Updated" : "Added"} ${entry.n} · ${money(entry.a)}${wkWord}`, null, again || search.open ? null : entry.id);
@@ -4793,7 +4865,7 @@ function renderSearchResults() {
 const shiftMonth = (n) => { const [y, m] = view.ym.split("-").map(Number); const next = iso(new Date(y, m - 1 + n, 1)).slice(0,7); if (next < START) return; view.ym = next; view.week = null; if (view.tab === "settings") $("#main").innerHTML = ""; render(); };
 $("#prev").onclick = () => shiftMonth(-1);
 $("#next").onclick = () => shiftMonth(1);
-$("#fab").onclick = () => openSheet(null);
+$("#fab").onclick = openNew;
 // Search opens on the month on screen; widen it from the month filter
 const openSearchFresh = () => { if (!search.open) { search.months = search.q.trim() ? new Set() : new Set([view.ym]); search.widened = search.q.trim() ? view.ym : null; search.panel = null; } openSearch(); };
 $("#searchbtn").onclick = openSearchFresh;
@@ -4968,7 +5040,8 @@ document.addEventListener("click", (ev) => {
   else if (ds.act === "bkreload") { Store.bmetaErr = false; renderSettings(); Store.loadBackupMeta().then(() => { if (view.setPage === "backup") renderSettings(); }); }
   else if (ds.act === "fbreload") { Store.feedbackErr = false; paintFeedback(); Store.loadFeedback().then(() => { if (view.setPage === "report") paintFeedback(); }); }
   else if (ds.act === "fbsend") sendFeedback();
-  else if (ds.act === "signout") { if (window.YumTumWeb) YumTumWeb.signOut(); }
+  else if (ds.act === "dropdraft") discardDraft();
+  else if (ds.act === "signout") { dropDraft(); if (window.YumTumWeb) YumTumWeb.signOut(); }
   else if ("undelete" in ds) { const e = Store.deletedEntries().find((x) => x.id === ds.undelete); if (e) { restoreEntry(e); toast(`Restored ${shownName(e)}`); renderSettings(); } }
   else if (ds.act === "copyjson") {
     const txt = JSON.stringify(S, null, 1);
@@ -5018,7 +5091,9 @@ document.addEventListener("keydown", (ev) => {
 // A type, category, voucher or person always has a name: left blank, the field goes back to the one it had.
 const nameSlot = (ds) => ("ftName" in ds ? S.settings.fnbTypes[+ds.ftName] : "catName" in ds ? S.settings.categories[+ds.catName] : "vName" in ds ? S.settings.vouchers[+ds.vName] : "pName" in ds ? S.settings.people[+ds.pName] : null);
 let searchT = null;
+document.addEventListener("click", () => draftSoon()); // a type, a person, a day
 document.addEventListener("input", (ev) => {
+  draftSoon();
   const t = ev.target, ds = t.dataset;
   if (t.id === "sq") { const was = !!search.q.trim(), now = !!t.value.trim(); search.q = t.value; search.limit = 150; if (was !== now) searchScope(now); const sb = $(".sp-body"); if (sb) sb.scrollTop = 0; clearTimeout(searchT); searchT = setTimeout(renderSearchResults, 60); return; }
   if (t.id === "f-amt" || t.id === "f-date") updateSheetHints();

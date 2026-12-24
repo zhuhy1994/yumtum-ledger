@@ -138,6 +138,25 @@
   await __double(cB[0], cB[1], 90); await wait(900); await settle();
   t("G1b", "double-tapping Save on a slow phone: one entry, and nothing opens underneath", nov() === nB + 1 && !$("#sheet"), [nB, nov(), !!$("#sheet")]);
   if ($("#sheet")) { $('#sheetroot [aria-label="Close"]').click(); await wait(500); }
+  // V14.6 (written before the fix; found by the independent iPhone tests): an impatient second tap, 0.45 s after the first. Save sits
+  // right over the +, so the tap opened an empty form, and the saved expense looked lost
+  $("#fab").click(); await wait(400); setVal("#f-amt", "1.57"); $('[data-f-type="lunch"]').click(); await wait(650);
+  const plus = $("#fab").getBoundingClientRect(), nC = nov(), at = [plus.left + plus.width / 2, plus.top + plus.height / 2], under = document.elementFromPoint(at[0], at[1]);
+  t("G1c0", "Save is where the + will be", !!under && !!under.closest('#sheet button[type="submit"]'), under && under.outerHTML.slice(0, 80));
+  await __double(at[0], at[1], 450); await wait(700); await settle();
+  t("G1c", "tapping Save again 0.45 s later: one entry, no empty form, and the message is still there", nov() === nC + 1 && !$("#sheet") && !!$("#toastroot .toast"), [nC, nov(), !!$("#sheet"), !!$("#toastroot .toast")]);
+  if ($("#sheet")) { $('#sheetroot [aria-label="Close"]').click(); await wait(500); }
+  await __touch([at], 0); await wait(400);
+  t("G1d", "and a moment later the + opens a new form as usual", !!$("#sheet"), !!$("#sheet"));
+  if ($("#sheet")) { $('#sheetroot [aria-label="Close"]').click(); await wait(700); }
+  // the other side of G1c: someone who means it, and taps + half a second after the form has closed, gets a new form and a second entry.
+  // (The independent Android tests tap it 0.54 to 0.57 s after, at a person's pace. A first try at 0.6 s swallowed those taps.)
+  $("#fab").click(); await wait(400); setVal("#f-amt", "1.58"); $('[data-f-type="lunch"]').click(); await wait(650);
+  const nE = nov(); await __double(at[0], at[1], 570); await wait(450);
+  const again = !!$("#sheet") && $("#f-amt").value === ""; if ($("#sheet")) { setVal("#f-amt", "1.59"); $('[data-f-type="dinner"]').click(); await wait(650); }
+  await __touch([at], 0); await wait(700); await settle();
+  t("G1e", "Save, + just over half a second later, Save again: two entries, one after the other", again && nov() === nE + 2 && !$("#sheet"), [again, nE, nov(), !!$("#sheet")]);
+  if ($("#sheet")) { $('#sheetroot [aria-label="Close"]').click(); await wait(700); }
   $("#fab").click(); await wait(400); setVal("#f-amt", "1.6"); $('[data-f-type="lunch"]').click(); await wait(650);
   const more = $('[data-act="saveadd"]'); more.scrollIntoView({ block: "center" }); await wait(350);
   const c2 = centre(more), who0 = (() => $('[data-f-who][aria-pressed="true"]').dataset.fWho)();

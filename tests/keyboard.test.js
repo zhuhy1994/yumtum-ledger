@@ -17,8 +17,11 @@
     await tapAt(el); await wait(420); };
   const setVal = (el, v) => { el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); };
   const full = vv.height, up = () => vv.height < full - 120, down = () => vv.height > full - 60;
-  // inside the part of the screen the keyboard leaves free
-  const seen = (el) => { if (!el) return false; const r = el.getBoundingClientRect(); return r.height > 0 && r.top >= vv.offsetTop - 1 && r.bottom <= vv.offsetTop + vv.height + 1; };
+  // inside the part of the screen the keyboard leaves free, and (V14.6) not behind anything, such as the Save row or the dock
+  const clear = (el, r) => [0.25, 0.75].every((f) => { const x = document.elementFromPoint(r.left + Math.min(40, r.width / 2), r.top + r.height * f); return !!x && (el.contains(x) || x.contains(el)); });
+  const seen = (el) => { if (!el) return false; const r = el.getBoundingClientRect(); return r.height > 0 && r.top >= vv.offsetTop - 1 && r.bottom <= vv.offsetTop + vv.height + 1 && clear(el, r); };
+  // V14.6: and it stays that way. A page that only looks right while the keyboard is still moving passed before
+  const rests = async (el) => { if (!(await until(() => seen(el), 2000))) return false; await wait(800); return seen(el) && root.classList.contains("kb"); };
   const at = (el) => { const r = el ? el.getBoundingClientRect() : {}; return [Math.round(r.top), Math.round(r.bottom), Math.round(vv.offsetTop), Math.round(vv.height)]; };
   const dockThere = () => { const d = $(".tabbar"), r = d.getBoundingClientRect(), s = getComputedStyle(d); return s.visibility !== "hidden" && +s.opacity > 0.9 && r.top < innerHeight - 40 && r.height > 20; };
   // out of a layer: with Back, or by its own button in a Chrome too old to hear Back (the Android 14 test phone)
@@ -29,7 +32,7 @@
   try {
   // ---- the Add sheet
   await tap($("#fab")); await tap("#f-amt");
-  t("A1", "the number keyboard comes up for the amount, which stays in view", await until(up) && await until(() => seen($("#f-amt")), 1500), at($("#f-amt")));
+  t("A1", "the number keyboard comes up for the amount, which stays in view", await until(up) && await rests($("#f-amt")), [at($("#f-amt")), root.className]);
   t("A2", "the sheet's title and × stay in view too", seen($("#sh-title")) && seen($('#sheetroot [aria-label="Close"]')), at($("#sh-title")));
   setVal($("#f-amt"), "3.21");
   await hide();
@@ -42,7 +45,7 @@
     t("A5", "the name being typed stays in view, with its first suggestion", seen(name) && (!first || seen(first)), [at(name), first && at(first)]);
     setVal(name, ""); await wait(300);
   }
-  await tap($("#f-rm")); t("A6", "Remarks, low on the sheet, is lifted above the keyboard", await until(up) && await until(() => seen($("#f-rm")), 1500), at($("#f-rm")));
+  await tap($("#f-rm")); t("A6", "Remarks, low on the sheet, is lifted above the keyboard", await until(up) && await rests($("#f-rm")), [at($("#f-rm")), root.className]);
   const again = [];
   for (let i = 0; i < 3; i++) { await hide(); await still($("#f-rm")); await tapAt($("#f-rm")); await until(up); await wait(600); again.push(up() && seen($("#f-rm")) ? "ok" : at($("#f-rm"))); }
   t("A6b", "put away and tapped again, three times over, it's lifted above the keyboard each time", again.every((x) => x === "ok"), again);
@@ -68,6 +71,10 @@
   await tap($('[data-tab="settings"]')); await tap('[data-setpage="people"]');
   const who = $$('#main input[type="text"], #main input:not([type])').filter((e) => e.offsetParent).pop();
   await tap(who); t("P1", "a person's name stays in view while it's edited", await until(up) && await until(() => seen(who), 1500), at(who));
+  // V14.6 (found by the independent Android tests): the dock steps aside while typing, and takes no taps where a finger can reach. In the browser
+  // the page keeps its height, so the unseen dock is behind the keyboard; in the Android app (V15) the page ends above the keys, and it isn't
+  const docks = [".tabgroup", "#searchbtn", "#fab"].map((q) => { const e = $(q), r = e.getBoundingClientRect(), y = Math.min(innerHeight - 2, r.top + r.height / 2); return { q, reach: y < vv.offsetTop + vv.height, hit: document.elementsFromPoint(r.left + r.width / 2, y).some((x) => e.contains(x)), y: Math.round(y) }; });
+  t("P1b", "the hidden dock takes no taps while the keyboard is up", up() && !docks.some((d) => d.reach && d.hit), [up(), docks, "visible to " + Math.round(vv.offsetTop + vv.height)]);
   await hide(); t("P2", "Back puts the keyboard away and the bar at the foot comes back", !root.classList.contains("kb") && dockThere(), [root.className, dockThere()]);
   scrollTo(0, 0); await wait(200); await out("#main .backlink"); await until(() => !!$('[data-setpage="report"]')); await tap('[data-setpage="report"]'); await tap("#fb-text");
   t("P3", "the note box shows with its Send button above the keyboard", await until(up) && await until(() => seen($("#fb-send")), 1500), at($("#fb-send")));

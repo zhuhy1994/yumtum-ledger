@@ -26,6 +26,7 @@
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const css = `#gate{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;padding:24px 16px calc(20px + env(safe-area-inset-bottom,0px));background:var(--bg,#f6f5f1);overflow-y:auto}
 #gate[hidden]{display:none}
+#gate:focus{outline:none}
 #gate::before,#gate::after{content:"";margin:auto} /* centred, and on a short screen the top can still be scrolled to */
 #gate .gfoot{width:100%;max-width:330px;margin:22px 0 0;text-align:center;font-size:13px;line-height:1.5;color:var(--ink-2,#5f6862)}
 #gate .gfoot p{margin:0;font-size:inherit;line-height:inherit;color:inherit} /* not the card's 15 px #gate p */
@@ -64,7 +65,7 @@
 #shots .sv .btn{min-height:48px;justify-content:center;font-size:16px}`;
   const style = document.createElement("style"); style.textContent = css; document.head.appendChild(style);
   const gate = document.createElement("div");
-  gate.id = "gate"; gate.setAttribute("role", "dialog"); gate.setAttribute("aria-modal", "true"); gate.setAttribute("aria-labelledby", "gate-t");
+  gate.id = "gate"; gate.setAttribute("role", "dialog"); gate.setAttribute("aria-modal", "true"); gate.setAttribute("aria-labelledby", "gate-t"); gate.tabIndex = -1;
   document.body.appendChild(gate);
   // the app icon's smiley; dark mode: black with a green smiley (the home-screen icon itself stays green)
   const LOGO = `<svg class="glogo" viewBox="0 0 512 512" aria-hidden="true"><rect class="bg" width="512" height="512" rx="112"/><circle class="ln" cx="256" cy="272" r="150"/><path class="ln" d="M176 272a80 80 0 0 0 160 0" stroke-linecap="round"/><circle class="eye" cx="206" cy="226" r="18"/><circle class="eye" cx="306" cy="226" r="18"/></svg>`;
@@ -90,7 +91,8 @@
     const foot = state === "checking" ? "" : `<footer class="gfoot"><hr><p class="c">© 2026 Huaying</p><p>YumTum is licensed under the PolyForm Noncommercial License 1.0.0. You may use, change and share it for noncommercial purposes. Any other use needs the owner's permission.</p></footer>`;
     gate.innerHTML = `<div class="gcard">${head}${body}</div>${foot}`;
     gate.hidden = false; lock(true);
-    const first = gate.querySelector(".gbtns .btn"); if (first) first.focus({ preventScroll: true });
+    // the focus goes to the main button; on a touch screen to the card itself, or the button wears a ring meant for keyboards (V14.6)
+    const first = matchMedia("(pointer: coarse)").matches ? gate : gate.querySelector(".gbtns .btn"); if (first) first.focus({ preventScroll: true });
   };
   const hide = () => { gate.hidden = true; gate.innerHTML = ""; lock(false); };
   // a phone that has been in the ledger opens straight to it ("Connecting…" in the pill); everyone else sees the card
