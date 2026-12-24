@@ -70,7 +70,8 @@ writeFileSync(join(here, ".audit", "index-moved.html"), "<!doctype html>\n<scrip
 // the site Firebase Hosting serves (V13): the same page; V14 adds the tab icon and the screenshots for the welcome card
 const pub = (...p) => join(here, "public", ...p), SHOTS = join(here, "web", "shots");
 mkdirSync(pub(), { recursive: true });
-writeFileSync(pub("index.html"), live);
+// V14.6: with the doctype, like the demo and every test page. Without it browsers fall back to their oldest layout rules.
+writeFileSync(pub("index.html"), "<!doctype html>\n" + live);
 for (const f of ["manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "favicon.svg", "og.png"]) copyFileSync(join(here, "web", f), pub(f));
 const shots = existsSync(SHOTS) ? readdirSync(SHOTS).filter((f) => /\.(jpg|png)$/.test(f)) : [];
 mkdirSync(pub("shots"), { recursive: true });
@@ -124,4 +125,5 @@ const demo = read("app.html").replace(SYNCED, () => ': "Saved in this browser";'
     writeFileSync(join(here, "firestore.deploy.rules"), rules.replace(slot, () => "[" + emails.map((e) => `'${e}'`).join(", ") + "] /*MEMBERS*/"));
   } else console.log("no members.json: firestore.deploy.rules not written (see members.example.json)");
 }
+for (const f of ["index.html", "demo/index.html"]) if (!/^<!doctype html>\n<meta charset/i.test(readFileSync(pub(f), "utf8"))) { console.log(`public/${f} must start with <!doctype html>, then the charset`); process.exit(1); }
 console.log(`built index.html (${Math.floor(Buffer.byteLength(built) / 1024)} KB), all scripts parse`);

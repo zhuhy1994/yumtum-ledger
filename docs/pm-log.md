@@ -411,3 +411,16 @@ No spending data in this file: no amounts, places or entries from the real ledge
 - **A mistake of the builder's:** on 23 Dec our own keyboard test failed in the Android app, and the test was changed instead of the app. The independent tests showed the failure was real.
 - **Comments:** one list in `app.html` ("iOS and Android") says what differs between the phones and the apps, and every exception is tagged.
 - **Still to build for V15:** R4 (a tap outside closes an empty form), R5 (larger text), the small wording fixes, and opening offline.
+- **V14.6: the website's fixes, ahead of the apps.** The owner, via the PM: "Yes to both" (release them first; keep a half-typed expense for 7 days), then "why dont we just get 14.6 out of the
+  way? … quickly merge and move on". Cut from `main`, with no app code. The fixes come from `feature/v15-apps`; each new test failed on V14.5's code first.
+- **In it:** a half-typed expense comes back; the second tap on Save; the title over the box on a phone's side; + just after midnight; the welcome page's ring; and `<!doctype html>`.
+- **The half-typed expense, with the tech-lead reviewer's rules:** new expenses only, tied to the person signed in, cleared by signing out, saved once however often Save is tapped, and a stale
+  date moves to today (or this week, for a category that counts by the week). The form says so, because an expense from yesterday would otherwise change its day without a word.
+- **The guard after Save is 0.5 s, not 0.6.** At 0.6 it swallowed a + tapped 0.54 to 0.57 s after the form closed, which is a person's pace. Running the independent Android set in full found it;
+  the builder had only rerun the fixed tests. An impatient second tap comes at about 0.45 s. `e2e G1c` and `G1e` check both sides. Save itself isn't timed: the first tap closes the form, so one form saves once.
+- **It's kept at once,** not 0.3 s after the last tap. In Chrome on Android the last choice survived 8 times out of 8, with Chrome stopped 0.3 to 1.3 s after Home.
+- **`<!doctype html>`** is on the live page now, and the build refuses a page without it. It changes a little: without it, browsers put 16 px of space under the Add form, and
+  drew Search results and Summary's tables tighter. The demo and every test page always had it, so the site now looks the way it's tested.
+- **Save with a physical keyboard** (the PM asked for a check): yes, it happens on the website, on an iPhone. In Safari's simulator, on the live demo with no on-screen keys, Save stayed about 220 pt too
+  high after leaving Remarks. Not on a Mac, in Chrome or in Safari's engine. Fixed on `feature/v15-apps` (`real-keys`); not in V14.6, which has only what the PM listed.
+- **For the PM:** the README's "How a save works" link points to line 972 of `app.html`. From V14.6 it's line 974.

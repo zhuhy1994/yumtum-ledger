@@ -94,7 +94,7 @@
     const foot = state === "checking" ? "" : `<footer class="gfoot"><hr><p class="c">© 2026 Huaying</p><p>YumTum is licensed under the PolyForm Noncommercial License 1.0.0. You may use, change and share it for noncommercial purposes. Any other use needs the owner's permission.</p></footer>`;
     gate.innerHTML = `<div class="gcard">${head}${body}</div>${foot}`;
     gate.hidden = false; lock(true);
-    // the focus goes to the main button; on a touch screen to the card itself, or the button wears a ring meant for keyboards (V15)
+    // the focus goes to the main button; on a touch screen to the card itself, or the button wears a ring meant for keyboards (V14.6)
     const first = matchMedia("(pointer: coarse)").matches ? gate : gate.querySelector(".gbtns .btn"); if (first) first.focus({ preventScroll: true });
   };
   const hide = () => { gate.hidden = true; gate.innerHTML = ""; lock(false); };

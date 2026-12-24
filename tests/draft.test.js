@@ -1,4 +1,4 @@
-// V15 (written before the code): a half-typed expense survives the phone closing the page. The next tap on + brings it back, with Discard;
+// V14.6 (written before the code): a half-typed expense survives the phone closing the page. The next tap on + brings it back, with Discard;
 // it stays on this phone, and nothing reaches the ledger without Save. Each "opening" of the app is a frame of the same page: taking the
 // frame away is what the phone does, with no chance to close the form. Runs on .audit/index-web.html as Alex.
 (async () => {
@@ -42,13 +42,13 @@
   if (undo) { undo.click(); await wait(400); } t("B4", "Undo puts it back", val("#f-amt") === "23.45" && val("#f-venue") === "Half Moon" && val("#f-rm") === "window seat", [val("#f-amt"), val("#f-venue")]);
 
   // ---- 3. saving it: once, and then it's over
-  await wait(700); $("#sheet").requestSubmit(); await until(() => !$("#sheet")); await until(() => saved(23.45).length);
-  const e = saved(23.45)[0] || {}; t("C1", "Save puts it in the ledger, once, as typed", saved(23.45).length === 1 && e.pl === "Half Moon" && e.rm === "window seat" && e.t === "dinner" && e.w === "alex", e);
+  await wait(700); { const f = $("#sheet"); f.requestSubmit(); f.requestSubmit(); } await until(() => !$("#sheet")); await until(() => saved(23.45).length); await wait(300);
+  const e = saved(23.45)[0] || {}; t("C1", "Save, twice in a row, puts it in the ledger once, as typed", saved(23.45).length === 1 && e.pl === "Half Moon" && e.rm === "window seat" && e.t === "dinner" && e.w === "alex", e);
   await wait(700); await plus(); t("C2", "the next + is empty", val("#f-amt") === "" && !$("#f-draft"), val("#f-amt")); await close(); await gone();
   await open(); await plus(); t("C3", "and so is the one after opening the app again", val("#f-amt") === "" && !$("#f-draft") && !kept(), [val("#f-amt"), kept()]);
 
   // ---- 4. closed by hand: gone for good, as before
-  set("#f-amt", "7.10"); await wait(500); await close("discard"); t("D1", "Discard expense closes it and forgets it", !$("#sheet") && !kept(), kept()); await gone();
+  set("#f-amt", "7.12"); await wait(500); await close("discard"); t("D1", "Discard expense closes it and forgets it", !$("#sheet") && !kept(), kept()); await gone();
   await open(); await plus(); t("D2", "it doesn't come back", val("#f-amt") === "" && !$("#f-draft"), val("#f-amt"));
   $('[data-f-type="lunch"]').click(); await wait(600); t("D3", "a form with nothing typed isn't kept", !kept(), kept()); await close(); await wait(200);
   all(".entry[data-edit]")[0].click(); await until(() => $("#sheet")); await wait(300); set("#f-rm", "changed"); await wait(600); t("D4", "changing an expense that's already saved isn't mixed up with it", !kept(), kept()); await close("discard");
@@ -60,14 +60,23 @@
   // ---- 6. whose it is, and which day
   await plus(); set("#f-amt", "9.30"); await wait(500); await gone();
   await open({ fbuser: "sam" }); await plus(); t("F1", "someone else signing in on this phone doesn't see it", val("#f-amt") === "" && !$("#f-draft"), val("#f-amt")); await close(); await gone();
-  localStorage.setItem(KEY, kept() || "null"); await open(); await plus(); set("#f-amt", "9.40"); await wait(500); await gone();
-  await open({ now: "2026-11-14" }); await plus(); t("F2", "opened the next day, it keeps the day it was typed for", val("#f-amt") === "9.40" && val("#f-date") === "2026-11-13", [val("#f-amt"), val("#f-date")]); await close("discard"); await gone();
-  await open(); await plus(); set("#f-amt", "9.50"); await wait(500); await gone();
+  localStorage.setItem(KEY, kept() || "null"); await open(); await plus(); set("#f-amt", "9.41"); await wait(500); await gone();
+  await open({ now: "2026-11-14" }); await plus(); t("F2", "typed for that day's date and opened the next day: the date is today's, and the form says so", val("#f-amt") === "9.41" && val("#f-date") === "2026-11-14" && /13 Nov/.test(($("#f-draft") || {}).textContent) && /now set to today/.test($("#f-draft").textContent), [val("#f-amt"), val("#f-date"), ($("#f-draft") || {}).textContent]);
+  t("F2a", "and it still fits", D.documentElement.scrollWidth <= W.innerWidth && $("#f-draft button").getBoundingClientRect().right <= W.innerWidth); await close("discard"); await gone();
+  await open(); await plus(); set("#f-amt", "9.45"); set("#f-date", "2026-11-10"); await wait(500); await gone();
+  await open({ now: "2026-11-14" }); await plus(); t("F2b", "a day picked by hand stays as picked", val("#f-amt") === "9.45" && val("#f-date") === "2026-11-10" && !/now set to/.test($("#f-draft").textContent), [val("#f-date"), ($("#f-draft") || {}).textContent]); await close("discard"); await gone();
+  // a category that counts by the week: the week moves on too, unless it was picked by hand (made-up weeks: 1 to 8 and 9 to 15 Nov)
+  const wkOn = () => (($('[data-f-wk][aria-pressed="true"]') || { dataset: {} }).dataset.fWk) || null, says = () => ($("#f-draft") || {}).textContent || "";
+  await open({ now: "2026-11-07" }); await plus(); $('[data-f-cat="grocery"]').click(); await wait(250); set("#f-amt", "9.46"); await wait(400); const w1 = wkOn(); await gone();
+  await open(); await plus(); t("F2c", "for a week's shopping, it moves to this week, and says so", w1 === "week25" && wkOn() === "week26" && /now set to this week/.test(says()), [w1, wkOn(), says()]); await close("discard"); await gone();
+  await open(); await plus(); $('[data-f-cat="grocery"]').click(); await wait(250); set("#f-amt", "9.47"); $('[data-f-wk="week25"]').click(); await wait(400); await gone();
+  await open({ now: "2026-11-14" }); await plus(); t("F2d", "a week picked by hand stays", val("#f-amt") === "9.47" && wkOn() === "week25" && !/now set to/.test(says()), [wkOn(), says()]); await close("discard"); await gone();
+  await open(); await plus(); set("#f-amt", "9.55"); await wait(500); await gone();
   await open({ now: "2026-12-02" }); const before = ($("#main") || D.body).textContent.length; await plus(); t("F3", "opened weeks later, it's too old to bring back", val("#f-amt") === "" && !$("#f-draft"), [val("#f-amt"), before]); await close(); await gone();
-  await open(); await plus(); set("#f-amt", "9.60"); await wait(500); await gone(); localStorage.setItem(KEY, "{broken"); await open(); await plus(); t("F4", "a damaged copy is ignored", !!$("#sheet") && val("#f-amt") === "", val("#f-amt")); await close(); await gone();
+  await open(); await plus(); set("#f-amt", "9.66"); await wait(500); await gone(); localStorage.setItem(KEY, "{broken"); await open(); await plus(); t("F4", "a damaged copy is ignored", !!$("#sheet") && val("#f-amt") === "", val("#f-amt")); await close(); await gone();
 
   // ---- 7. signing out clears it
-  await open(); await plus(); set("#f-amt", "9.70"); await wait(500); const had = !!kept(); $('#sheetroot [aria-label="Close"]').click(); await wait(300); if ($(".confirm")) { $('.confirm [data-c="0"]').click(); await wait(300); }
+  await open(); await plus(); set("#f-amt", "9.71"); await wait(500); const had = !!kept(); $('#sheetroot [aria-label="Close"]').click(); await wait(300); if ($(".confirm")) { $('.confirm [data-c="0"]').click(); await wait(300); }
   $("#sheetroot").innerHTML = ""; const so = D.createElement("button"); so.dataset.act = "signout"; $("#main").appendChild(so); D.querySelectorAll("[inert]").forEach((x) => (x.inert = false)); so.click(); await wait(600);
   t("G1", "signing out clears it from the phone", had && !kept(), [had, kept()]); await gone();
 

@@ -138,7 +138,7 @@
   await __double(cB[0], cB[1], 90); await wait(900); await settle();
   t("G1b", "double-tapping Save on a slow phone: one entry, and nothing opens underneath", nov() === nB + 1 && !$("#sheet"), [nB, nov(), !!$("#sheet")]);
   if ($("#sheet")) { $('#sheetroot [aria-label="Close"]').click(); await wait(500); }
-  // V15 (written before the fix; found by the independent iPhone tests): an impatient second tap, 0.45 s after the first. Save sits
+  // V14.6 (written before the fix; found by the independent iPhone tests): an impatient second tap, 0.45 s after the first. Save sits
   // right over the +, so the tap opened an empty form, and the saved expense looked lost
   $("#fab").click(); await wait(400); setVal("#f-amt", "1.57"); $('[data-f-type="lunch"]').click(); await wait(650);
   const plus = $("#fab").getBoundingClientRect(), nC = nov(), at = [plus.left + plus.width / 2, plus.top + plus.height / 2], under = document.elementFromPoint(at[0], at[1]);

@@ -16,6 +16,20 @@ stay one codebase.
 2. Fix and test the web app on Android, starting with the Back button and the keyboard. Done in V14.5.
 3. Build the two app projects and test them on emulators and phones before release.
 
+## V14.6 (24 Dec 2026): a half-typed expense comes back
+
+**If your phone closes YumTum while you're typing a new expense, the next + brings it back.** It stays on that phone for up to
+7 days, Discard clears it, and nothing is saved until you tap Save.
+
+- Reopened on a later day, the expense moves to today's date and says so, unless you had picked the date yourself.
+- A second tap on Save, up to half a second after the first, no longer opens an empty form over the entry you just saved.
+- With the phone on its side, the form's title no longer covers the box you're typing in.
+- Just after midnight, + always starts on the new day.
+- The Add form reaches the bottom of the screen. Search results and Summary's tables have slightly more room, as the demo already had.
+- On a phone, the welcome page opens without a ring around "Try the demo".
+
+Most of these were found by two independent sets of tests, one for iOS and one for Android.
+
 ## V14.5 (22 Dec 2026): at home on Android
 
 **YumTum is now tested and fixed on Android, with both navigation styles:** swiping and the three buttons. Back closes one thing

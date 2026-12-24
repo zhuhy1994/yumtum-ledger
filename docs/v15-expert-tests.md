@@ -4,19 +4,20 @@ Two testing agents, one for iOS and one for Android, wrote their own tests for t
 This page says what became of each finding. The tests are in `native/expert-tests/`, and their own reports are the `RESULTS.md` files there.
 
 **How to read it**
-- **Website** means the site people use now. "Yes" means it was repeated on V14.5's code: on Android in Chrome with real touches, unless it says otherwise.
-- **Fixed** means on the branch `feature/v15-apps`. Nothing is released.
+- **Website** means the site as it was on 24 Dec, V14.5. "Yes" means it was repeated on that code: on Android in Chrome with real touches, unless it says otherwise.
+- **Fixed** means on the branch `feature/v15-apps`. The rows marked **V14.6** are also live on the website, since 24 Dec.
 - Each test named failed before its fix and passes after it.
 
 ## Fixed
 
 | Finding | Website? | What was done | Tests |
 |---|---|---|---|
-| A second tap on Save, about 0.45 s later, opens an empty form over the saved expense | **Yes** | Taps where Save was are ignored for 0.6 s instead of 0.3. Tapping + 0.75 s after Save still opens a new form | `e2e G1c`, `G1e`; iOS B6 |
-| A half-typed expense is gone if the phone closes the page | **Yes** | The next + brings it back, with Discard. On that phone only, for up to 7 days, and nothing saves without Save (the owner's yes, 24 Dec) | `draft`; Android 17 |
-| On its side with the keyboard up, the form's title covers the box being typed in | **Yes**, all three boxes | The box stays below the title. With under 170 px above the keys, the title scrolls away | `late-keyboard-side`, `late-keyboard-low`; Android 10 |
-| + just after midnight can give yesterday's date, for up to a minute | Yes, from the code | Opening the form checks the day first | `draft H1`; iOS D4 failed 1 of 4 runs before, 0 of 3 after |
-| The welcome page opens with a keyboard ring around "Try the demo" on phones | **Yes** | On a touch screen the focus starts on the card | `web G1f` |
+| A second tap on Save, about 0.45 s later, opens an empty form over the saved expense (**V14.6**) | **Yes** | Taps where Save was are ignored for 0.5 s instead of 0.3. Someone adding two in a row taps + from about 0.54 s, and that still opens a new form. One form saves once, whatever the timing | `e2e G1c`, `G1e`; iOS B6; Android 15 |
+| A half-typed expense is gone if the phone closes the page (**V14.6**) | **Yes** | The next + brings it back, with Discard. On that phone only, for up to 7 days, and nothing saves without Save (the owner's yes, 24 Dec) | `draft`; Android 17 |
+| On its side with the keyboard up, the form's title covers the box being typed in (**V14.6**) | **Yes**, all three boxes | The box stays below the title. With under 170 px above the keys, the title scrolls away | `late-keyboard-side`, `late-keyboard-low`; Android 10 |
+| + just after midnight can give yesterday's date, for up to a minute (**V14.6**) | Yes, from the code | Opening the form checks the day first | `draft H1`; iOS D4 failed 1 of 4 runs before, 0 of 3 after |
+| The welcome page opens with a keyboard ring around "Try the demo" on phones (**V14.6**) | **Yes** | On a touch screen the focus starts on the card | `web G1f` |
+| With a physical keyboard on iOS, Save hangs mid-screen | **Yes**, on an iPhone: in Safari's simulator on the live demo, about 220 pt too high. Not on a Mac | The page kept room for keys that were never there. Now only where it can't measure them | `real-keys` |
 | The Log shows behind the see-through iOS keyboard | From the Home Screen: likely, not shown | The form's colour goes on underneath, upright and sideways | iOS A6 |
 | Android app: the box being typed in is hidden behind Save or the dock | No | The page now knows the keyboard is up there. The unseen dock takes no taps | `keyboard`, `keyboard-slow`; Android 09a, 09b, 10, three runs each |
 | Android app: it never knows it's offline, so changes go out 8 to 12 s late | No | One permission was missing. They now go out in about 0.2 s | Android 20 |
@@ -28,9 +29,8 @@ This page says what became of each finding. The tests are in `native/expert-test
 | Finding | Website? | Why later |
 |---|---|---|
 | Text ignores the phone's size (iOS A7). At the largest size, + and the month arrows go off the screen (Android 13b). Changing the font size closes the form (14d) | The first: yes. The other two: no, the website's text doesn't change | All three are R5, larger text, planned for V15 and not built yet. The tests stay as its target |
-| An offline save is lost if the app stops within about a second | Only if the browser itself dies: 2 of 3 lost at 2.5 s, 0 of 3 at 9 s. With Home pressed first, 0 of 6 | Rare, and only while offline. Opening offline reworks where waiting changes are kept, so it's fixed there |
+| An offline save is lost if the app stops within about a second | Only if the browser itself dies: 2 of 3 lost at 2.5 s, 0 of 3 at 9 s. With Home pressed first, 0 of 6 | Rare, and only while offline. Opening offline reworks where waiting changes are kept, so it's fixed there. A half-typed expense's last tap has the same limit in the Android app (Android 17: 0 of 4 kept when closed 0.7 s after Home, 4 of 4 after 1.1 s). In Chrome it's kept, 8 of 8 |
 | Settings always says waiting changes are "not protected" | The website shows the browser's own answer. Not checked on the owners' phones | The apps will keep them in a file of their own (opening offline), and then the line can be true |
-| With a physical keyboard on iOS, Save hangs mid-screen | Same code, so likely. Not repeated here | Needs a real keyboard to check. Save still works and nothing is lost |
 | Tap areas under 48 on Android | Yes | The owner: together with the bubbles, in a later release |
 | A phone-to-phone copy might carry the waiting list along | No | From Google's documentation, not tried. One setting, before any app release |
 | Screen reader tests, and a chart without a name | – | On hold (the owner, 23 Dec) |

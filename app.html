@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="YumTum">
 <meta name="theme-color" content="#1E7A4C" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<meta name="yumtum-version" content="V14.5">
+<meta name="yumtum-version" content="V14.6">
 <!--TAGS-->
 <title>YumTum</title>
 <style>
@@ -1000,7 +1000,7 @@ const clone = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)
 // "Attempted to assign to readonly property" (the V11.6/11.7 week move failed exactly there, after the answer).
 // The page always works on its own copy, taken the moment a document arrives.
 const own = (v) => clone(v);
-const APP_VERSION = "14.5"; // also in <meta name="yumtum-version">; shown at the foot of Settings, sent with each note
+const APP_VERSION = "14.6"; // also in <meta name="yumtum-version">; shown at the foot of Settings, sent with each note
 const PENDING_KEY = "yumtum-pending-v8";
 const SAVE_SHOW_AFTER = 2; // failed saves in a row before the pill says so
 // A short trace of week moves and save errors, kept in the ledger's own db (diag/weekmove) so a failure on a phone can be read.
@@ -3873,7 +3873,7 @@ function reopenExpense(p, weekId) {
   if (weekId) { const w = weekById(weekId); if (w && cat(sheet.c).weekly) { sheet.wk = w.id; sheet.wym = w.days[w.days.length - 1].slice(0, 7); } sheet.addToWeekOff = false; }
   paintSheet();
 }
-/* ---------- a half-typed expense (V15) ---------- */
+/* ---------- a half-typed expense (V14.6) ---------- */
 // A phone short of memory closes a page in the background without a word. If a new expense was being typed, the next tap on + brings it
 // back, with a line that says so and Discard. It's kept in this phone's storage only, until the form is saved or closed. Nothing
 // reaches the ledger without Save. (An expense already in the ledger, and blocked dates, aren't kept: their form starts from what's saved.)
@@ -3886,7 +3886,7 @@ function keepDraft() {
   if (!sheet || sheet.kind !== "entry" || sheet.id || isBlkCat(sheet.c)) return;
   if (!typedIn()) { dropDraft(); return; }
   const { s, vals } = captureExpense(), { c, w, vt, pay, wk, wym, t, v, sub, addToWeekOff } = s;
-  try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ at: nowIso(), by: ME, s: { c, w, vt, pay, wk, wym, t, v, sub, addToWeekOff }, vals })); } catch (e) { /* no room: then it isn't kept, as before */ }
+  try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ at: nowIso(), by: ME, day: TODAY, s: { c, w, vt, pay, wk, wym, t, v, sub, addToWeekOff }, vals })); } catch (e) { /* no room: then it isn't kept, as before */ }
 }
 // At once, after the tap or key has been dealt with, so as little as possible is lost if the page is closed right then
 // (Android app: its storage reaches the phone about a second later, so the last choice before that can still be lost. Chrome keeps it.)
@@ -3904,13 +3904,19 @@ function readDraft() {
   if (s.vt && !S.settings.vouchers.some((v) => v.id === s.vt)) s.vt = null;
   if (s.wk && !weekById(s.wk)) s.wk = null;
   if (!S.settings.people.some((x) => x.id === s.w)) s.w = "both";
+  // It's a later day now. The date (or, for a category that counts by the week, the week) was only that day's own: it moves to today's,
+  // and the form says so. One picked by hand stays
+  if (p.day && p.day !== TODAY) {
+    const own = s.wk && weekById(s.wk), now = own && weekOf(TODAY);
+    if (own ? now && now !== own && own.days.includes(p.day) : p.vals[3] === p.day) { p.moved = own ? "this week" : "today"; if (own) s.wk = now.id; p.vals[3] = TODAY; s.wym = TODAY.slice(0, 7); }
+  }
   return p;
 }
 function fillDraft(p) { // into an empty form; it counts as typed, so closing asks as usual
   const blank = sheet.start; Object.assign(sheet, p.s);
   ["#f-amt", "#f-name", "#f-rm", "#f-date"].forEach((id, i) => { const el = $(id); if (el && p.vals[i]) el.value = p.vals[i]; });
   paintSheet(); sheet.start = blank;
-  $("#sheet .sh").insertAdjacentHTML("afterend", `<div class="draftnote" id="f-draft"><span>You typed this before. It isn’t saved yet.</span><button type="button" class="btn" data-act="dropdraft">Discard</button></div>`);
+  $("#sheet .sh").insertAdjacentHTML("afterend", `<div class="draftnote" id="f-draft"><span>${p.moved ? `You typed this on ${dayName(p.day)}. It’s now set to ${p.moved}, and isn’t saved yet.` : "You typed this before. It isn’t saved yet."}</span><button type="button" class="btn" data-act="dropdraft">Discard</button></div>`);
   keepDraft();
 }
 function openNew() { // the + button
@@ -4185,13 +4191,13 @@ function kbUpdate() {
   // Android: a keyboard that can't be measured isn't there: put away with Back (the field stays selected), floating, or a real one.
   // iOS: a selected field always means a keyboard; inside another app's frame it can't be measured, so its size is estimated.
   const m = typing() && touchUI ? kbMeasured() : 0, on = !!typing() && touchUI && (!ANDROID || m > 0);
-  // V14.6, iOS: only inside another app's frame. On a page of its own a keyboard is always measured in the end, so a guess that never was
+  // V15, iOS: only inside another app's frame. On a page of its own a keyboard is always measured in the end, so a guess that never was
   // means there were no keys on the screen (a physical keyboard: just its small bar), and the room kept for them left Save mid-screen.
   if (!on && KB.on && (ANDROID || (FRAMED && !KB.measured))) holdCushions(KB.measured);
   KB.on = on; KB.measured = m > 0; KB.h = on ? m || kbEstimate() : 0; KB.pad = ANDROID_APP ? 0 : KB.h;
   const root = document.documentElement;
   root.classList.toggle("kb", on); root.classList.toggle("kb-overlay", on && !KB.measured);
-  // V15: a phone on its side, in a browser with its own bars, leaves as little as 70 px above the keys (measured in Chrome)
+  // V14.6: a phone on its side, in a browser with its own bars, leaves as little as 70 px above the keys (measured in Chrome)
   root.classList.toggle("kb-low", on && KB.measured && visualViewport.height < 170);
   root.style.setProperty("--kb", KB.pad + "px");
   fitPanels();
@@ -4214,12 +4220,12 @@ function keepVisible(el, below, extra = 0) {
   if (!el || !el.isConnected) return;
   const band = visibleBand(), sc = scrollerOf(el);
   const r = el.getBoundingClientRect(), b0 = (below && below.isConnected ? below : el).getBoundingClientRect(), last = { bottom: b0.bottom + extra };
-  // V15: never behind the form's title row, which stays at the top. On its side a phone shows only about 200 px above the keys
+  // V14.6: never behind the form's title row, which stays at the top. On its side a phone shows only about 200 px above the keys
   const lid = sc && !document.documentElement.classList.contains("kb-low") && sc.querySelector(".sh"), free = Math.max(band.top, lid ? lid.getBoundingClientRect().bottom : band.top) + 8;
   const room = band.bottom - band.top, top = Math.max(free, band.top + Math.min(88, room * 0.2));
   let dy = 0;
   if (last.bottom > band.bottom - 12) dy = Math.min(last.bottom - (band.bottom - 12), r.top - top); // lift, never past the field
-  if (room < r.height + 28) dy = r.top - band.top - Math.max(0, (room - r.height) / 2); // V15: no room for margins: in the middle
+  if (room < r.height + 28) dy = r.top - band.top - Math.max(0, (room - r.height) / 2); // V14.6: no room for margins: in the middle
   else if (r.top < free) dy = r.top - top;
   if (Math.abs(dy) < 2) return;
   if (sc) sc.scrollTop += dy; else window.scrollBy(0, dy);
@@ -4306,7 +4312,7 @@ function lockBehindSheet(on) {
 }
 // The second tap of a double tap must not land on whatever just appeared or was uncovered (Save twice opening a new sheet,
 // or changing "From" on the next one). Real taps are ignored for 0.3 s after a sheet, confirm or search opens or closes.
-// V15: for 0.5 s in the same place, if it was a tap that opened or closed it. A slower second tap on Save landed on the + right under
+// V14.6: for 0.5 s in the same place, if it was a tap that opened or closed it. A slower second tap on Save landed on the + right under
 // it, and the empty form that opened looked as if the expense was lost.
 // (Not longer: someone adding two in a row taps + from about 0.54 s.)
 let tapShield = 0, tapAt = null, lastTap = null;
