@@ -55,6 +55,12 @@ This page says what became of each finding. The tests are in `native/expert-test
 |---|---|---|---|
 | Enter in the middle of a word saves the expense by itself (web engine 113) | **Yes, in an old Chrome:** V14.6 in Chrome 113 on Android 14 saves on Enter and on the keyboard's own Done key. Chrome 145 doesn't | Enter in a box never saves by itself: it puts the keyboard away | `v15 E1`; Android 01, 05, 14a to 14d, 15 |
 
+## Found by running everything on one commit (24 Dec)
+| Finding | Website? | What was done | Tests |
+|---|---|---|---|
+| Android app: it sometimes stayed on "Connecting…" for good. New that day: the ledger waited for the phone's answer about kept changes, and that answer can get lost when a page opens right after another | No | What gets no answer is asked again, and a second try never writes an older value. Stuck 5 times in 45 before, 0 in 70 after | `keep`; Android 07, 14d, 22 |
+| Android app: Google's sign-in library brought two fingerprint permissions along | No | Both removed: YumTum doesn't use them | Android 25 |
+
 ## The small iPhone, with a Home button (iPhone SE, 24 Dec)
 - **30 of 32 pass.** First 25: six tests expected a big iPhone (a tall clock strip, a home bar, Remarks clear of Save), and the new simulator ignored dark mode until it was restarted, in Apple's Settings too.
 - **Open:** the keyboard's ⌄ arrow doesn't move from Amount to Name (iOS B2, 2 of 2). It does on the big iPhone. Tapping Name works. Not looked into yet.

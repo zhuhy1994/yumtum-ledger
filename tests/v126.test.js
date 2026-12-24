@@ -119,7 +119,7 @@
   await setPage("backup"); { const b = $('[data-act="restoreundo"]'); if (b) b.click(); } await cfm(true); await until(() => /Put back how it was/.test(($("#toastroot") || {}).textContent || ""), 8000); await wait(300); await settle();
 
   // ---- the last step failing (recording that the restore is done) says it stopped partway
-  { let n = 0; F.failSet = (p) => p === "backup/meta" && ++n === 2; await restoreTap(); F.failSet = null;
+  { let n = 0; F.failSet = (p) => p === "backup/meta" && ++n === 2; await restoreTap(); await until(() => /partway|Restored to the end|Couldn.t restore/.test(toastTxt()), 8000); F.failSet = null; // (its own answer, whichever it is: Safari was sometimes still showing the one before)
     t("R18", "a restore whose last step fails says it stopped partway, with Undo", /partway/i.test(toastTxt()) && !!$("#toastroot [data-act='undo']"), toastTxt());
     await restoreTap(); await setPage("backup"); { const b = $('[data-act="restoreundo"]'); if (b) b.click(); } await cfm(true); await until(() => /Put back how it was/.test(($("#toastroot") || {}).textContent || ""), 8000); await wait(300); await settle(); }
 

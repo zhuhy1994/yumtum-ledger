@@ -437,3 +437,8 @@ No spending data in this file: no amounts, places or entries from the real ledge
 - **Capacitor, the PM's three questions:** (1) sign-in will be the phone's own Google sign-in, giving a token to Firebase; never a web view. It isn't set up, so it has never been tried with a real account. (2) Capacitor is 9.2.1, with its
   recommended handling of the system bars, so the page needs no `--safe-area-inset-*` variables and there's no edge-to-edge plugin. (3) Waiting changes and drafts are in files; Firestore's own offline cache isn't used at all, and
   opening offline must not rely on it. Firebase is pinned at 13.3.0.
+- **The app's ID is `io.github.zhuhy1994.yumtum`** on both phones (the owner: "io.github one"). Not registered yet: that's the owner's step in the Firebase console.
+- **Google sign-in in the apps is written** (`SignInPlugin`): Android's own account picker, and on iOS Apple's sign-in window with Google's published way for apps. It has never been tried with a real account.
+- **Android 14 found that Enter in the middle of a word saved the expense by itself.** Fixed (`v15 E1`). The live website has it too in an old Chrome (113), not in 145: a candidate for V14.6.1, if the owner wants it.
+- **The full run on one commit found that the Android app could stay on "Connecting…"** (see `docs/v15-expert-tests.md`). Running only the changed tests had missed it.
+- **For the designer (the PM asked):** when the Add form opens, Save hides fields that need scrolling: Date and everything after it on a 390 by 664 screen, Name too at 375 by 553, and From and Paid with at 440 by 796. Nothing says there's more below. Not changed.

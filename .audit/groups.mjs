@@ -20,7 +20,7 @@ export const AREAS = {
   demo: { about: "The demo", suites: ["demo-390", "demo-320", "demo-bar-320", "demo-bar-320-dark", "demo-bar-360", "demo-bar-360-dark", "demo-bar-440", "demo-bar-440-dark"] },
   look: { about: "Colours, contrast, sizes and nothing sideways, on every screen", suites: ["big-text-316", "big-text-411", "big-text-some", "design-light", "design-dark", "sweep-light", "sweep-dark"] },
   phone: { about: "What only a real phone does: Back, swipes, its keyboard, turning it", suites: ["android", "gestures", "gestures-buttons", "keyboard", "keyboard-360", "keyboard-slow", "keyboard-buttons", "bubbles-phone-360"] },
-  apps: { about: "What only the iOS and Android apps do", suites: ["shell"] },
+  apps: { about: "What only the iOS and Android apps do", suites: ["keep", "shell"] },
 };
 export const QUICK = ["h1", "h5", "h6", "sheet-402", "layout-320", "waiting-402", "web-member", "web-visitor-390", "demo-390", "design-light", "sweep-dark", "accuracy"];
 

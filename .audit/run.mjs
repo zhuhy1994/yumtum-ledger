@@ -100,6 +100,7 @@ const SUITES = {
   "shell": { file: "tests/shell.test.js", page: "index-web.html", query: "web=1&now=2026-11-13&fbuser=alex&signedin=1", app: true }, // V15: only inside the apps
   "gestures": { file: "tests/gestures.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", phone: true }, // the Android phone only
   "v15": { file: "tests/v15.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", w: 390, h: 844, touch: true }, // V15: small wording fixes
+  "keep": { file: "tests/keep.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", w: 390, h: 844, webOnly: true }, // V15: the apps' files, with a pretend phone that loses answers
   "big-text-316": { file: "tests/big-text.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", w: 316, h: 700, touch: true, webOnly: true }, // V15: the largest text and display Android has
   "big-text-411": { file: "tests/big-text.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", w: 411, h: 890, touch: true, webOnly: true },
   "big-text-some": { file: "tests/big-text.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1&text=1.4", w: 360, h: 740, touch: true, webOnly: true }, // just past where the rows are stacked
