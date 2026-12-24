@@ -77,4 +77,4 @@ This page says what became of each finding. The tests are in `native/expert-test
 - **Both wait** (the owner, 24 Dec: is it necessary?). It isn't for the owners' phones. Do them before the app goes to anyone else.
 
 ## Not covered by anyone yet
-Android 15 and 16, and anything that needs a real phone. Google sign-in has never been tried with a real account.
+Android 15 and 16, and anything that needs a real phone. Google sign-in in the apps is set up, reaches Google's screen, not yet tried with a real account.

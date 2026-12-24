@@ -7,14 +7,15 @@ entry. Skipped numbers (such as V13.3) were never released.
 The app was called Makan Ledger until V13. V1 to V12.6 ran as a private page inside the Claude app.
 Some versions have longer notes in [`docs/archive/`](docs/archive/).
 
-## Next: V15, iOS and Android apps (planned, not released)
+## Next: V15, iOS and Android apps (not released)
 
-**The plan is to ship YumTum as iOS and Android apps from this same code, wrapped with Capacitor,** so the web app and both apps
-stay one codebase.
+**YumTum as iOS and Android apps, from this same code, wrapped with Capacitor.** They're built and tested on emulators with sample
+data. Google sign-in in the apps is set up, reaches Google's screen,
+but not yet tried with a real account.
 
 1. Protect entries that haven't synced yet, so the phone can't clear them. Done in V14.4, where the browser allows it.
 2. Fix and test the web app on Android, starting with the Back button and the keyboard. Done in V14.5.
-3. Build the two app projects and test them on emulators and phones before release.
+3. Build the two app projects and test them on emulators. Done. Real phones, and opening the ledger offline, come before a release.
 
 ## V14.6 (24 Dec 2026): a half-typed expense comes back
 

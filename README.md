@@ -32,7 +32,7 @@ use, to learn what matters before making anything more general.
 ## Under the hood
 - **Two phones, no lost entries.** Each phone queues its changes per entry, so they survive a reload or no signal. A save reads the
   latest copy, applies the changes and writes it back in one Firestore transaction. Read
-  ["How a save works"](app.html#L974), just above `Store`.
+  ["How a save works"](app.html#L1017), just above `Store`.
 - **Typos, without rewriting anyone.** What you type is saved as typed. Spellings are matched only when the app reads them, with
   word-by-word typo limits that keep "Iced tea" and "Iced coffee" apart, and only while a misspelling is rare. See `placeKey` and `samePlace` in [`core.js`](core.js).
 - **Insights that know when to keep quiet.** Small counts wobble, so a change has to be bigger than the usual swing for its size
@@ -113,6 +113,8 @@ The ledger starts in June 2026 (`START` in `app.html`), and amounts show as "$" 
 - **Browser tests:** 78 runs from 46 test files, in headless Chrome, at phone sizes and in light and dark. For V14.5, all 73
   runs that work in Safari also passed there, on a phone simulator, as did 16 suites on an Android 17 emulator and 14 on Android 14.
 - The web app is tested on Android 14 and 17 emulators and on a real Android phone (sign-in and sync).
+- **The iOS and Android apps (V15)** are built and tested on emulators with sample data. They aren't released. Google sign-in in the
+  apps is set up, reaches Google's screen, not yet tried with a real account. See [`native/`](native/README.md).
 - **Security rules** are tested on the Firestore emulator, and saves with the real Firebase SDK.
 - [`tests/README.md`](tests/README.md) says what covers what.
 

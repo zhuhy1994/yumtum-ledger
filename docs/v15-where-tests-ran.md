@@ -124,4 +124,4 @@ The complete run of 24 Dec 2026, on one commit (`68ace87`), one part after anoth
 | Android app killed right after "Added" | 20 of 20 kept |
 | Security rules, saving through the real Firebase code, restoring a backup | 91, 6 and 6 |
 
-Not in this run: Android 14 (28 of 29 that afternoon, on an earlier commit; the one failure was the test's own and hasn't been run there again), Android 15 and 16, the small iPhone (30 of 32), real phones, and signing in with a real Google account.
+Not in this run: Android 14 (28 of 29 that afternoon, on an earlier commit; the one failure was the test's own and hasn't been run there again), Android 15 and 16, the small iPhone (30 of 32), real phones, and signing in: it's set up, reaches Google's screen, not yet tried with a real account.

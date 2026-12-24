@@ -108,7 +108,7 @@ membership is checked with the server before anything shows.
 
 ## V15 plan (23 Dec 2026)
 
-Branch `feature/v15-apps`, local only. The apps are in `native/` (see its README).
+Branch `feature/v15-apps`, on GitHub since 24 Dec. The apps are in `native/` (see its README): built and tested on emulators with sample data, not released.
 
 ### Done: the shell
 Both apps open the welcome page, the demo and, on the tests' stand-in, the ledger. Android's Back, the keyboard and the space under the clock work.
@@ -127,9 +127,10 @@ Both apps open the welcome page, the demo and, on the tests' stand-in, the ledge
 "Newest" goes by each phone's own clock. It covers entries. Settings and weeks carry no time per item, so there the last one saved still wins.
 
 ### Risks
-- **Google sign-in** needs the owner to register both apps in the Firebase project. The code is ready for a token from the phone; nothing has signed in for real yet.
-- **The web key** only works from the site's addresses, so the apps need a key of their own.
-- **The app's id** is `io.github.zhuhy1994.yumtum` on both phones (the owner, 24 Dec: "io.github one"). It isn't registered yet. Once it is, changing it means registering again.
+- **Google sign-in:** set up, reaches Google's screen, not yet tried with a real account. Both apps are registered (the owner, 24 Dec). Seen on Android 17: Google's own page for adding an account. Seen on iOS: Apple's question, and Cancel; Google
+  accepts the iOS app's request (asked from the Mac). The check with an outsider's account ("This YumTum is private") was skipped for now: Google's new-device verification got in the way.
+- **The apps have a Firebase key of their own,** because the website's only answers the website.
+- **The app's id** is `io.github.zhuhy1994.yumtum` on both phones (the owner, 24 Dec: "io.github one"), registered in Firebase. Changing it means registering again.
 - **iPhone:** a free install stops after 7 days and has to be put on again from the Mac.
 - **Phone backups:** Android's are off for the app, so an old waiting list can't come back on a new phone and be sent again. iPhone's need a small piece of code.
 - **Website and app on one phone** are two devices to the ledger, each with its own waiting entries.

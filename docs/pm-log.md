@@ -456,3 +456,6 @@ No spending data in this file: no amounts, places or entries from the real ledge
 - **Both apps are registered in Firebase** (the owner, 24 Dec). The ids and the apps' key are in `native/google.json`, on the owner's Mac only. The key answers both apps, and the database refuses anyone not signed in.
 - **The demo's credit, last line:** "© 2026 Huaying · PolyForm Noncommercial", linking to the licence (the owner's ask, via the PM). One line at 320, light and dark.
 - **V14.6 "Synced"** is confirmed by the owner, via the PM.
+- **App sign-in: set up, reaches Google's screen, not yet tried with a real account** (the PM's words). The owner skipped the outsider check for now: Google's new-device verification got in the way. No account was added to either phone; Google's page data was cleared on the test Android phone, and the real
+  app was removed from both. Trying it showed that iOS called the app "App" in its sign-in question: now "YumTum".
+- **V15 is described as "built and tested on emulators with sample data"** (the PM).

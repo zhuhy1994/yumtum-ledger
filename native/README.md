@@ -1,4 +1,6 @@
-# The iOS and Android apps (V15, in progress)
+# The iOS and Android apps (V15)
+
+**Built and tested on emulators with sample data. Not released.**
 
 The same page as the website, in a [Capacitor](https://capacitorjs.com) shell. The website's build, tests and hosting don't use this folder.
 
@@ -30,8 +32,8 @@ With the tests' app built, in the repo:
 - **The release build:** `node native/check-release.mjs`, after `./gradlew assembleRelease`.
 
 ## Not there yet
-- **Google sign-in: written, not set up, never tried with an account.** The phone shows its own sign-in and gives a token to Firebase (`SignInPlugin`). It needs both apps registered in the Firebase project,
-  then `native/google.json` (not in git): `{ "webClientId": "…", "iosClientId": "…", "apiKey": "…" }`. All three are public ids; the rules decide who gets in.
+- **Google sign-in: set up, reaches Google's screen, not yet tried with a real account.** The phone shows its own sign-in and gives a token to Firebase (`SignInPlugin`). Both apps are registered in the Firebase project. The ids go in
+  `native/google.json` (not in git): `{ "webClientId": "…", "iosClientId": "…", "apiKey": "…" }`, from `npx firebase apps:sdkconfig`. All three are public ids; the rules decide who gets in. Without the file, the app says sign-in isn't set up.
 - **The apps' Firebase key.** The website's key only answers the website: it refuses the Android app (`https://localhost`) and the iOS app, which sends no address (tried 24 Dec). A key restricted to an Android or iOS *app*
   won't work either: Firebase's web code doesn't send the app's name or certificate. So the apps use the key Firebase makes when an app is registered, limited to Firebase's APIs and with no app restriction.
 - **Opening the ledger offline.** The app opens; the ledger doesn't yet. See `docs/native-app-plan.md`.
