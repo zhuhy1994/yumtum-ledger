@@ -118,7 +118,7 @@
   // who made it: under the version at the foot of the demo's Settings, in its style (V15; the owner's words). Not in the bar above, and not on
   // Log or Summary, where the tab bar floats over the foot. The link's own padding makes it 44 high to tap without moving the lines apart
   const CODE = "https://github.com/zhuhy1994/yumtum-ledger"; // the public code
-  const credit = `<div class="credit"><p class="muted">Designed by Huaying, built with Claude.</p><p class="muted">© 2026 Huaying&nbsp;· <a href="${CODE}" target="_blank" rel="noopener">Code and licence on GitHub</a></p></div>`;
+  const credit = `<div class="credit"><p class="muted">Designed by Huaying, built with Claude.</p><p class="muted">© 2026 Huaying&nbsp;· <a href="${CODE}/blob/main/LICENSE" target="_blank" rel="noopener">PolyForm Noncommercial</a></p></div>`;
   window.claude = { credit, use: (name) => whenReady.then(() => (name === "db" ? db : name === "user" ? user : null)) };
   const css = `.credit p{margin:4px 0 0;text-align:center;font-size:13px;line-height:1.4;text-wrap:balance}
 .credit a{display:inline-block;color:inherit;text-decoration:underline;text-underline-offset:2px;padding:13px 0;margin:-13px 0}

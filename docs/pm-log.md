@@ -451,3 +451,8 @@ No spending data in this file: no amounts, places or entries from the real ledge
 - **Waiting for the owner:** registering the two apps in Firebase, and the last line of the demo's credit ("Code and licence on GitHub", or "Licence").
 - **The PM's round 2, after the tech-lead's second review** (branch only; no push without the PM's word): waiting changes that can't be read are never written over; the kill test 20 of 20; sign-in's messages, keep rules and key.
   What was done and how it was tested is in `docs/v15-expert-tests.md`. The owner registers the apps only after this.
+- **The complete run on `68ace87`: everything passed.** 104 suites, each run somewhere (`docs/v15-where-tests-ran.md`), the independent sets 29 of 29 on Android 17 and 32 of 32 on iOS, the apps' files, the kill test 20 of 20,
+  the release build, and rules 91, real SDK 6, restore 6.
+- **Both apps are registered in Firebase** (the owner, 24 Dec). The ids and the apps' key are in `native/google.json`, on the owner's Mac only. The key answers both apps, and the database refuses anyone not signed in.
+- **The demo's credit, last line:** "© 2026 Huaying · PolyForm Noncommercial", linking to the licence (the owner's ask, via the PM). One line at 320, light and dark.
+- **V14.6 "Synced"** is confirmed by the owner, via the PM.

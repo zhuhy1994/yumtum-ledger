@@ -6,7 +6,8 @@
   const css = (e) => getComputedStyle(e), box = (e) => e.getBoundingClientRect(), app = !!window.YumTumShell, CODE = "https://github.com/zhuhy1994/yumtum-ledger";
   const nums = (c) => c.match(/[\d.]+/g).slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }), lum = (c) => { const [r, g, b] = nums(c); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
   const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
-  const lines = (e) => { const r = document.createRange(); r.selectNodeContents(e); return new Set([...r.getClientRects()].map((q) => Math.round(q.top))).size; };
+  // how many lines the letters are on (only the letters: a link's tap area is taller than its line)
+  const lines = (e) => { const tops = new Set(), w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); for (let n = w.nextNode(); n; n = w.nextNode()) { const r = document.createRange(); r.selectNodeContents(n); [...r.getClientRects()].forEach((q) => tops.add(Math.round(q.bottom / 4))); } return tops.size; };
   await until(() => document.querySelectorAll(".entry").length > 3 && $("#demo-bar"));
 
   // ---- 1. the bar
@@ -25,9 +26,9 @@
   // ---- 2. who made it
   $('[data-tab="settings"]').click(); await wait(400);
   const who = $(".credit"), ver = $(".appver"), P = who ? [...who.querySelectorAll("p")] : [], link = who && who.querySelector("a"), said = P.map((p) => p.textContent.replace(/\s+/g, " ").trim());
-  t("C1", "it follows the version line, word for word", !!who && ver.nextElementSibling === who && said.join("|") === "Designed by Huaying, built with Claude.|© 2026 Huaying · Code and licence on GitHub", said);
-  t("C2", "in the version line's style: its size, colour and centring; the first line stays on one line", P.length === 2 && P.every((p) => css(p).fontSize === css(ver).fontSize && css(p).color === css(ver).color && css(p).textAlign === "center") && css(ver).fontSize === "13px" && css(link).color === css(ver).color && lines(P[0]) === 1, P.map((p) => [css(p).fontSize, css(p).color, lines(p)]));
-  t("C3", "only the last part is a link, to the public code and nowhere else", !!link && who.querySelectorAll("a").length === 1 && link.textContent === "Code and licence on GitHub" && link.href === CODE && link.rel.includes("noopener"), link && link.href);
+  t("C1", "it follows the version line, word for word", !!who && ver.nextElementSibling === who && said.join("|") === "Designed by Huaying, built with Claude.|© 2026 Huaying · PolyForm Noncommercial", said);
+  t("C2", "in the version line's style: its size, colour and centring; each stays on one line", P.length === 2 && P.every((p) => css(p).fontSize === css(ver).fontSize && css(p).color === css(ver).color && css(p).textAlign === "center") && css(ver).fontSize === "13px" && css(link).color === css(ver).color && P.every((p) => lines(p) === 1), P.map((p) => [css(p).fontSize, css(p).color, lines(p)]));
+  t("C3", "only the licence's name is a link, to the licence itself", !!link && who.querySelectorAll("a").length === 1 && link.textContent === "PolyForm Noncommercial" && link.href === CODE + "/blob/main/LICENSE" && link.rel.includes("noopener"), link && link.href);
   scrollTo(0, 1e6); await wait(400); const L = link ? box(link) : { height: 0 }, dock = box($(".tabbar")), hit = (y) => link && document.elementFromPoint(L.left + L.width / 2, y);
   t("C4", "the link is 44 high to tap, clear of the tab bar at the end of the page", L.height >= 44 && L.bottom <= dock.top && hit(L.top + 2) === link && hit(L.bottom - 2) === link, [L.height, L.bottom, dock.top]);
   t("C5", "every line fits, with nothing sideways", P.every((p) => { const r = document.createRange(); r.selectNodeContents(p); return [...r.getClientRects()].every((q) => q.left >= 0 && q.right <= innerWidth); }) && document.documentElement.scrollWidth <= innerWidth, [innerWidth, document.documentElement.scrollWidth]);
