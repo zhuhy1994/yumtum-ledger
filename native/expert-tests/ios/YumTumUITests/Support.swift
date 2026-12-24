@@ -76,6 +76,10 @@ class YumTumTest: XCTestCase {
     /// Taps a field, and waits until it has the cursor and the iPhone's own keyboard is up.
     func focus(_ field: XCUIElement) {
         if keyboard.exists, field.frame.maxY > keyboardTop { putKeyboardAway() } // under the keys: press Done first, as a person would
+        let save = app.buttons["Save"].firstMatch // on a small phone Remarks starts behind the Save row: scroll the form up first, as a person would
+        for _ in 0..<4 where !keyboard.exists && save.exists && field.frame.maxY > save.frame.minY && field.frame.minY < app.frame.maxY {
+            let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6)); from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -140)), withVelocity: .slow, thenHoldForDuration: 0.2)
+        }
         settle(field, field.label)
         field.tap()
         wait(until: "\(field.label) is the field in use") { typingIn(field) }
@@ -87,6 +91,10 @@ class YumTumTest: XCTestCase {
         field.typeText(words)
         wait(until: "the field shows “\(words)”", file: file, line: line) { (field.value as? String ?? "").hasSuffix(words) }
     }
+
+    /// An iPhone with a Home button (24 Dec 2026): 667 high at most, and a clock strip of 20 instead of 50 or more.
+    var smallPhone: Bool { app.frame.height < 700 }
+    var clockArea: CGFloat { smallPhone ? 20 : 41 }
 
     /// Whether what's typed now goes into this field.
     func typingIn(_ field: XCUIElement) -> Bool { (field.value(forKey: "hasKeyboardFocus") as? Bool) ?? false }

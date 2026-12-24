@@ -22,17 +22,18 @@ final class A_ShellTests: YumTumTest {
     func testA2_clearOfClockAndHomeBar() throws {
         open(.ledger)
         let clock = try XCTUnwrap(ask("parseFloat(getComputedStyle(document.body).paddingTop)") as? Double)
-        XCTAssertGreaterThan(clock, 40, "The page thinks this iPhone has no clock area")
+        XCTAssertGreaterThanOrEqual(clock, clockArea, "The page thinks this iPhone has no clock area")
         for tab in ["Summary", "Settings", "Log"] {
             app.buttons[tab].firstMatch.tap()
             wait(until: "\(tab) is selected") { app.buttons[tab].firstMatch.isSelected }
             XCTAssertGreaterThanOrEqual(app.staticTexts["YumTum"].firstMatch.frame.minY, clock, "\(tab): the title is under the clock")
             app.swipeUp()
             // left of the clock's own digits, above them, only the page's plain colour may show
-            let strip = try colours(in: CGRect(x: 0, y: 1, width: app.frame.width, height: 12))
+            // (a small phone's strip is filled by the clock's own row: there, only the gap between the clock and the battery)
+            let strip = try colours(in: smallPhone ? CGRect(x: 230, y: 1, width: 100, height: 17) : CGRect(x: 0, y: 1, width: app.frame.width, height: 12))
             XCTAssertLessThan(strip.spread, 14, "\(tab): something scrolled in behind the clock")
         }
-        XCTAssertLessThanOrEqual(addButton.frame.maxY, app.frame.maxY - 13, "The + button sits on the home bar")
+        XCTAssertLessThanOrEqual(addButton.frame.maxY, app.frame.maxY - (smallPhone ? 8 : 13), "The + button sits on the home bar")
         // the very last thing in the list can be brought clear of the buttons that float over it
         try ask("scrollTo(0, document.documentElement.scrollHeight)")
         let last = app.buttons["+ Add to Week 1"].firstMatch
@@ -46,7 +47,7 @@ final class A_ShellTests: YumTumTest {
         let title = app.staticTexts["YumTum"].firstMatch, top = title.frame.minY
         app.swipeUp(velocity: .fast)
         wait(until: "the list has scrolled") { title.frame.minY < top - 300 }
-        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 80, dy: 30)).tap()
+        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 80, dy: clockArea * 0.6)).tap()
         wait(until: "the list is back at the top") { abs(title.frame.minY - top) < 2 }
     }
 
@@ -54,7 +55,7 @@ final class A_ShellTests: YumTumTest {
     func testA4_lightAndDarkWhileOpen() throws {
         XCUIDevice.shared.appearance = .light
         open(.ledger)
-        let corner = CGRect(x: 2, y: 300, width: 12, height: 200), clock = CGRect(x: 40, y: 18, width: 100, height: 30)
+        let corner = CGRect(x: 2, y: 300, width: 12, height: 200), clock = smallPhone ? CGRect(x: 100, y: 3, width: 175, height: 14) : CGRect(x: 40, y: 18, width: 100, height: 30)
         for (mode, dark) in [(XCUIDevice.Appearance.dark, true), (.light, false)] {
             XCUIDevice.shared.appearance = mode
             try wait(until: "the page is \(dark ? "dark" : "light")") { let bright = try colours(in: corner).mean; return dark ? bright < 60 : bright > 200 }

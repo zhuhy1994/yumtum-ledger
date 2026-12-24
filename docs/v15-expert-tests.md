@@ -55,5 +55,10 @@ This page says what became of each finding. The tests are in `native/expert-test
 |---|---|---|---|
 | Enter in the middle of a word saves the expense by itself (web engine 113) | **Yes, in an old Chrome:** V14.6 in Chrome 113 on Android 14 saves on Enter and on the keyboard's own Done key. Chrome 145 doesn't | Enter in a box never saves by itself: it puts the keyboard away | `v15 E1`; Android 01, 05, 14a to 14d, 15 |
 
+## The small iPhone, with a Home button (iPhone SE, 24 Dec)
+- **30 of 32 pass.** First 25: six tests expected a big iPhone (a tall clock strip, a home bar, Remarks clear of Save), and the new simulator ignored dark mode until it was restarted, in Apple's Settings too.
+- **Open:** the keyboard's ⌄ arrow doesn't move from Amount to Name (iOS B2, 2 of 2). It does on the big iPhone. Tapping Name works. Not looked into yet.
+- **To run again:** A2, with its last line changed for a phone that has no home bar.
+
 ## Not covered by anyone yet
 Android 15 and 16, and anything that needs a real phone. Google sign-in has never been tried with a real account.

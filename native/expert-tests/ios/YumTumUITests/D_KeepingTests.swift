@@ -48,7 +48,7 @@ final class D_KeepingTests: YumTumTest {
         XCTAssertTrue(rows("Memory Mee", "$7.77").firstMatch.waitForExistence(timeout: 10), "The waiting expense is gone")
         XCTAssertTrue(waiting.waitForExistence(timeout: 10), "Nothing says that a change is waiting")
         let clock = try XCTUnwrap(ask("parseFloat(getComputedStyle(document.body).paddingTop)") as? Double)
-        XCTAssertGreaterThan(clock, 40, "After reloading, the page starts behind the clock")
+        XCTAssertGreaterThanOrEqual(clock, clockArea, "After reloading, the page starts behind the clock")
     }
 
     /// D4. Left open overnight: iOS stops the app's timers, so the new day has to be noticed on the way back in. Otherwise breakfast is dated yesterday.
