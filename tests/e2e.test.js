@@ -149,13 +149,13 @@
   await __touch([at], 0); await wait(400);
   t("G1d", "and a moment later the + opens a new form as usual", !!$("#sheet"), !!$("#sheet"));
   if ($("#sheet")) { $('#sheetroot [aria-label="Close"]').click(); await wait(700); }
-  // the other side of G1c: someone who means it, and taps + three quarters of a second after Save, gets a new form and a second entry.
-  // (Sooner than 0.6 s at that very spot can't be told from an impatient second tap: it's ignored, and nothing is lost.)
+  // the other side of G1c: someone who means it, and taps + half a second after the form has closed, gets a new form and a second entry.
+  // (The independent Android tests tap it 0.54 to 0.57 s after, at a person's pace. A first try at 0.6 s swallowed those taps.)
   $("#fab").click(); await wait(400); setVal("#f-amt", "1.58"); $('[data-f-type="lunch"]').click(); await wait(650);
-  const nE = nov(); await __double(at[0], at[1], 750); await wait(450);
-  const again = !!$("#sheet") && $("#f-amt").value === ""; setVal("#f-amt", "1.59"); $('[data-f-type="dinner"]').click(); await wait(650);
+  const nE = nov(); await __double(at[0], at[1], 570); await wait(450);
+  const again = !!$("#sheet") && $("#f-amt").value === ""; if ($("#sheet")) { setVal("#f-amt", "1.59"); $('[data-f-type="dinner"]').click(); await wait(650); }
   await __touch([at], 0); await wait(700); await settle();
-  t("G1e", "Save, + 0.75 s later, Save again: two entries, one after the other", again && nov() === nE + 2 && !$("#sheet"), [again, nE, nov(), !!$("#sheet")]);
+  t("G1e", "Save, + just over half a second later, Save again: two entries, one after the other", again && nov() === nE + 2 && !$("#sheet"), [again, nE, nov(), !!$("#sheet")]);
   if ($("#sheet")) { $('#sheetroot [aria-label="Close"]').click(); await wait(700); }
   $("#fab").click(); await wait(400); setVal("#f-amt", "1.6"); $('[data-f-type="lunch"]').click(); await wait(650);
   const more = $('[data-act="saveadd"]'); more.scrollIntoView({ block: "center" }); await wait(350);

@@ -3888,7 +3888,9 @@ function keepDraft() {
   const { s, vals } = captureExpense(), { c, w, vt, pay, wk, wym, t, v, sub, addToWeekOff } = s;
   try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ at: nowIso(), by: ME, s: { c, w, vt, pay, wk, wym, t, v, sub, addToWeekOff }, vals })); } catch (e) { /* no room: then it isn't kept, as before */ }
 }
-const draftSoon = () => { if (sheet && sheet.kind === "entry" && !sheet.id) { clearTimeout(draftT); draftT = setTimeout(keepDraft, 300); } };
+// At once, after the tap or key has been dealt with, so as little as possible is lost if the page is closed right then
+// (Android app: its storage reaches the phone about a second later, so the last choice before that can still be lost. Chrome keeps it.)
+const draftSoon = () => { if (sheet && sheet.kind === "entry" && !sheet.id) { clearTimeout(draftT); draftT = setTimeout(keepDraft, 0); } };
 // The last moment a phone reliably gives a page is when it's hidden (Chrome's page lifecycle guide); the rest is kept while typing
 document.addEventListener("visibilitychange", () => { if (document.hidden) keepDraft(); });
 addEventListener("pagehide", keepDraft);
@@ -4121,6 +4123,7 @@ const typing = () => { const a = document.activeElement; return a && (a.tagName 
 const touchUI = matchMedia("(pointer: coarse)").matches || ANDROID;
 const KB = { on: false, h: 0, pad: 0, measured: false }; // h: the keyboard's height. pad: how much of it the page has to make room for
 // iOS: the keyboard with its suggestion row and the form toolbar ≈ 43% of the screen in portrait (measured on 6.1"–6.9")
+const FRAMED = window.top !== window;
 const kbEstimate = () => Math.round(Math.min(440, Math.max(290, (screen.height || innerHeight) * 0.43)));
 let fullH = window.visualViewport ? visualViewport.height : innerHeight; // the visible height with no keyboard
 // How tall the keyboard is: what's missing from the height of the page.
@@ -4182,7 +4185,9 @@ function kbUpdate() {
   // Android: a keyboard that can't be measured isn't there: put away with Back (the field stays selected), floating, or a real one.
   // iOS: a selected field always means a keyboard; inside another app's frame it can't be measured, so its size is estimated.
   const m = typing() && touchUI ? kbMeasured() : 0, on = !!typing() && touchUI && (!ANDROID || m > 0);
-  if (!on && KB.on && (ANDROID || !KB.measured)) holdCushions(KB.measured);
+  // V14.6, iOS: only inside another app's frame. On a page of its own a keyboard is always measured in the end, so a guess that never was
+  // means there were no keys on the screen (a physical keyboard: just its small bar), and the room kept for them left Save mid-screen.
+  if (!on && KB.on && (ANDROID || (FRAMED && !KB.measured))) holdCushions(KB.measured);
   KB.on = on; KB.measured = m > 0; KB.h = on ? m || kbEstimate() : 0; KB.pad = ANDROID_APP ? 0 : KB.h;
   const root = document.documentElement;
   root.classList.toggle("kb", on); root.classList.toggle("kb-overlay", on && !KB.measured);
@@ -4301,13 +4306,14 @@ function lockBehindSheet(on) {
 }
 // The second tap of a double tap must not land on whatever just appeared or was uncovered (Save twice opening a new sheet,
 // or changing "From" on the next one). Real taps are ignored for 0.3 s after a sheet, confirm or search opens or closes.
-// V15: for 0.6 s in the same place, if it was a tap that opened or closed it. A slower second tap on Save landed on the + right under
+// V15: for 0.5 s in the same place, if it was a tap that opened or closed it. A slower second tap on Save landed on the + right under
 // it, and the empty form that opened looked as if the expense was lost.
+// (Not longer: someone adding two in a row taps + from about 0.54 s.)
 let tapShield = 0, tapAt = null, lastTap = null;
 const shieldTaps = () => { tapShield = performance.now(); tapAt = lastTap && tapShield - lastTap.t < 400 ? lastTap : null; }; // V14.5: against when the finger tapped (timeStamp), not when a busy phone got round to it
 document.addEventListener("click", (ev) => {
   const same = tapAt && Math.hypot(ev.clientX - tapAt.x, ev.clientY - tapAt.y) < 40;
-  if (ev.isTrusted && tapShield && ev.timeStamp - tapShield < (same ? 600 : 300)) { ev.preventDefault(); ev.stopPropagation(); return; }
+  if (ev.isTrusted && tapShield && ev.timeStamp - tapShield < (same ? 500 : 300)) { ev.preventDefault(); ev.stopPropagation(); return; }
   if (ev.isTrusted && ev.detail) lastTap = { x: ev.clientX, y: ev.clientY, t: performance.now() }; // (detail 0: a key press, not a tap)
   const g = toastGone;
   if (ev.isTrusted && g && Date.now() - g.at < 700 && ev.clientX >= g.r.left - 10 && ev.clientX <= g.r.right + 10 && ev.clientY >= g.r.top - 10 && ev.clientY <= g.r.bottom + 10) { ev.preventDefault(); ev.stopPropagation(); }

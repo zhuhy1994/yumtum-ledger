@@ -11,7 +11,7 @@ import { join } from "node:path";
 // Every suite has one home: the part of the app it would mostly catch a mistake in.
 export const AREAS = {
   log: { about: "the Log: entries, weeks, budget card, dragging, the dock", suites: ["ui", "ui8b", "ui99", "h1", "h2", "v113-320", "v113-402", "v117-320", "v117-402"] },
-  add: { about: "Add and Edit: the form, its bubbles, the keyboard, double taps", suites: ["e2e", "ui9", "sheet-402", "sheet-840", "h5", "h6", "v132-402", "v132-320", "v135-402", "v135-320", "v137-402", "v137-390", "v137-320", "bubbles-440", "bubbles-411", "bubbles-393", "bubbles-375", "bubbles-360", "late-keyboard", "late-keyboard-side", "late-keyboard-low", "draft-402", "back"] },
+  add: { about: "Add and Edit: the form, its bubbles, the keyboard, double taps", suites: ["e2e", "ui9", "sheet-402", "sheet-840", "h5", "h6", "v132-402", "v132-320", "v135-402", "v135-320", "v137-402", "v137-390", "v137-320", "bubbles-440", "bubbles-411", "bubbles-393", "bubbles-375", "bubbles-360", "late-keyboard", "late-keyboard-side", "real-keys", "late-keyboard-low", "draft-402", "back"] },
   summary: { about: "Summary: charts, the monthly report, Repeat visits, the figures", suites: ["ui95", "layout-320", "layout-402", "v125-320", "v125-402", "v126b-402", "accuracy", "regress-future-trend", "regress-ghost-person", "regress-sort-week", "regress-travel-flag", "regress-trip-avg", "regress-unsorted-note"] },
   settings: { about: "Settings: names, groupings, blocked dates, budgets", suites: ["h4", "v115-320", "v115-402", "v116-320", "v116-402", "v12-320", "v12-402", "v131-402"] },
   search: { about: "Search and its filters", suites: ["ui75", "h3"] },

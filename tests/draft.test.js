@@ -23,6 +23,8 @@
   // ---- 1. the phone closes the page half way through
   await open(); await plus(); $('[data-f-type="dinner"]').click(); await wait(200); set("#f-amt", "23.45"); set("#f-venue", "Half Moon"); set("#f-rm", "window seat");
   $('[data-f-who="alex"]').click(); await wait(700);
+  $('[data-f-who="both"]').click(); await wait(60); const quick = JSON.parse(kept() || "{}"); $('[data-f-who="alex"]').click(); await wait(400);
+  t("A0", "a choice is kept at once: a phone can close the page right after it", ((quick.s || {}).w) === "both", quick.s && quick.s.w);
   t("A1", "it's kept on this phone while it's being typed", !!kept(), kept()); await gone();
   await open(); t("A2", "opening the app again shows the Log, not the form", !$("#sheet") && all(".entry").length > 5);
   t("A3", "and nothing went to the ledger", !saved(23.45).length, saved(23.45).length);
