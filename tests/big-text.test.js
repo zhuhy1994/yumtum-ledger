@@ -1,4 +1,4 @@
-// V15 (written before the layout; the tech-lead reviewer's rule, 24 Dec): with the phone's largest text nothing runs off the side, on any screen.
+// With the phone's largest text nothing runs off the side, on any screen.
 // The apps follow the phone's text size: letters grow, boxes don't. Here Chrome is told to draw letters 2 (or ?text=) times as large, which is what
 // Android's web view does; 316 wide is Android's largest text and largest display together. The website's own text keeps its size.
 (async () => {

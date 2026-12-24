@@ -1,6 +1,6 @@
-// V12.5: group items are a name as one F&B group (one colour each), groups fold in Settings, Repeat visits needs 3+,
+// Group items are a name as one F&B group (one colour each), groups fold in Settings, Repeat visits needs 3+,
 // "N days" marks for months not fully logged, Little patterns waits for a month to end, credit limit 10%, messages
-// never cover what's being typed. Fixture: made-up data as of 8 Nov with the three groups saved by V12 (whole-name keys).
+// never cover what's being typed. Fixture: made-up data as of 8 Nov with the three groups saved the older way (whole-name keys).
 (async () => {
   const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)], wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const R = [], t = (id, name, pass, info) => R.push({ id, name, pass: !!pass, info: pass ? undefined : info });
@@ -20,7 +20,7 @@
   const short = ["2026-06", "2026-07", "2026-08", "2026-09", "2026-10"].filter((ym) => days(ym) < len(ym)); // ended months (the one in progress says "so far")
   await wait(900);
 
-  // ---- 1. Settings: groups fold, closed when the page opens; V12's whole-name members still count
+  // ---- 1. Settings: groups fold, closed when the page opens; the older whole-name members still count
   await goSet();
   t("A1", "every group starts folded: names and counts only, no lists", $$(".rvg").length === 3 && !$(".rvm-list") && $$(".rvg-t").every((b) => b.getAttribute("aria-expanded") === "false"), $$(".rvg-t").map((b) => b.textContent));
   $(".rvg-t").click(); await wait(150);

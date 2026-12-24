@@ -1,4 +1,4 @@
-// V14.5 (written before the fix): Android's Back button closes what's open, one thing at a time, and only then leaves the app.
+// Android's Back button closes what's open, one thing at a time, and only then leaves the app.
 // On the Android phone (node .audit/run.mjs --android back) it presses the real Back button. On a computer it presses Escape,
 // which the browser sends the same way, so the order is checked in every run. Runs signed in as Alex, or on the welcome page.
 (async () => {

@@ -1,7 +1,7 @@
 import SwiftUI
 import Capacitor
 
-/// Capacitor's page, with the app's own two plugins added before the page starts.
+/// iOS app: its one screen, Capacitor's page, with YumTum's own two plugins added before the page starts.
 class PageViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(KeepPlugin())

@@ -1,4 +1,4 @@
-// V14.4 (written before the fix): changes waiting to save are looked after on the phone.
+// Changes waiting to save are looked after on the phone.
 // Protected storage: a member's app asks the browser to protect it, once, and Settings says what the browser answered.
 // A full phone: when the queue can't be written to the phone, the app says so until the change is saved, instead of nothing.
 // Runs on .audit/index-web.html as Alex, signed in (.audit/fb-mock.js). ?fbkeep=yes|no|held is the browser's answer.

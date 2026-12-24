@@ -1,8 +1,8 @@
-/* The tests' pretend phone, so what only the apps do can be tested on the Mac (V15): build.mjs puts it in front of the real native/shell.js in
+/* The tests' pretend phone, so what only the apps do can be tested on the Mac: build.mjs puts it in front of the real native/shell.js in
    .audit/index-app.html. Its "files" are in localStorage, so they outlast the page. A file that can't be read is { broken: "what's in it" }.
      ?files=mended     broken files can be read again        ?files=nofolder   nothing can be read at all
      ?files=nowrite    nothing can be written                ?files=silent     a write never answers
-     ?sign=<code>&why=<words>   what the phone's Google sign-in answers with     ?phone=ios   an iPhone */
+     ?sign=<code>&why=<words>   what the phone's Google sign-in answers with     ?phone=ios   an iOS phone */
 (() => {
   "use strict";
   const q = new URLSearchParams(location.search), how = q.get("files") || "", KEY = "fake-phone-files", never = () => new Promise(() => {});

@@ -1,4 +1,5 @@
-// The files inside the iOS and Android apps (native/www/), made from the website's build: run `node build.mjs` first.
+// Apps: makes the files inside them (native/www/) from the website's build: run `node build.mjs` first.
+// Why from the build: the apps must be the same page the website's tests have checked. Only what's named here is changed.
 //   node native/build.mjs           the real app
 //   node native/build.mjs --test    the same app on the tests' stand-in for Firebase, with made-up data. Never the real ledger
 // Then `npx cap sync` in native/ copies www/ into both projects.
@@ -21,7 +22,7 @@ const top = `<!doctype html>\n<script>\n${readFileSync(join(here, "node_modules/
 const START = "web=1&now=2026-11-13&fbuser=alex&signedin=1";
 // (the iOS runner leaves run.json and run.js beside the page: which suite to open, and the suite. The result goes to the console)
 const goTest = `<script>if (!location.search) fetch("run.json").then((r) => r.json()).catch(() => ({})).then(async (r) => { if (r.q) localStorage.clear();
-  // iOS app: a page that moves on at once is never told how much space the clock takes (a WebKit bug), so wait for it. The real app doesn't do this
+  // iOS app: a page that moves on at once is never told how much space the clock takes (a WebKit bug), so wait for it. The real app opens on its own page, and needn't
   const p = document.createElement("div"); p.style.cssText = "position:fixed;height:env(safe-area-inset-top,0px)"; document.body.appendChild(p); for (let i = 0; i < 40 && !p.offsetHeight; i++) await new Promise((ok) => setTimeout(ok, 50));
   location.replace((r.page || "index.html") + "?" + (r.q || "${START}")); });
 window.__fbSeed = ${from(".audit/seed-rc.json").replace(/</g, "\\u003c")};</script>\n`;

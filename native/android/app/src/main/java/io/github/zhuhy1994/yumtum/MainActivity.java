@@ -8,6 +8,10 @@ import androidx.activity.EdgeToEdge;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.WebViewListener;
 
+/**
+ * Android app: its one screen, Capacitor's page. What Capacitor doesn't do by itself is here: YumTum's own two plugins, and what Android needs
+ * when it stops the page's process or the text size changes. Back is heard in native/shell.js.
+ */
 public class MainActivity extends BridgeActivity {
 
     @Override
@@ -19,7 +23,8 @@ public class MainActivity extends BridgeActivity {
         getBridge().getWebView().setBackgroundColor(getColor(R.color.page)); // the page's own colour until it has drawn itself
 
         // Android stops a page's process when memory is short, or if it crashes. Unanswered, that closes the whole app in front of the
-        // person; answered, the screen is made again and the ledger opens where it can. (The iOS app reloads its page by itself.)
+        // person; answered, the screen is made again and the page loads from the start, with what's in KeepPlugin's files: changes waiting to
+        // save, and a half-typed expense. (iOS app: it reloads its page by itself.)
         getBridge().addWebViewListener(new WebViewListener() {
             @Override
             public boolean onRenderProcessGone(WebView webView, RenderProcessGoneDetail detail) {
@@ -29,8 +34,8 @@ public class MainActivity extends BridgeActivity {
         });
     }
 
-    // A new text size in the phone's settings: the page's letters follow, and an open form stays open (fontScale in the manifest's
-    // configChanges; without it Android starts the screen again).
+    // A new text size in the phone's settings: an open form stays open, because fontScale is in the manifest's configChanges (without it Android
+    // starts the screen again). The web view only looks at the size when it's made, so it's told here.
     @Override
     public void onConfigurationChanged(Configuration now) {
         super.onConfigurationChanged(now);

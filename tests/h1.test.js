@@ -1,4 +1,4 @@
-// V13.6 H1: the week tiles, the period box and the budget card show on the Log only; Summary and Settings keep the
+// The week tiles, the period box and the budget card show on the Log only; Summary and Settings keep the
 // month line (and its arrows), and coming back to the Log brings them back as they were.
 (async () => {
   const $ = (s) => document.querySelector(s), wait = (ms) => new Promise((r) => setTimeout(r, ms));

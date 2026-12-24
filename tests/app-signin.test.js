@@ -1,4 +1,4 @@
-// V15 (written before the change; the PM and the tech-lead reviewer, 24 Dec): when the phone's Google sign-in doesn't work, the app says what's wrong. It
+// When the phone's Google sign-in doesn't work, the app says what's wrong. It
 // blamed the connection for everything. Runs on the Mac, on .audit/index-app.html: the app's page with a pretend phone (.audit/fake-native.js).
 (async () => {
   const wait = (ms) => new Promise((r) => setTimeout(r, ms)), R = [], t = (id, name, pass, info) => R.push({ id, name, pass: !!pass, info: pass ? undefined : info });

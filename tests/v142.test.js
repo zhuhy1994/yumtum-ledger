@@ -1,4 +1,4 @@
-// V14.2 (written before the fix): the daily backup when the other phone is doing something at the same moment.
+// The daily backup when the other phone is doing something at the same moment.
 // B5: its clean-up must never remove the Undo of a restore the other phone has just made.
 // B6: when both phones start the day's backup, one keeps it and the other steps aside, with no error.
 // Fixture: made-up data, opened on Fri 13 Nov, so the day to keep is 12 Nov.

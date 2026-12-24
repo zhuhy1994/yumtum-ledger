@@ -1,8 +1,8 @@
-/* YumTum V14 demo: the whole app on a pretend database kept in this browser (localStorage), seeded once with made-up
+/* The demo, so anyone can try YumTum without an account: the whole app on a pretend database kept in this browser (localStorage), seeded once with made-up
    spending (Both, Alex and Sam; made-up places). No Firebase, no sign-in, nothing leaves the browser, and none of the
    real ledger is in it. It gives the page the same window.claude.use("db" | "user") as the Claude app and web.js, so the
    app code is unchanged. Open it in two tabs and they behave like two phones (each sees the other's saves).
-   V14: served at /demo/ on the real site (public/demo/, built by build.mjs). It never loads Firebase, and everything it
+   Served at /demo/ on the real site (public/demo/, built by build.mjs). It never loads Firebase, and everything it
    keeps in this browser goes under its own key prefix, so it can't touch the owners' saved state on the same address.
    Tests: tests/demo.test.js. */
 (() => {
@@ -115,7 +115,7 @@
     reset() { store.clear(); location.reload(); }, // only the demo's own keys
   });
   let ready; const whenReady = new Promise((r) => (ready = r));
-  // who made it: under the version at the foot of the demo's Settings, in its style (V15; the owner's words). Not in the bar above, and not on
+  // who made it: under the version at the foot of the demo's Settings, in its style (the owner's words). Not in the bar above, and not on
   // Log or Summary, where the tab bar floats over the foot. The link's own padding makes it 44 high to tap without moving the lines apart
   const CODE = "https://github.com/zhuhy1994/yumtum-ledger"; // the public code
   const credit = `<div class="credit"><p class="muted">Designed by Huaying, built with Claude.</p><p class="muted">© 2026 Huaying&nbsp;· <a href="${CODE}/blob/main/LICENSE" target="_blank" rel="noopener">PolyForm Noncommercial</a></p></div>`;
@@ -130,7 +130,7 @@ body{margin-inline:0;padding-inline:24px} /* the same 24 as in the app (8 + 16),
     if (!docs) { docs = seed(); try { save(); } catch (e) {} }
     const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
     const bar = document.createElement("div"); bar.id = "demo-bar"; bar.setAttribute("role", "status");
-    // two rows at every width (V15): what this is; then the code, as on the welcome page, and Start over. It scrolls away with the page: the label
+    // two rows at every width: what this is; then the code, as on the welcome page, and Start over. It scrolls away with the page: the label
     // beside the name goes on saying where changes are kept
     bar.innerHTML = `<span>Demo · sample data, kept in this browser</span><div class="demo-row"><a href="${CODE}" target="_blank" rel="noopener">See the code on GitHub</a><button type="button" id="demo-reset">Start over</button></div>`;
     document.body.insertBefore(bar, document.body.firstChild);

@@ -1,4 +1,4 @@
-// V11.6: the week move on a phone (the prompt answers to the button the finger went down on; messages over a form show on
+// The week move on a phone (the prompt answers to the button the finger went down on; messages over a form show on
 // its title row and let taps through), Settings keeping its place, Preset rows, blocked categories with colour, square
 // blocked styles and struck-through allowed days, the Blocked bubble with its list (one total per category per range,
 // edit and delete), and editing a blocked range in Settings (its spending moves with it).
@@ -85,7 +85,7 @@
   const sepRow = () => $('[data-editblk="travel|2026-09-15"]');
   t("B10", "September: the four Travel entries show as one row, ~$12.4k (the app's short form over $10k)", sepRow() && /~\$12\.4k/.test(sepRow().textContent) && $$(".blkgrp .entry").length === 1, sepRow() && sepRow().textContent);
   sepRow().click(); await wait(450);
-  t("B11", "tapping it: Edit blocked dates total, the total in the box, Delete, no Save & add another, no Expense switch", /Edit blocked dates total/.test($("#sh-title").textContent) && $("#f-amt").value === "12404.18" && btn(/^Delete$/) && !btn(/Save & add another/) && !$("#f-blk").hidden && !$(".blkmode") && !$('[data-f-cat="fnb"]')); // V13.7: no switch: a blocked total stays one
+  t("B11", "tapping it: Edit blocked dates total, the total in the box, Delete, no Save & add another, no Expense switch", /Edit blocked dates total/.test($("#sh-title").textContent) && $("#f-amt").value === "12404.18" && btn(/^Delete$/) && !btn(/Save & add another/) && !$("#f-blk").hidden && !$(".blkmode") && !$('[data-f-cat="fnb"]')); // no switch: a blocked total stays one
   setVal("#f-amt", "293"); $("#sheet").requestSubmit(); await wait(400);
   t("B12", "saved as one $293 total; the message says so", travel("2026-09").length === 1 && travel("2026-09")[0].a === 293 && /Updated Travel for 15–22 Sep: \$293\.00/.test(toastText()), [travel("2026-09"), toastText()]);
   { const u = $('.toast [data-act="undo"]'); if (u) { u.click(); await wait(400); } }

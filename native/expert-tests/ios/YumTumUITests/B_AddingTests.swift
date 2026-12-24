@@ -1,4 +1,4 @@
-//  B: adding an expense with the iPhone's own keyboard: what most people do every day.
+//  B: adding an expense with the phone's own keyboard: what most people do every day.
 
 import XCTest
 
@@ -57,7 +57,7 @@ final class B_AddingTests: YumTumTest {
         wait(until: "the + button is back in its place") { abs(addButton.frame.minY - dock.minY) < 2 && addButton.isHittable }
     }
 
-    /// B4. Tapping a field never zooms the page. iPhones zoom in on any field with small text, and don't zoom back out.
+    /// B4. Tapping a field never zooms the page. iOS zooms in on any field with small text, and doesn't zoom back out.
     func testB4_noFieldZoomsThePage() throws {
         open(.ledger)
         func check(_ field: XCUIElement, _ name: String) throws {
@@ -80,7 +80,7 @@ final class B_AddingTests: YumTumTest {
         try check(app.textFields.matching(NSPredicate(format: "label BEGINSWITH 'Budget for'")).firstMatch, "The budget in Settings")
     }
 
-    /// B5. On an iPhone set to a region that writes 12,50, the keypad has a comma and no full stop. It must mean $12.50, not $1,250.
+    /// B5. On a phone set to a region that writes 12,50, the keypad has a comma and no full stop. It must mean $12.50, not $1,250.
     func testB5_commaKeypad() {
         open(.ledger)
         openAddForm()

@@ -1,4 +1,4 @@
-// YumTum V13 on the web (written before web.js): the sign-in gate, the members' ledger on Firebase, the private screen
+// YumTum on the web: the sign-in gate, the members' ledger on Firebase, the private screen
 // for any other Google account, and the demo anyone can look around in, which never touches the real database.
 // Runs on .audit/index-web.html with .audit/fb-mock.js. ?fbuser= picks the visit: (none) = a stranger, alex = a member,
 // stranger = someone who signs in with an account that isn't one of the two.
@@ -20,10 +20,10 @@
   t("G1", "the gate: YumTum, then Try the demo, View screenshots, See the code on GitHub and, last, Sign in with Google (V14.3)", vis(gate) && /YumTum/.test(gate.textContent.replace(/\s/g, "")) && labels.join("|") === "Try the demo|View screenshots|See the code on GitHub|Sign in with Google", labels);
   const bg = (re) => getComputedStyle([...gate.querySelectorAll(".gbtns .btn")].find((b) => re.test(b.textContent))).backgroundColor, clear = /rgba\(0, 0, 0, 0\)|transparent/;
   t("G1e", "Try the demo is the one filled button; Sign in is quiet (no fill, no border, never underlined)", gate.querySelectorAll(".gbtns .btn.primary").length === 1 && /Try the demo/.test(gate.querySelector(".gbtns .btn.primary").textContent) && clear.test(bg(/Sign in/)) && clear.test(getComputedStyle(btn(/Sign in/, gate)).borderTopColor) && getComputedStyle(btn(/Sign in/, gate)).textDecorationLine === "none", [bg(/Try/), bg(/Sign in/)]);
-  // V14.6: on a touch screen it starts on the card, so no button wears the ring that's meant for keyboards
+  // On a touch screen it starts on the card, so no button wears the ring that's meant for keyboards
   t("G1f", "the focus starts on Try the demo, or on a touch screen on the card, with no ring", matchMedia("(pointer: coarse)").matches ? document.activeElement === gate && !gate.querySelector(":focus-visible") : document.activeElement === gate.querySelector('[data-g="try"]'), document.activeElement && document.activeElement.textContent);
   t("G1b", "the caption: Only the owners can sign in (bold, own line), then where the code is (V14.3)", (gate.querySelector(".gnote") || {}).textContent === "Only the owners can sign in.The code is public at github.com/zhuhy1994/yumtum-ledger" && getComputedStyle(gate.querySelector(".gnote b")).display === "block", (gate.querySelector(".gnote") || {}).textContent);
-  // V14.3: the public repo, for a stranger who only got the app's address
+  // The public repo, for a stranger who only got the app's address
   REPO = "https://github.com/zhuhy1994/yumtum-ledger"; codeOk = (root) => { const a = root.querySelector('[data-g="code"]'), s = root.querySelector('[data-g="shots"]'), k = ["backgroundColor", "borderTopColor", "color", "fontSize", "minHeight", "borderRadius"]; return !!a && a.tagName === "A" && a.href === REPO && a.target === "_blank" && /noopener/.test(a.rel) && getComputedStyle(a).textDecorationLine === "none" && k.every((p) => getComputedStyle(a)[p] === getComputedStyle(s)[p]); };
   t("R1", "See the code on GitHub is a link to the public repo in a new tab, looking like View screenshots, never underlined", codeOk(gate), (gate.querySelector('[data-g="code"]') || {}).outerHTML);
   const addr = gate.querySelector(".gnote .gaddr"); smalls = (root) => [...root.querySelectorAll("p,b,span,a,button")].filter((el) => el.textContent.trim() && parseFloat(getComputedStyle(el).fontSize) < 13).map((el) => el.textContent.trim().slice(0, 30));
@@ -55,7 +55,7 @@
   }
 
   if (!who) {
-    // ---- V14: "Check the screenshots" opens a full-screen gallery; "Try with the demo" goes to /demo/; the V13
+    // ---- "Check the screenshots" opens a full-screen gallery; "Try with the demo" goes to /demo/; the
     // in-memory demo is gone
     t("D0", "the V13 in-memory demo is gone", !gate.querySelector('[data-g="demo"]') && !$("#demo-bar") && !/Look around the demo/.test(text()));
     const tryA = gate.querySelector('[data-g="try"]');
@@ -109,7 +109,7 @@
     t("I4", `the welcome card's logo: ${dark ? "black" : "green"} in ${dark ? "dark" : "light"} mode`, dark ? logoBg === "rgb(0, 0, 0)" : logoBg === "rgb(30, 122, 76)", logoBg);
   }
 
-  // ---- V14: the offline and failed cards read the same: Can't connect right now; Try again, Try the demo
+  // ---- The offline and failed cards read the same: Can't connect right now; Try again, Try the demo
   const qs = new URLSearchParams(location.search);
   if (qs.get("fbfail") === "people" || qs.get("fbsignin") === "fail") {
     btn(/Sign in with Google/, gate).click(); await until(() => /Can't connect right now/.test($("#gate").textContent), 5000);

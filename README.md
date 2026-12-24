@@ -32,7 +32,7 @@ use, to learn what matters before making anything more general.
 ## Under the hood
 - **Two phones, no lost entries.** Each phone queues its changes per entry, so they survive a reload or no signal. A save reads the
   latest copy, applies the changes and writes it back in one Firestore transaction. Read
-  ["How a save works"](app.html#L1017), just above `Store`.
+  ["How a save works"](app.html#L1023), just above `Store`.
 - **Typos, without rewriting anyone.** What you type is saved as typed. Spellings are matched only when the app reads them, with
   word-by-word typo limits that keep "Iced tea" and "Iced coffee" apart, and only while a misspelling is rare. See `placeKey` and `samePlace` in [`core.js`](core.js).
 - **Insights that know when to keep quiet.** Small counts wobble, so a change has to be bigger than the usual swing for its size
@@ -105,18 +105,20 @@ The ledger starts in June 2026 (`START` in `app.html`), and amounts show as "$" 
 - **Why the code talks to `window.claude`.** YumTum began as a page inside the Claude app, which gave it a database through
   `window.claude.use("db")`. On the web, `web.js` offers the same thing on top of Firestore, and `demo.js` does it in your
   browser. The app code is the same in all three.
+- **The same page as an iOS app and an Android app.** What a page can't do by itself, the phone does for it: [`native/README.md`](native/README.md).
 - **Firebase** hosts the page, signs in the members with Google and stores the ledger. `firestore.rules` is the lock: anyone
   else gets nothing. There's no server code.
 
 ## Testing
 - **Core tests** run in every build, which stops if one fails. They are the only tests CI runs.
-- **Browser tests:** 78 runs from 46 test files, in headless Chrome, at phone sizes and in light and dark. For V14.5, all 73
-  runs that work in Safari also passed there, on a phone simulator, as did 16 suites on an Android 17 emulator and 14 on Android 14.
+- **Browser tests:** 104 runs from 58 test files, in light and dark and at phone sizes. For V15, 95 passed in headless Chrome, 61 in Safari on an iOS
+  simulator, 17 in Chrome on an Android 17 emulator, 13 inside the Android app and 5 inside the iOS app.
+- **Independent tests:** 32 checks for the iOS app and 29 for the Android app, written by testers who hadn't seen ours. All passed for V15.
 - The web app is tested on Android 14 and 17 emulators and on a real Android phone (sign-in and sync).
 - **The iOS and Android apps (V15)** are built and tested on emulators with sample data. They aren't released. Google sign-in in the
   apps is set up, reaches Google's screen, not yet tried with a real account. See [`native/`](native/README.md).
 - **Security rules** are tested on the Firestore emulator, and saves with the real Firebase SDK.
-- [`tests/README.md`](tests/README.md) says what covers what.
+- [`tests/README.md`](tests/README.md) says what covers what, where everything is, and what to run when.
 
 ## Licence and data
 [PolyForm Noncommercial 1.0.0](LICENSE): you may use, change and share it for noncommercial purposes. © 2026 Huaying.

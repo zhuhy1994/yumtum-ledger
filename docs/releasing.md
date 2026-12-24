@@ -4,7 +4,7 @@ The app (code) and the ledger (data) are separate. An update replaces the code. 
 
 ## Each release, in order
 1. **Read the notes:** `node scripts/feedback.mjs` lists what you both reported.
-2. **Change locally:** the code on the Mac, with tests written first, then the full gate (Chrome and iPhone Safari).
+2. **Change locally:** the code on the Mac, with tests written first, then the full gate (Chrome, and Safari on iOS).
 3. **Back up the live data:** `node scripts/backup-firebase.mjs <version>` saves it to `backups/<date>-firebase-<version>/`.
 4. **Build:** `node build.mjs`. It refuses to build if a core test fails, or if a test hook would ship.
 5. **Rules, if they changed:** run the rules checks (91 in Dec 2026) on the emulator, then deploy.

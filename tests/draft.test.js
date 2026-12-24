@@ -1,4 +1,4 @@
-// V14.6 (written before the code): a half-typed expense survives the phone closing the page. The next tap on + brings it back, with Discard;
+// A half-typed expense survives the phone closing the page. The next tap on + brings it back, with Discard;
 // it stays on this phone, and nothing reaches the ledger without Save. Each "opening" of the app is a frame of the same page: taking the
 // frame away is what the phone does, with no chance to close the form. Runs on .audit/index-web.html as Alex.
 (async () => {

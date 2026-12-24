@@ -1,5 +1,5 @@
-// YumTum V13: copy the ledger exported from the Claude app's db into Firestore, then read every document back and
-// compare. Uses the admin key in ~/.yumtum/admin-key.json (never in the repo).
+// The way back: puts a backup from this Mac into Firestore, then reads every document back and compares. (Written to move the ledger from the
+// Claude app, whose exports have the same layout.) Uses the admin key in ~/.yumtum/admin-key.json (never in the repo).
 //   node scripts/migrate-firebase.mjs <export folder>            dry run: what would be written
 //   node scripts/migrate-firebase.mjs <export folder> --write    write, then verify
 // Refuses to write into a Firestore that already holds months, unless --force. With --force it puts the ledger back as the
@@ -22,7 +22,7 @@ else {
 }
 const db = getFirestore(); db.settings({ ignoreUndefinedProperties: true });
 
-// the documents to copy: the ledger, the day's backup, the notes and the trace (snap/ was retired by V12.6)
+// the documents to copy: the ledger, the day's backup, the notes and the trace (snap/, an older daily journal, isn't used any more)
 const COLS = ["months", "config", "backup", "feedback", "diag"];
 const docs = [];
 for (const col of COLS) {

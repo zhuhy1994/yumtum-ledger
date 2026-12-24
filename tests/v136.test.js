@@ -1,4 +1,4 @@
-// YumTum V13.6: saves are one Firestore transaction (the other phone's write landing in between is kept, not overwritten),
+// Saves are one Firestore transaction (the other phone's write landing in between is kept, not overwritten),
 // and the sync pill tells the truth when saves aren't landing: "Offline: n changes waiting", or "Can't save (code)" when the
 // ledger refuses them, written to the trace (diag/weekmove). invalid_argument no longer turns the app into "View only".
 // Runs on .audit/index-web.html as Alex, signed in (.audit/fb-mock.js stands in for Firebase, with real transaction retries).

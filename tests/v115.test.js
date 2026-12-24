@@ -1,4 +1,4 @@
-// V11.5: blocked dates (two choices, marks in every calendar, the Log's start/end notes), the "Blocked dates" categories
+// Blocked dates (two choices, marks in every calendar, the Log's start/end notes), the "Blocked dates" categories
 // (Travel), the Blocked bubble in the expense sheet, the top lines, and the category ticks asking first.
 // Fixture: made-up data as of 10 Nov with two blocked ranges (19–21 Jul saved as "the day before and after", 15–22 Sep) and
 // Travel as a blocked-dates category holding the $268.40 Island trip on 18 Jul.
@@ -27,7 +27,7 @@
   t("L2", "the top has Spent, Not counted and Blocked dates · Travel $268.40, the labels in one column", /Blocked dates\s*Travel\s*\$268\.40/.test(julyTop()) && lab.filter(([s]) => s).length === 3 && new Set(lab.filter(([s]) => s).map((x) => x[1])).size === 1, lab);
   t("L3", "3 days not in a week (the Island trip day, 18 Jul, is in a week)", /3\s*days not in a week/.test(julyTop()), julyTop().slice(0, 80));
   const note = (d) => $(`.day[data-day="${d}"] .edgenote`);
-  const whole = (n) => n && n.scrollWidth <= n.clientWidth + 1 && n.getBoundingClientRect().height < (innerWidth < 360 ? 50 : 30) && parseFloat(getComputedStyle(n).fontSize) >= 12; // V15: on two lines at 320, instead of smaller
+  const whole = (n) => n && n.scrollWidth <= n.clientWidth + 1 && n.getBoundingClientRect().height < (innerWidth < 360 ? 50 : 30) && parseFloat(getComputedStyle(n).fontSize) >= 12; // on two lines at 320, instead of smaller
   t("L4", "18 Jul: Entries allowed · Start of the blocked dates, whole, in a box", note("2026-07-18") && /^Entries allowed · Start of the blocked dates/.test(note("2026-07-18").textContent) && whole(note("2026-07-18")) && getComputedStyle(note("2026-07-18")).borderTopStyle === "solid", note("2026-07-18") && [note("2026-07-18").textContent, note("2026-07-18").scrollWidth, note("2026-07-18").clientWidth]);
   t("L5", "22 Jul: … End of the blocked dates, whole", note("2026-07-22") && /End of the blocked dates/.test(note("2026-07-22").textContent) && whole(note("2026-07-22")));
   t("L6", "18 Jul's day total leaves out the trip", /\$19\.90/.test($('.day[data-day="2026-07-18"] .dayhead').textContent), $('.day[data-day="2026-07-18"] .dayhead').textContent);
@@ -108,11 +108,11 @@
   { const u = $('.toast [data-act="undo"]'); if (u) { u.click(); await wait(400); } }
   t("C8", "Undo brings Travel back under Blocked dates", catCard().querySelector(".setrow.bcat [data-cat-name]") && catCard().querySelector(".setsep"));
 
-  // ---- 6. the expense sheet: an Expense | Blocked dates switch under the title (V13.7); the categories one joined row
+  // ---- 6. the expense sheet: an Expense | Blocked dates switch under the title; the categories one joined row
   await tab("log");
   $("#fab").click(); await wait(450);
   const cats = $$("#f-cats .chip"), tops = new Set(cats.map((c) => Math.round(c.getBoundingClientRect().top)));
-  // V13.7: every active category (Other too) in one row, never sideways; Blocked dates is the switch above, not a category
+  // Every active category (Other too) in one row, never sideways; Blocked dates is the switch above, not a category
   t("A1", `${W}px: F&B, Supermarket, Friends, Other in order, on one line`, cats.map((c) => c.textContent.trim()).join("|") === "F&B|Supermarket|Friends|Other" && tops.size === 1 && $("#f-cats").scrollWidth <= $("#f-cats").clientWidth + 1, [cats.map((c) => c.textContent.trim()), [...tops], $("#f-cats").scrollWidth, $("#f-cats").clientWidth]);
   t("A2", "the switch says Expense and Blocked dates, at least 44 pt tall", $$("#f-mode .chip").map((b) => b.textContent.trim()).join("|") === "Expense|Blocked dates" && $$("#f-mode .chip").every((b) => b.getBoundingClientRect().height >= 44));
   $(".blkmode").click(); await wait(200);

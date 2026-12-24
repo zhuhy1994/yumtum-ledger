@@ -18,6 +18,7 @@ import java.nio.charset.StandardCharsets;
  * Why not the page's own storage: it reaches the phone up to a second late, and Android may clear it when it's short of space.
  * Why not Capacitor's Preferences: it answers before the data is on the phone (SharedPreferences.apply), and "Added" waits for this answer.
  * The folder isn't part of Android's backups or of a copy to another phone: a waiting change belongs to this phone only.
+ * Restored on another, it could be sent twice. The same calls as on iOS (KeepPlugin.swift); native/shell.js is the only one to use them.
  */
 @CapacitorPlugin(name = "Keep")
 public class KeepPlugin extends Plugin {
@@ -76,7 +77,7 @@ public class KeepPlugin extends Plugin {
         }
     }
 
-    /** Moves a file that couldn't be read to another name, as it is. Never over another file. */
+    /** Moves a file that couldn't be read to another name, as it is. Never over another file. Nothing there is fine: it was moved the first time, and the answer got lost. */
     @PluginMethod
     public void aside(PluginCall call) {
         String key = call.getString("key", ""), to = call.getString("to", "");

@@ -387,7 +387,7 @@ eq("RV4 one spelling across both months (no false “new”)", idO === idS, true
   eq("SP5 a name kept separate in Settings never folds", C.clusterPlaces([{ name: "Bako", n: 3 }, { name: "Boko", n: 1 }], ["Boko"]).Boko, "Boko");
 }
 }
-// RG: Repeat visits groupings (V12). A lens on one table: it may only rename and merge rows, never lose or add a visit.
+// RG: Repeat visits groupings. A lens on one table: it may only rename and merge rows, never lose or add a visit.
 {
   const kOf = (e) => e.k;
   const S0 = { rvGroups: { gbubble01: { name: "Bubble tea", at: "2026-11-12T01:00:00Z" }, gbread001: { name: "Bread", at: "2026-11-12T02:00:00Z" } },
@@ -446,7 +446,7 @@ eq("RV4 one spelling across both months (no false “new”)", idO === idS, true
   ok("RG19 applying changes: only known map keys, never __proto__, no pollution", JSON.stringify(evil) === `{"rvMembers":{"m:ok":{"g":"g1"}}}` && ({}).polluted === undefined && ({}).y === undefined, JSON.stringify(evil));
   eq("RG20 the doc's other settings are untouched by map changes", Object.keys(C.applySettingsOps({ budgets: { "2026-11": 1750 }, people: [1] }, dA)).sort(), ["budgets", "people", "rvGroups"]);
 }
-// RG2x: V12.5 members are a name as one F&B group
+// RG2x: members are a name as one F&B group
 {
   const S1 = { rvGroups: { gdrinks01: { name: "Drinks out", at: "1" }, gmeals001: { name: "Breakfasts", at: "2" } },
     rvMembers: { [C.rvMemberKey("Kopi & Crumbs", "f:drinks")]: { g: "gdrinks01", name: "Kopi & Crumbs", k: "f:drinks", at: "1" }, [C.rvMemberKey("Kopi & Crumbs", "f:restaurant")]: { g: "gmeals001", name: "Kopi & Crumbs", k: "f:restaurant", at: "2" },
@@ -458,7 +458,7 @@ eq("RV4 one spelling across both months (no false “new”)", idO === idS, true
   eq("RG23 the rows split by group, and every visit stays in one row", C.repeatVisits(L, { keyOf: kOf, min: 1, groupOf: lk }).map((r) => r.label + ":" + r.n).sort(), ["Breakfasts:1", "Drinks out:1", "Kopi & Crumbs:1"]);
   eq("RG24 a group name in the key is checked: junk after | is part of the name", [C.rvSplit("a|b").fk, C.rvSplit("kopi and crumbs|f:drinks").fk, C.rvSplit("x|f:<script>").fk], [null, "f:drinks", null]);
 }
-// V12.6: an edit that lands on an entry the other phone deleted, and the one-day backup's rules
+// An edit that lands on an entry the other phone deleted, and the one-day backup's rules
 {
   const cur = { entries: [{ id: "a1", n: "Kopi", a: 2, d: "2026-11-12" }], deleted: [{ id: "b2", n: "Toast", a: 3, d: "2026-11-12", del: "2026-11-12T09:00:00Z" }] };
   eq("BK1 an edit of an entry deleted on the other phone is found (a new or live one isn't)", C.revivedIds(cur, { put: { a1: {}, b2: {}, c3: {} } }, new Set()), ["b2"]);
@@ -473,7 +473,7 @@ eq("RV4 one spelling across both months (no false “new”)", idO === idS, true
     eq("BK10 an entry moved out of a month (edited on another phone after a delete) leaves no Recently deleted row there", (d1.deleted || []).map((e) => e.id), []); }
   eq("BK8 junk ids are never read as a backup path", [C.backupPath("2026-11-12~months~../x"), C.backupPath("2026-11-12~evil~x"), C.backupPath("x~months~2026-11")], [null, null, null]);
 }
-// V13.2: Little patterns reads the notes (remarks): a note that comes up 3+ times, on 2+ days, in the months read
+// Little patterns reads the notes (remarks): a note that comes up 3+ times, on 2+ days, in the months read
 {
   const T = C.DEFAULT_TYPES, kO = (e) => C.groupKey ? C.groupKey(e, T) : (e.pl ? "f:restaurant" : "f:everyday");
   const E = (d, rm, o = {}) => ({ c: "fnb", t: "lunch", a: 6, d, w: "both", rm, ...o });
@@ -490,7 +490,7 @@ eq("RV4 one spelling across both months (no false “new”)", idO === idS, true
   eq("NR6 at most two, the most written first", rd(many).map((r) => r.label), ["after gym", "kopi o"]);
   eq("NR7 only up to the day read (a month in progress isn't read)", rd(xi, { today: "2026-10-05" }).map((r) => r.n), []);
 }
-// V13.5: a week's days as one range, the month once, gaps in brackets (blocked ones say so)
+// A week's days as one range, the month once, gaps in brackets (blocked ones say so)
 {
   const W = (ds, blk) => C.weekRangeLabel(ds, blk ? (d) => blk.includes(d) : () => false);
   const nov = (...n) => n.map((x) => `2026-11-${String(x).padStart(2, "0")}`);
@@ -514,7 +514,7 @@ eq("RV4 one spelling across both months (no false “new”)", idO === idS, true
   }
   eq("WR9 300 random weeks with days taken out: ends named, each gap day once, nothing else listed", bad, 0);
 }
-// V14.4: what's still waiting to save. Every kind of change counts, Repeat visits groupings too (they were left out: the app said
+// What's still waiting to save. Every kind of change counts, Repeat visits groupings too (they were left out: the app said
 // "Synced" with one waiting, and one made while another was being saved could drop out of the queue)
 {
   const e = { id: "a1", a: 5 }, g = (name) => ({ id: "g1", name });

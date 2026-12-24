@@ -73,7 +73,7 @@ class YumTumTest: XCTestCase {
         }
     }
 
-    /// Taps a field, and waits until it has the cursor and the iPhone's own keyboard is up.
+    /// Taps a field, and waits until it has the cursor and the phone's own keyboard is up.
     func focus(_ field: XCUIElement) {
         if keyboard.exists, field.frame.maxY > keyboardTop { putKeyboardAway() } // under the keys: press Done first, as a person would
         let save = app.buttons["Save"].firstMatch // on a small phone Remarks starts behind the Save row: scroll the form up first, as a person would
@@ -92,7 +92,7 @@ class YumTumTest: XCTestCase {
         wait(until: "the field shows “\(words)”", file: file, line: line) { (field.value as? String ?? "").hasSuffix(words) }
     }
 
-    /// An iPhone with a Home button (24 Dec 2026): 667 high at most, and a clock strip of 20 instead of 50 or more.
+    /// A phone with a Home button: 667 high at most, and a clock strip of 20 instead of 50 or more.
     var smallPhone: Bool { app.frame.height < 700 }
     var clockArea: CGFloat { smallPhone ? 20 : 41 }
 

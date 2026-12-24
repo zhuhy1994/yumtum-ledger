@@ -1,4 +1,4 @@
-// The Android test phone (V14.5, step 2): made, started and stopped from here, so it can be rebuilt the same way on any Mac.
+// The Android test phone: made, started and stopped from here, so it can be rebuilt the same way on any Mac.
 // It uses Android Studio's own SDK folder and downloads nothing: a missing part is named, and you add it in Android Studio.
 //   node .audit/run.mjs --android [suites]     run suites in Chrome on the test phone (started, and stopped again, if it's off)
 //     --window          the phone in a window of its own. One you've already opened yourself is used as it is, and left open
@@ -69,7 +69,7 @@ const SETTINGS = {
   },
 };
 const CHROME = "com.android.chrome", APP = "io.github.zhuhy1994.yumtum", KEYBOARD = "com.google.android.inputmethod.latin";
-let FRONT = CHROME; // what the tests run in: Chrome, or YumTum's own app (--app, V15)
+let FRONT = CHROME; // what the tests run in: Chrome, or YumTum's own app (--app)
 function quiet() {
   for (const [space, all] of Object.entries(SETTINGS)) for (const [k, v] of Object.entries(all)) adb("shell", "settings", "put", space, k, String(v));
   tryAdb("shell", "cmd", "notification", "set_dnd", "on");
@@ -141,7 +141,7 @@ export async function phoneChrome(serverPort) {
   if (mine[0]) await at("activate/" + mine[0].id);
   return port;
 }
-// V15: YumTum's own app instead of Chrome: installs the tests' build of it, opens it, and gives back its page's debugging port
+// YumTum's own app instead of Chrome: installs the tests' build of it, opens it, and gives back its page's debugging port
 export async function phoneApp(apk) {
   if (!existsSync(apk)) throw new Error("the Android app isn't built yet: see native/README.md");
   FRONT = APP; adb("install", "-r", apk); adb("shell", "am", "start", "-S", "-W", "-n", `${APP}/.MainActivity`);

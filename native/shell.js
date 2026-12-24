@@ -1,17 +1,20 @@
-/* YumTum's iOS and Android apps (V15): what the page needs from the phone around it. native/build.mjs puts this at the top of
-   the apps' pages; the website never has it. The page asks "is there a window.YumTumShell?" and otherwise stays the same. */
+/* Apps: what the page needs from the phone around it: files of its own, Google sign-in, Back and the text size.
+   Why it's a file of its own: the page is the website's, unchanged. native/build.mjs puts this in front of it in the apps, and the website never
+   has it. The page asks "is there a window.YumTumShell?" (APP in app.html) and otherwise stays the same.
+   The phone's side is in the plugins: KeepPlugin and SignInPlugin, .java for Android and .swift for iOS. */
 (() => {
   "use strict";
   const Cap = window.Capacitor;
   if (!Cap || !Cap.isNativePlatform || !Cap.isNativePlatform()) return;
   const App = Cap.registerPlugin("App"), Files = Cap.registerPlugin("Keep"), SignIn = Cap.registerPlugin("SignIn"), platform = Cap.getPlatform(), inDemo = /\/demo\//.test(location.pathname);
-  let hold = 0; // a second swipe right after one that closed something is an accident: until then it does nothing
+  let hold = 0; // until then, a second swipe right after one that closed something may close the next thing, but never leaves the app
   const backs = []; // who may answer Back, newest first; each says true if it closed something
   // What must outlast the page, in files of the app's own (KeepPlugin.java, KeepPlugin.swift). They're read once, when the page starts
   // (`ready`), and kept here too, so the page can look things up at once. `set` and `remove` answer when it's done on the phone.
   const kept = {}, done = {};
-  // An answer from the phone can get lost when a page opens right after another (Android: 2 starts in 20 stayed on "Connecting…"). So what gets no
-  // answer is asked again, sooner at first, until there is one. `ask` looks up what's current each time: a second try never writes an older value
+  // An answer from the phone can get lost when a page opens right after another (Android: 2 starts in 20 stayed on "Connecting…"). So the
+  // files are asked again until there's an answer, after 0.25 s at first and every 4 s in the end. (Sign-in isn't: it waits for the person.)
+  // `ask` looks up what's current each time, so a second try never writes an older value
   const sure = (ask) => new Promise((ok, no) => {
     let over = false, n = 0;
     const go = () => { if (over) return; n++; ask().then((r) => { over = true; ok(r); }, (e) => { over = true; no(e); }); setTimeout(go, Math.min(4000, 250 * 2 ** (n - 1))); };
@@ -25,6 +28,7 @@
     const p = (done[key] = sure(() => (key in kept ? Files.set({ key, value: kept[key] }) : Files.remove({ key })))); p.catch(() => { if (done[key] === p) delete done[key]; });
     return p;
   };
+  // failed: nothing could be read, so nothing is written this time. unread: what was set aside (below)
   const keep = { failed: false, unread: [], keys: () => Object.keys(kept), get: (key) => (key in kept ? kept[key] : null), set: (key, value) => change(key, String(value)), remove: (key) => change(key) };
   // What can't be read is asked for twice more, and then set aside under another name, exactly as it is: the page starts a new list and never
   // writes over the old one. `unread` names what was set aside now; one set aside earlier (…-unread-…) is read like any other, once it can be
@@ -58,7 +62,9 @@
     googleToken: async () => { try { return (await SignIn.google(/*GOOGLE_IDS*/{})).idToken; } catch (e) { throw { code: why(e) }; } },
     signedOut: () => SignIn.forget().catch(() => {}) };
   // iOS app: the page follows the phone's text size (Settings > Display & Brightness, or Accessibility), from as designed up to twice as large.
-  // Apple's own body text says how large that is: 17 px as standard. (Android's web view enlarges the page's text by itself.)
+  // Apple's own body text (-apple-system-body, measured without our own enlargement) says how large that is: 17 px as standard. It's set as
+  // text-size-adjust, and looked at again each time the app is shown.
+  // Android app: the web view does it when it's made, and MainActivity.java when the size changes.
   if (platform === "ios") {
     const root = document.documentElement, follow = () => {
       const p = root.appendChild(document.createElement("span")); p.style.cssText = "font:-apple-system-body;-webkit-text-size-adjust:none;position:absolute;visibility:hidden";

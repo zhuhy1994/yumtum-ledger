@@ -1,4 +1,4 @@
-// V13.6 H3: when typing switches search from the month on screen to every month, the summary says "Searching all
+// When typing switches search from the month on screen to every month, the summary says "Searching all
 // months", with one tap back to the month it came from. Picking months by hand doesn't show it.
 (async () => {
   const $ = (s) => document.querySelector(s), wait = (ms) => new Promise((r) => setTimeout(r, ms));

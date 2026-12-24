@@ -1,4 +1,4 @@
-// V12: "Spellings and groupings" (Settings) and Repeat visits groupings, a lens on Summary → Repeat visits only, plus the
+// "Spellings and groupings" (Settings) and Repeat visits groupings, a lens on Summary → Repeat visits only, plus the
 // mixed dot for a row logged under several F&B groups. Fixture: made-up data as of 12 Nov 2026.
 // Every check that has a number gets it from the raw data (an oracle), not from the page.
 (async () => {

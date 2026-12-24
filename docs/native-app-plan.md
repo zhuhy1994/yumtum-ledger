@@ -1,9 +1,9 @@
-# Native app plan: one codebase for iPhone, Android and the web
+# Native app plan: one codebase for iOS, Android and the web
 
 > **Started again** on 22 Dec 2026 (the owner): an iOS and Android app to show, built with Capacitor, with no store fees for now.
 > The order is in "Steps from 22 Dec" at the end; the rest of this page is the older plan.
 >
-> Written before V13. The move to Firestore, the data copy, sign-in and the web app are done. The iPhone and Android apps are
+> Written before V13. The move to Firestore, the data copy, sign-in and the web app are done. The iOS and Android apps are
 > what would be left.
 
 ## Recommendation
@@ -18,7 +18,7 @@ The app code stays one codebase: `app.html` + `core.js` + `parser.js`. Only the 
 | Option | Codebases | Reuses v5 | Verdict |
 |---|---|---|---|
 | **Capacitor** (native iOS/Android shell around the web app) | 1 | 100% | **Recommended.** Real installable apps with safe areas, status bar, haptics and offline. The same build is the web app. |
-| PWA only (install from the browser) | 1 | 100% | Free and quick. On iPhone it's a home-screen web app, not an App Store app. Fine as a first step or a fallback. |
+| PWA only (install from the browser) | 1 | 100% | Free and quick. On iOS it's a home-screen web app, not an App Store app. Fine as a first step or a fallback. |
 | React Native / Flutter | 1 | ~0% (rewrite) | Months of rework for no gain at this size. |
 | SwiftUI + Jetpack Compose | 2 | 0% | Native Liquid Glass and Material You for free, but two apps to maintain. That rules it out. |
 
@@ -62,13 +62,13 @@ Firestore keeps the safety rules the ledger relies on:
    - Test on the iOS Simulator and an Android emulator.
    - Then TestFlight or an APK for your phones.
 6. **Distribution:**
-   - iPhone: Apple Developer Program ($99/year) for TestFlight or the App Store. Without it, a free install from Xcode must be re-signed every 7 days.
+   - iOS: Apple Developer Program ($99/year) for TestFlight or the App Store. Without it, a free install from Xcode must be re-signed every 7 days.
    - Android: install the APK directly (free), or Google Play ($25 once).
 
 ## Decisions needed from you
 
 1. **Backend:** Firestore (recommended), Supabase, or local-only?
-2. **iPhone install route:** Apple Developer account, or start with the home-screen web app?
+2. **iOS install route:** Apple Developer account, or start with the home-screen web app?
 3. **Sign-in:** Google accounts for both of you?
 
 ## Steps from 22 Dec 2026
@@ -131,8 +131,8 @@ Both apps open the welcome page, the demo and, on the tests' stand-in, the ledge
   accepts the iOS app's request (asked from the Mac). The check with an outsider's account ("This YumTum is private") was skipped for now: Google's new-device verification got in the way.
 - **The apps have a Firebase key of their own,** because the website's only answers the website.
 - **The app's id** is `io.github.zhuhy1994.yumtum` on both phones (the owner, 24 Dec: "io.github one"), registered in Firebase. Changing it means registering again.
-- **iPhone:** a free install stops after 7 days and has to be put on again from the Mac.
-- **Phone backups:** Android's are off for the app, so an old waiting list can't come back on a new phone and be sent again. iPhone's need a small piece of code.
+- **iOS:** a free install stops after 7 days and has to be put on again from the Mac.
+- **Phone backups:** Android's are off for the app, so an old waiting list can't come back on a new phone and be sent again. iOS's need a small piece of code.
 - **Website and app on one phone** are two devices to the ledger, each with its own waiting entries.
 
 ### What needs the owner's phones

@@ -165,7 +165,7 @@ const byWeek = (c, name, n, a, o = {}) => { const w = wk(name); return put(w.day
   ["August Week 3", "Green Basket", 33.2, V.groc], ["August Week 5", "Cool Larder", 26.1], ["September Week 2", "Green Basket", 29.5], ["September Week 5", "Plum Mart", 18.4], ["October Week 1", "Supermarket", 12.3], ["October Week 2", "Green Basket", 21.7],
   ["October Week 4", "Cool Larder", 27.35], ["October Week 5", "Green Basket", 24.6], ["November Week 1", "Green Basket", 16.8], ["November Week 1", "Cool Larder", 9.9], ["November Week 2", "Green Basket", 20.2]].forEach(([w, n, a, vt]) => byWeek("grocery", w, n, a, vt ? { vt } : {}));
 [["June Week 1", 38.5], ["June Week 4", 29.8], ["July Week 2", 35.6], ["July Week 5", 41.2], ["October Week 1", 26.4], ["October Week 3", 33.9], ["October Week 4", 52.6]].forEach(([w, a]) => byWeek("social", w, "Alex and friends", a));
-const loose = put("2026-06-16", { c: "social", n: "Picnic with friends", a: 33.2 }); // in no week until V11.7: the app must not guess one
+const loose = put("2026-06-16", { c: "social", n: "Picnic with friends", a: 33.2 }); // in no week: the app must not guess one
 byWeek("social", "October Week 5", "Board games night", 47.3, { w: "alex" });
 
 // spending on blocked dates sits on the range's first day

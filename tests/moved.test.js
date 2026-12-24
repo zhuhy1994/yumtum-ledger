@@ -1,4 +1,4 @@
-// YumTum V13: the old copy in the Claude app, once the ledger lives on Firebase. It only says where YumTum is now,
+// The old copy in the Claude app, once the ledger lives on Firebase. It only says where YumTum is now,
 // reads and writes nothing, and offers no way to log anything (an entry there would be lost). Page: .audit/index-moved.html
 (async () => {
   const $ = (s) => document.querySelector(s), wait = (ms) => new Promise((r) => setTimeout(r, ms));

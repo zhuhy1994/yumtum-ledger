@@ -1,4 +1,4 @@
-// V13.1 (written before the fixes): the × in Settings name fields clears the box and keeps the cursor there, instead of
+// The × in Settings name fields clears the box and keeps the cursor there, instead of
 // putting the old name straight back; the question comes when the field is left, as for typing.
 // Fixture: made-up data as of 12 Nov (fake db), 13 Nov.
 (async () => {

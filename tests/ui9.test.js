@@ -1,4 +1,4 @@
-// v9 integration tests: launch-prep refinements (V9). Run in .audit/index-db.html. Evaluate in the page.
+// The whole app, used as a person would. Run in .audit/index-db.html. Evaluate in the page.
 (async () => {
   const F = window.__fake, $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));

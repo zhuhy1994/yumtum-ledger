@@ -1,4 +1,4 @@
-// The iPhone app's own files, in the simulator (V15): node native/device-tests/files-ios.mjs   (the tests' app installed; SIM=<id> picks a simulator)
+// iOS app: its own files, in the simulator: node native/device-tests/files-ios.mjs   (the tests' app installed; SIM=<id> picks a simulator)
 // A waiting list that can't be read is set aside untouched, and its change goes out once it can be read. Made-up data only. The Android one: files.mjs
 import { execFileSync } from "node:child_process";
 import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";

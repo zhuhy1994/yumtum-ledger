@@ -1,4 +1,4 @@
-// YumTum V13.6: web.js's Firestore adapter on the real Firebase SDK, against the local emulator with the real rules.
+// web.js's Firestore adapter on the real Firebase SDK, against the local emulator with the real rules.
 // Checks what the in-browser stand-in (.audit/fb-mock.js) can only imitate: a save is one transaction, and when the
 // other phone writes in between, the real SDK runs it again on the newer copy, so neither save is lost.
 // Run: npx firebase emulators:exec --only firestore --project demo-yumtum "node tests/web-emulator.test.mjs"
@@ -12,7 +12,7 @@ const Alex = env.authenticatedContext("uid-alex", google("alex@example.com")).fi
 const SamDb = env.authenticatedContext("uid-sam", google("sam@example.com")).firestore();
 const R = []; const t = (id, name, pass, info) => R.push({ id, name, pass: !!pass, info: pass ? undefined : info });
 
-// the adapter exactly as web.js has it (CODES, wrap, docOf and firestoreDb, up to the V14 gallery), taken from the file, not copied
+// the adapter exactly as web.js has it (CODES, wrap, docOf and firestoreDb, up to the gallery), taken from the file, not copied
 const src = readFileSync("web.js", "utf8");
 const part = src.slice(src.indexOf("const CODES"), src.indexOf("/* ---------- \"View screenshots\""));
 if (!/function firestoreDb/.test(part) || !/transact\(make\)/.test(part)) throw new Error("web.js no longer has the adapter where this test expects it");

@@ -1,4 +1,4 @@
-// V15 (written before the changes): the demo's bar at the top, in two rows, and who made it, at the foot of the demo's Settings (the owner's words, 24 Dec).
+// The demo's bar at the top, in two rows, and who made it, at the foot of the demo's Settings (the owner's words, 24 Dec).
 // Runs on .audit/index-demo.html at 320, 360 and 440 wide, light and dark, and in the apps.
 (async () => {
   const $ = (s) => document.querySelector(s), wait = (ms) => new Promise((r) => setTimeout(r, ms)), R = [], t = (id, name, pass, info) => R.push({ id, name, pass: !!pass, info: pass ? undefined : info });

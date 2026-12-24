@@ -475,3 +475,13 @@ guess at the keyboard's height is used, and what a second swipe Back does). Both
 lose points on how, how long, and what happens when something fails for good. The keyboard part is the least clear (5 of 10 from both).
 - One list, theirs and the tech lead's, waits for the PM before any edit. The experts also named nine points in the code, separate from the comments.
 - Lesson: passing a short list of tests isn't proof. The wider form and search set did catch the wrong keyboard code.
+
+**The comment round, done** (branch `docs/v15-comments`, not pushed). The owner's "Synced" check on V15 came through the PM. The PM approved the combined list, and settled the clash:
+labels name the platform only ("iOS:", "Android:", "Website:", "Apps:"), a system version only where the behaviour depends on it, and YumTum's own versions out of comments.
+- Ten comments that were wrong are right. The keyboard part starts with one list of its four cases. The main files start with what they are and why. The list of labels is in one
+  place, "iOS and Android" in `app.html`.
+- `native/README.md` is the showcase for the apps. The tests' guide has a "Where things are" table, and says what to run for a release of the website and of the apps.
+- Only comments changed: every changed code file was parsed before and after and compared (74 files; the one difference is a comment inside the tests' page that `native/build.mjs`
+  writes). The built page and demo are the live V15 ones, comments aside. Quick set and the apps' suites: 15 of 15.
+- The nine points in the code are in the backlog (B11 to B19), each with how likely it is. B11 to B13 are for V15.1.
+- Not seen by the builder: the tech lead's review file. The sections of `native/README.md` and the list of files with a header are the builder's reading of the PM's summary.

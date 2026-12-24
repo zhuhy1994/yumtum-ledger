@@ -5,7 +5,7 @@ import Capacitor
 ///
 /// Why not the page's own storage: iOS may clear it when the phone is short of space.
 /// The folder isn't part of backups or of a copy to another phone: a waiting change belongs to this phone only.
-/// The same three calls as on Android (KeepPlugin.java); native/shell.js is the only one to use them.
+/// Restored on another, it could be sent twice. The same calls as on Android (KeepPlugin.java); native/shell.js is the only one to use them.
 @objc(KeepPlugin)
 class KeepPlugin: CAPPlugin, CAPBridgedPlugin {
     let identifier = "KeepPlugin"
@@ -64,6 +64,7 @@ class KeepPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     /// Moves a file that couldn't be read to another name, as it is. Never over another file.
+    /// Nothing there is fine: it was moved the first time, and the answer got lost.
     @objc func aside(_ call: CAPPluginCall) {
         do {
             let ok = "^[a-z0-9-]+$", key = call.getString("key") ?? "", to = call.getString("to") ?? ""

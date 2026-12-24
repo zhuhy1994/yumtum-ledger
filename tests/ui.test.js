@@ -130,7 +130,7 @@
   await open(); $('[data-f-type="bites"]').click(); setVal("#f-amt", "2.22"); $("#sheet").requestSubmit();
   let tt = ""; for (let i = 0; i < 100 && !/too many entries/.test(tt); i++) { await wait(20); tt = ($(".toast") || {}).textContent || ""; }
   t("D15a", "oversized month: clear message", /too many entries/.test(tt), tt);
-  // the one write allowed is the save trace: since V13.6 a refused save is noted there once (diag/weekmove)
+  // the one write allowed is the save trace: a refused save is noted there once (diag/weekmove)
   const w15 = F.writes.slice(wBefore).filter((x) => x.path !== "diag/weekmove");
   t("D15b", "oversized month: nothing written (but the save trace)", w15.length === 0, w15.map((x) => x.path));
   const trimmed = JSON.parse(JSON.stringify(month(ym))); trimmed.entries = trimmed.entries.filter((x) => !String(x.id).startsWith("big"));
@@ -192,7 +192,7 @@
   await toFood();
   const co1 = (tableRow("#drinkcard", curMon) || [{ k: 0 }])[0].k;
   t("V3d", "both typos counted as coffee cups", co1 === co0 + 2, `${co0} -> ${co1}`);
-  // Repeat visits needs 3+ in a month (V12.5): one more visit, spelt right
+  // Repeat visits needs 3+ in a month: one more visit, spelt right
   await toLog(); await open(); $('[data-f-type="drinks"]').click(); await wait(10); setVal("#f-venue", "Explore Coffee"); setVal("#f-amt", "5.3"); await save(); await toFood();
   const repRow = $("#repcard") && [...$("#repcard").querySelectorAll("tbody tr")].find((r) => /Explore Coffee/.test(r.textContent));
   t("V3e", "Repeat places folds them under Explore Coffee and says which spellings", repRow && /incl\. .*explored/.test(repRow.textContent) && /explore cofee/.test(repRow.textContent), repRow && repRow.textContent);

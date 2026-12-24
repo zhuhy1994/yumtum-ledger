@@ -1,4 +1,4 @@
-// V12.6: the credit card limit line in a month's first days, when that month is not on the chart yet (held back until a
+// The credit card limit line in a month's first days, when that month is not on the chart yet (held back until a
 // week is logged). Its limit must not be the one drawn or named. Fixture: made-up data as of 12 Nov, opened on 2 Dec 2026.
 (async () => {
   const $ = (s) => document.querySelector(s), wait = (ms) => new Promise((r) => setTimeout(r, ms));

@@ -1,4 +1,4 @@
-// V15 (written before the fix): a phone with a physical keyboard. iOS then shows only a small bar, about 69 px high, and none of its own
+// A phone with a physical keyboard. iOS then shows only a small bar, about 69 px high, and none of its own
 // keys. The page made room for keys that weren't there and kept part of it afterwards, so Save was left in the middle of the screen
 // (found by the independent iOS tests; seen on the website in Safari's simulator). Here the visible area shrinks by that bar only.
 (async () => {

@@ -68,7 +68,7 @@ const SUITES = {
   "v125-402": { file: "tests/v125.test.js", query: "seed=seed-v125.json&now=2026-11-12", w: 402, h: 874, touch: true },
   "v126-402": { file: "tests/v126.test.js", query: "seed=seed-rc.json&now=2026-11-13", w: 402, h: 874, touch: true },
   moved: { file: "tests/moved.test.js", page: "index-moved.html", query: "seed=seed-rc.json&now=2026-11-13", w: 402, h: 874, touch: true },
-  // V14: the web suites run on the test copy of the whole site (.audit/site/), so shots/, favicon.svg and demo/ resolve as live
+  // The web suites run on the test copy of the whole site (.audit/site/), so shots/, favicon.svg and demo/ resolve as live
   "web-visitor": { file: "tests/web.test.js", page: "site/index.html", query: "web=1&seed=../seed-rc.json&now=2026-11-13", w: 402, h: 874, touch: true },
   "web-visitor-390": { file: "tests/web.test.js", page: "site/index.html", query: "web=1&seed=../seed-rc.json&now=2026-11-13", w: 390, h: 844, touch: true },
   "web-visitor-320": { file: "tests/web.test.js", page: "site/index.html", query: "web=1&seed=../seed-rc.json&now=2026-11-13", w: 320, h: 700, touch: true },
@@ -97,25 +97,25 @@ const SUITES = {
   "bubbles-393": { file: "tests/bubbles.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", w: 393, h: 834, touch: true },
   "bubbles-375": { file: "tests/bubbles.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", w: 375, h: 834, touch: true },
   "bubbles-360": { file: "tests/bubbles.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", w: 360, h: 834, touch: true },
-  "shell": { file: "tests/shell.test.js", page: "index-web.html", query: "web=1&now=2026-11-13&fbuser=alex&signedin=1", app: true }, // V15: only inside the apps
+  "shell": { file: "tests/shell.test.js", page: "index-web.html", query: "web=1&now=2026-11-13&fbuser=alex&signedin=1", app: true }, // only inside the apps
   "gestures": { file: "tests/gestures.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", phone: true }, // the Android phone only
-  "v15": { file: "tests/v15.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", w: 390, h: 844, touch: true }, // V15: small wording fixes
-  "keep": { file: "tests/keep.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", w: 390, h: 844, webOnly: true }, // V15: the apps' files, with a pretend phone that loses answers
-  "app-files": { file: "tests/app-files.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", w: 390, h: 844, webOnly: true }, // V15: waiting changes that can't be read or written
-  "app-signin": { file: "tests/app-signin.test.js", page: "index-web.html", query: "web=1&now=2026-11-13", w: 390, h: 844, webOnly: true }, // V15: what the app says when sign-in doesn't work
-  "big-text-316": { file: "tests/big-text.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", w: 316, h: 700, touch: true, webOnly: true }, // V15: the largest text and display Android has
+  "v15": { file: "tests/v15.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", w: 390, h: 844, touch: true }, // small wording fixes
+  "keep": { file: "tests/keep.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", w: 390, h: 844, webOnly: true }, // the apps' files, with a pretend phone that loses answers
+  "app-files": { file: "tests/app-files.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", w: 390, h: 844, webOnly: true }, // waiting changes that can't be read or written
+  "app-signin": { file: "tests/app-signin.test.js", page: "index-web.html", query: "web=1&now=2026-11-13", w: 390, h: 844, webOnly: true }, // what the app says when sign-in doesn't work
+  "big-text-316": { file: "tests/big-text.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", w: 316, h: 700, touch: true, webOnly: true }, // the largest text and display Android has
   "big-text-411": { file: "tests/big-text.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", w: 411, h: 890, touch: true, webOnly: true },
   "big-text-some": { file: "tests/big-text.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1&text=1.4", w: 360, h: 740, touch: true, webOnly: true }, // just past where the rows are stacked
-  "draft-402": { file: "tests/draft.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", w: 402, h: 874, touch: true, webOnly: true }, // V14.6. Not in the apps: it opens the page in frames, and their files (V15) answer only the main page
-  "real-keys": { file: "tests/real-keys.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", w: 440, h: 796, touch: true, keys: true }, // V15: a physical keyboard, so none of the phone's own keys
-  "late-keyboard-low": { file: "tests/late-keyboard.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1&low=1", w: 874, h: 330, touch: true, keys: true }, // V14.6: on its side in a browser with its own bars: 70 px left above the keys (measured in Chrome)
-  "late-keyboard-side": { file: "tests/late-keyboard.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", w: 874, h: 402, touch: true, keys: true }, // V14.6: the phone on its side
+  "draft-402": { file: "tests/draft.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", w: 402, h: 874, touch: true, webOnly: true }, // not in the apps: it opens the page in frames, and their files answer only the main page
+  "real-keys": { file: "tests/real-keys.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", w: 440, h: 796, touch: true, keys: true }, // a physical keyboard, so none of the phone's own keys
+  "late-keyboard-low": { file: "tests/late-keyboard.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1&low=1", w: 874, h: 330, touch: true, keys: true }, // on its side in a browser with its own bars: 70 px left above the keys (measured in Chrome)
+  "late-keyboard-side": { file: "tests/late-keyboard.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", w: 874, h: 402, touch: true, keys: true }, // the phone on its side
   "late-keyboard": { file: "tests/late-keyboard.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", w: 440, h: 796, touch: true, keys: true },
   "android": { file: "tests/android.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", phone: true },
   "gestures-buttons": { file: "tests/gestures.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", phone: true, nav: "buttons" },
   "keyboard": { file: "tests/keyboard.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", phone: true }, // the Android phone only
   "keyboard-360": { file: "tests/keyboard.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", phone: true, width: 360 }, // a narrow phone
-  "keyboard-slow": { file: "tests/keyboard.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", phone: true, slow: 4 }, // V15: a mid-range phone's speed
+  "keyboard-slow": { file: "tests/keyboard.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", phone: true, slow: 4 }, // a mid-range phone's speed
   "keyboard-buttons": { file: "tests/keyboard.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", phone: true, nav: "buttons" },
   "bubbles-phone-360": { file: "tests/bubbles.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", phone: true, width: 360 },
   "web-private": { file: "tests/web.test.js", page: "site/index.html", query: "web=1&seed=../seed-rc.json&now=2026-11-13&fbuser=stranger", w: 402, h: 874, touch: true },
@@ -129,7 +129,7 @@ const SUITES = {
   "demo-bar-360": { file: "tests/demo-bar.test.js", page: "index-demo.html", query: "", w: 360, h: 740, touch: true },
   "demo-bar-360-dark": { file: "tests/demo-bar.test.js", page: "index-demo.html", query: "", w: 360, h: 740, touch: true, dark: true },
   "demo-bar-440": { file: "tests/demo-bar.test.js", page: "index-demo.html", query: "", w: 440, h: 956, touch: true },
-  "demo-bar-440-dark": { file: "tests/demo-bar.test.js", page: "index-demo.html", query: "", w: 440, h: 956, touch: true, dark: true }, // V15: the demo's bar and its credit
+  "demo-bar-440-dark": { file: "tests/demo-bar.test.js", page: "index-demo.html", query: "", w: 440, h: 956, touch: true, dark: true }, // the demo's bar and its credit
   accuracy: { file: ".audit/testcases.js", ...DESK, kind: "accuracy" },
   "sweep-light": { file: ".audit/sweep-v5.js", w: 320, h: 700, kind: "sweep" },
   "sweep-dark": { file: ".audit/sweep-v5.js", w: 320, h: 700, dark: true, kind: "sweep" },
@@ -161,7 +161,7 @@ async function startChrome() {
   const port = +readFileSync(portFile, "utf8").split("\n")[0];
   return { port, stop: () => { proc.kill(); setTimeout(() => { try { rmSync(dir, { recursive: true, force: true }); } catch (e) { /* a later run tidies its own */ } }, 500); } };
 }
-// V15: the same suites inside YumTum's own app: its page, or its demo. (Suites on the first test page, index-db.html, stay in the browser.)
+// The same suites inside YumTum's own app: its page, or its demo. (Suites on the first test page, index-db.html, stay in the browser.)
 const inApp = process.argv.includes("--app"), appPage = (pg) => ({ "index-web.html": "index.html", "site/index.html": "index.html", "index-demo.html": "demo/index.html" })[pg];
 const APK = join(ROOT, "native/android/app/build/outputs/apk/debug/app-debug.apk"), ON_APP = ["shell", "back", "back-welcome", "gestures", "gestures-buttons", "keyboard", "keyboard-slow", "keyboard-buttons", "android", "bubbles-411", "web-visitor-390", "web-member", "demo-390"];
 async function openPage(cport, phone) {
@@ -200,7 +200,7 @@ async function wireInput(page) {
       } else await send("Input.synthesizeScrollGesture", { x, y, yDistance: -dy, speed: 2400, gestureSourceType: "touch" });
     } finally { await send("Runtime.evaluate", { expression: `window.__inputDone(${id})` }); }
   };
-  // V14.5: a key press as the browser itself gets it (Escape is also what closes things on a computer)
+  // A key press as the browser itself gets it (Escape is also what closes things on a computer)
   handlers.__keyReq = async ({ id, key }) => {
     for (const type of ["rawKeyDown", "keyUp"]) await send("Input.dispatchKeyEvent", { type, key, code: key, windowsVirtualKeyCode: { Escape: 27 }[key] });
     await send("Runtime.evaluate", { expression: `window.__inputDone(${id})` });
@@ -220,10 +220,10 @@ async function wireInput(page) {
     window.__key = (key) => new Promise((r) => { const id = ++n; w.set(id, r); window.__keyReq(JSON.stringify({ id, key })); });
     window.__touch = (pts, ms) => go({ kind: "touch", pts, ms }); window.__double = (x, y, ms) => go({ kind: "double", x, y, ms }); window.__scroll = (x, y, dy) => go({ kind: "scroll", x, y, dy }); })();` });
 }
-// V14.5, on the Android phone only: window.__phone(what) presses the real Back button, or says whether the keyboard is up and
+// Android: window.__phone(what) presses the real Back button, or says whether the keyboard is up and
 // which app is in front. A test that finds no window.__phone is on a computer or in Safari.
 async function wirePhone({ send, handlers }, phone) {
-  // V15, in the app: Back with nothing open puts the app away, and a page that isn't showing can't be touched. A suite asks to
+  // Android app: Back with nothing open puts the app away, and a page that isn't showing can't be touched. A suite asks to
   // "stay" after each Back: if the app was put away it's opened again, and the page is told, as a browser page is, by "popstate"
   const stay = async () => { if (!inApp || !phone.popup()) return false; await phone.frontChrome(); await new Promise((r) => setTimeout(r, 500)); await send("Runtime.evaluate", { expression: 'dispatchEvent(new PopStateEvent("popstate"))' }); return true; };
   handlers.__phoneReq = async ({ id, what, name }) => { // name: a picture's name, or how to swipe
@@ -236,13 +236,13 @@ async function wirePhone({ send, handlers }, phone) {
 }
 async function runOne(cport, sport, { file, query = "", w, h, dark, touch, script, slow: times = 1, page: pg = "index-db.html" }, phone) {
   const page = await openPage(cport, phone), { send, errs, handlers } = page;
-  if (phone) { await phone.frontChrome(); await send("Page.bringToFront"); await wirePhone(page, phone); } // V14.5: a real phone screen: its own size, its own touch
+  if (phone) { await phone.frontChrome(); await send("Page.bringToFront"); await wirePhone(page, phone); } // a real phone screen: its own size, its own touch
   else await send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: !!touch });
   await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: dark ? "dark" : "light" }] });
   if (touch && !phone) await send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 2 });
   await wireInput(page);
   await send("Emulation.setCPUThrottlingRate", { rate: times });
-  // V14.5: each suite starts with this browser's storage empty, so suites can run in any order, or split between runs
+  // Each suite starts with this browser's storage empty, so suites can run in any order, or split between runs
   await send("Storage.clearDataForOrigin", { origin: inApp ? "https://localhost" : `http://127.0.0.1:${sport}`, storageTypes: "local_storage,indexeddb" });
   const loaded = new Promise((r) => { handlers.load = r; });
   await send("Page.navigate", { url: `${inApp ? "https://localhost/" + appPage(pg) : `http://127.0.0.1:${sport}/.audit/${pg}`}${query ? "?" + query : ""}` });
@@ -333,7 +333,7 @@ if (args.includes("--webkit")) {
   }
   srv.close(); process.exit(bad);
 }
-// V15: --app-ios runs suites inside the iPhone app on the booted simulator: the suite is put beside the app's page, and its
+// iOS app: --app-ios runs suites inside it on the booted simulator: the suite is put beside the app's page, and its
 // result comes back through the app's console. No real touches there, as with --webkit.
 if (args.includes("--app-ios")) {
   const { execFileSync } = await import("node:child_process"), ID = "io.github.zhuhy1994.yumtum", sim = (...a) => execFileSync("xcrun", ["simctl", ...a], { encoding: "utf8" }).trim();
@@ -354,7 +354,7 @@ if (args.includes("--app-ios")) {
   for (const f of ["run.js", "run.json"]) rmSync(join(www, f), { force: true });
   process.exit(bad);
 }
-// V14.5: --android runs the same suites in Chrome on the Android test phone (.audit/android.mjs), with real touches, the real
+// --android runs the same suites in Chrome on the Android test phone (.audit/android.mjs), with real touches, the real
 // keyboard and the real Back button. The suite's own width and height are left out: the phone has its own.
 const onPhone = args.includes("--android") || inApp, phone = onPhone ? await import("./android.mjs") : null;
 const { srv, port: sport } = await startServer();

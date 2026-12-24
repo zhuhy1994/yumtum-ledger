@@ -1,4 +1,4 @@
-// YumTum V13.7: Blocked dates is a mode, not a category. A new entry has an Expense | Blocked dates switch under the
+// Blocked dates is a mode, not a category. A new entry has an Expense | Blocked dates switch under the
 // title (only when there are blocked-dates categories); Category is one row of joined segments, 44 pt tall, no colour
 // marks, 13 pt if the text needs it, and never sideways scrolling. Made-up data with the live category names.
 (async () => {

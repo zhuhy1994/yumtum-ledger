@@ -1,4 +1,4 @@
-// V14.5 (written before the fixes): the rest of what an Android phone does differently: turning it with the keyboard up, no
+// The rest of what an Android phone does differently: turning it with the keyboard up, no
 // on-screen keyboard at all, the keyboard's action key, the address bar, the flash on a tap, and the home-screen icon.
 // Only on the Android phone: node .audit/run.mjs --android android
 (async () => {
@@ -11,7 +11,7 @@
   const tap = async (q) => { await until(() => $(q)); const el = $(q); el.scrollIntoView({ block: "center" }); await wait(300); const r = el.getBoundingClientRect(); await window.__touch([[r.left + r.width / 2, r.top + r.height / 2 - vv.offsetTop]]); await wait(450); };
   const seen = (el) => { const r = el.getBoundingClientRect(); return r.height > 0 && r.top >= vv.offsetTop - 1 && r.bottom <= vv.offsetTop + vv.height + 1; };
   const at = (el) => { const r = el.getBoundingClientRect(); return [root.className, Math.round(r.top), Math.round(r.bottom), Math.round(vv.offsetTop), Math.round(vv.height), innerHeight]; };
-  // in the app (V15) the whole page gets shorter instead, so it's compared with the height it has without a keyboard, each way round
+  // in the app the whole page gets shorter instead, so it's compared with the height it has without a keyboard, each way round
   const H0 = innerHeight, W0 = innerWidth, tall = () => (window.YumTumShell ? (innerWidth === W0 ? H0 : W0) : innerHeight);
   const up = () => tall() - vv.height > 100, dock = () => { const s = getComputedStyle($(".tabbar")); return +s.opacity > 0.9 && $(".tabbar").getBoundingClientRect().top < innerHeight; };
   const turn = async (way) => { const w = innerWidth; await phone("rotate", way); await until(() => innerWidth !== w, 6000); await wait(900); };

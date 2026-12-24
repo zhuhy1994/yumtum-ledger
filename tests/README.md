@@ -11,12 +11,29 @@ Everything runs on made-up data. No test touches the live database.
 | Working on one part | `node .audit/run.mjs add saving` | those areas |
 | Keyboard, Back, swipes, sheets | add `--android phone`, and `--webkit add` for iOS | a few minutes each |
 | `native/` | `--app` and `--app-ios` | a few minutes each |
-| A release | `npm test`, `--android`, `--webkit`, and the rules tests below | everything |
+| A release of the website | `npm test` (every suite), `--webkit`, `--android`, and the rules tests below | everything on the website |
+| A release of the apps | the same, then `--app`, `--app-ios`, the independent sets, `native/device-tests/` and `native/check-release.mjs` | everything |
 
 Build first (`node build.mjs`). That also runs the core logic tests.
 
 `--changed` compares with `main`. It reads which part of `app.html` each changed line is in, so a change to Summary doesn't run the Add form's suites.
 A change to words only runs nothing. The map from parts to areas is in `.audit/groups.mjs`, and the runner stops if a suite has no area.
+
+## Where things are
+
+| What | Where |
+|---|---|
+| The suites: what's checked | `tests/*.test.js`, one file each. A suite can run at several sizes |
+| The runner, and the list of suites with their size and data | `.audit/run.mjs` (`SUITES`) |
+| Which suites a change needs | `.audit/groups.mjs` |
+| The core logic tests, run by every build | `tests/core.test.js` |
+| Made-up data | `.audit/make-seeds.mjs` writes `.audit/db-seed.json` and `.audit/seed-*.json` |
+| Stand-ins | `.audit/fb-mock.js` (Firebase), `.audit/fake-db.js` (the Claude app's database), `.audit/fake-native.js` (the phone, for the apps) |
+| The Android test phone | `.audit/android.mjs` |
+| Security rules, the real Firebase SDK, restoring a backup | `tests/*.test.mjs` |
+| The apps: their files on a phone, their release build | `native/device-tests/`, `native/check-release.mjs` |
+| The independent sets | `native/expert-tests/` |
+| What ran where for the last release | `docs/v15-where-tests-ran.md` |
 
 ## The areas
 

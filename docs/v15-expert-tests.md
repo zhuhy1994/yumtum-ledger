@@ -17,7 +17,7 @@ This page says what became of each finding. The tests are in `native/expert-test
 | On its side with the keyboard up, the form's title covers the box being typed in (**V14.6**) | **Yes**, all three boxes | The box stays below the title. With under 170 px above the keys, the title scrolls away | `late-keyboard-side`, `late-keyboard-low`; Android 10 |
 | + just after midnight can give yesterday's date, for up to a minute (**V14.6**) | Yes, from the code | Opening the form checks the day first | `draft H1`, which failed before the fix and passes after. iOS D4 can't show it: see below |
 | The welcome page opens with a keyboard ring around "Try the demo" on phones (**V14.6**) | **Yes** | On a touch screen the focus starts on the card | `web G1f` |
-| With a physical keyboard on iOS, Save hangs mid-screen | **Yes**, on an iPhone: in Safari's simulator on the live demo, about 220 pt too high. Not on a Mac | The page kept room for keys that were never there. Now only where it can't measure them | `real-keys` |
+| With a physical keyboard on iOS, Save hangs mid-screen | **Yes**, on iOS: in Safari in the simulator on the live demo, about 220 pt too high. Not on a Mac | The page kept room for keys that were never there. Now only where it can't measure them | `real-keys` |
 | The Log shows behind the see-through iOS keyboard | From the Home Screen: likely, not shown | The form's colour goes on underneath, upright and sideways | iOS A6 |
 | Android app: the box being typed in is hidden behind Save or the dock | No | The page now knows the keyboard is up there. The unseen dock takes no taps | `keyboard`, `keyboard-slow`; Android 09a, 09b, 10, three runs each |
 | Android app: it never knows it's offline, so changes go out 8 to 12 s late | No | One permission was missing. They now go out in about 0.2 s | Android 20 |
@@ -70,9 +70,9 @@ This page says what became of each finding. The tests are in `native/expert-test
 | Sign-in blamed the connection for everything | No | It says what's wrong: not set up, no Google account, not finished, or no connection. Android's own words for a cancel were heard on Android 17 | `app-signin` |
 | The release build throws away code that's only called by name | No | Keep rules for our plugins and Google's part, and a check that looks inside the build | `native/check-release.mjs` |
 
-## The small iPhone, with a Home button (iPhone SE, 24 Dec)
-- **30 of 32 pass.** First 25: six tests expected a big iPhone (a tall clock strip, a home bar, Remarks clear of Save), and the new simulator ignored dark mode until it was restarted, in Apple's Settings too.
-- **Open:** the keyboard's ⌄ arrow doesn't move from Amount to Name (iOS B2, 2 of 2). It does on the big iPhone. Tapping Name works. Not looked into yet.
+## The small iOS phone, with a Home button (the iPhone SE simulator, 24 Dec)
+- **30 of 32 pass.** First 25: six tests expected a big phone (a tall clock strip, a home bar, Remarks clear of Save), and the new simulator ignored dark mode until it was restarted, in Apple's Settings too.
+- **Open:** the keyboard's ⌄ arrow doesn't move from Amount to Name (iOS B2, 2 of 2). It does on the big one. Tapping Name works. Not looked into yet.
 - **To run again:** A2, with its last line changed for a phone that has no home bar.
 - **Both wait** (the owner, 24 Dec: is it necessary?). It isn't for the owners' phones. Do them before the app goes to anyone else.
 

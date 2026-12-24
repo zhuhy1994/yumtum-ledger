@@ -41,7 +41,7 @@ final class A_ShellTests: YumTumTest {
         XCTAssertLessThan(last.frame.maxY, addButton.frame.minY, "The last button in the list stays behind the floating buttons")
     }
 
-    /// A3. A tap on the clock goes back to the top. Every iPhone user knows it, and a fixed strip or a locked page breaks it.
+    /// A3. A tap on the clock goes back to the top. Every iOS user knows it, and a fixed strip or a locked page breaks it.
     func testA3_tapOnTheClockGoesToTheTop() {
         open(.ledger)
         let title = app.staticTexts["YumTum"].firstMatch, top = title.frame.minY
@@ -80,7 +80,7 @@ final class A_ShellTests: YumTumTest {
         XCTAssertTrue(rows("23.40").firstMatch.waitForExistence(timeout: 10), "The expense isn't in the Log")
     }
 
-    /// A6. On its side with the keyboard up, the Log can't be read behind the form or behind Search. The iPhone's keyboard is see-through, so whatever is behind it shows.
+    /// A6. On its side with the keyboard up, the Log can't be read behind the form or behind Search. The iOS keyboard is see-through, so whatever is behind it shows.
     func testA6_nothingShowsThroughOnItsSide() throws {
         open(.ledger)
         XCUIDevice.shared.orientation = .landscapeLeft
@@ -102,7 +102,7 @@ final class A_ShellTests: YumTumTest {
         XCTAssertTrue(seen.isEmpty, "The Log can be read around the keys. \(seen.joined(separator: " || "))")
     }
 
-    /// A7. Text follows the iPhone's own text size (Settings > Display > Text Size). People who set it larger need it in every app.
+    /// A7. Text follows the phone's own text size (Settings > Display > Text Size). People who set it larger need it in every app.
     func testA7_textFollowsTheTextSizeSetting() {
         open(.ledger)
         let usual = app.staticTexts["Left in November"].firstMatch.frame.height

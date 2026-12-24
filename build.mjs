@@ -12,7 +12,7 @@ import vm from "node:vm";
 const here = dirname(fileURLToPath(import.meta.url));
 const read = (f) => readFileSync(join(here, f), "utf8");
 if (!existsSync(join(here, "node_modules", "firebase", "package.json"))) { console.log("The packages aren't installed yet: run `npm ci` in this folder first, then build again."); process.exit(1); }
-// the web layer (V13): Firebase's public web config and the SDK version, filled in here. The project's id in that file
+// the web layer: Firebase's public web config and the SDK version, filled in here. The project's id in that file
 // also decides where the page asks for a sign-in: on the project's own addresses (web.app and firebaseapp.com).
 const fbCfg = (() => { try { const c = JSON.parse(read("firebase.config.json")); delete c.version; delete c.measurementId; return c; } catch (e) { return null; } })();
 if (!fbCfg || !/^[a-z0-9-]+$/.test(fbCfg.projectId || "")) { console.log("firebase.config.json is missing, isn't valid JSON or has no projectId: copy your project's web config into it (Firebase console, Project settings, Your apps)."); process.exit(1); }
@@ -62,24 +62,24 @@ writeFileSync(join(here, "index.html"), built);
 writeFileSync(join(here, ".audit", "index-db.html"), "<!doctype html>\n<script>\n" + read(".audit/fake-db.js") + "</script>\n" + built);
 // the web test page: the Firebase stand-in (.audit/fb-mock.js) first, then the page as Firebase Hosting serves it
 writeFileSync(join(here, ".audit", "index-web.html"), "<!doctype html>\n<script>\n" + read(".audit/fb-mock.js") + "</script>\n" + built.replace(web, () => webTest));
-// the apps' page with a pretend phone (.audit/fake-native.js) in front of the real native/shell.js, for what only the apps do (V15)
+// the apps' page with a pretend phone (.audit/fake-native.js) in front of the real native/shell.js, for what only the apps do
 if (existsSync(join(here, "native", "shell.js"))) writeFileSync(join(here, ".audit", "index-app.html"), "<!doctype html>\n<script>\n" + read(".audit/fake-native.js") + read("native/shell.js") + "</script>\n<script>\n" + read(".audit/fb-mock.js") + "</script>\n" + built.replace(web, () => webTest));
 if (/__fbMock/.test(built)) { console.log("the site build contains the test hook"); process.exit(1); }
-// the copy for the Claude app once YumTum lives on Firebase (V13): closed, pointing to the web address
+// the copy for the Claude app once YumTum lives on Firebase: closed, pointing to the web address
 const moved = built.replace("/*MOVED*/null", () => JSON.stringify(`https://${PROJECT}.web.app`));
 writeFileSync(join(here, "claude-moved.html"), moved);
 writeFileSync(join(here, ".audit", "index-moved.html"), "<!doctype html>\n<script>\n" + read(".audit/fake-db.js") + "</script>\n" + moved);
-// the site Firebase Hosting serves (V13): the same page; V14 adds the tab icon and the screenshots for the welcome card
+// the site Firebase Hosting serves: the same page, the tab icon and the screenshots for the welcome card
 const pub = (...p) => join(here, "public", ...p), SHOTS = join(here, "web", "shots");
 mkdirSync(pub(), { recursive: true });
-// V14.6: with the doctype, like the demo and every test page. Without it browsers fall back to their oldest layout rules.
+// With the doctype, like the demo and every test page. Without it browsers fall back to their oldest layout rules.
 writeFileSync(pub("index.html"), "<!doctype html>\n" + live);
 for (const f of ["manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "favicon.svg", "og.png"]) copyFileSync(join(here, "web", f), pub(f));
 const shots = existsSync(SHOTS) ? readdirSync(SHOTS).filter((f) => /\.(jpg|png)$/.test(f)) : [];
 mkdirSync(pub("shots"), { recursive: true });
 for (const f of shots) copyFileSync(join(SHOTS, f), pub("shots", f));
 for (const m of built.matchAll(/src: "shots\/([^"]+)"/g)) if (!shots.includes(m[1])) console.log(`warning: the welcome card's gallery names shots/${m[1]}, which isn't in web/shots/`);
-// V14 demo, served at /demo/ (public/demo/): the same app on a pretend database in the browser, seeded with made-up
+// the demo, served at /demo/ (public/demo/): the same app on a pretend database in the browser, seeded with made-up
 // spending (demo.js in place of web.js). No Firebase, no sign-in, nothing of the real ledger; its storage keys are its own.
 const SYNCED = ': "Synced";'; // the pill's last case: the demo syncs with nothing, so it says where things are kept
 if (read("app.html").split(SYNCED).length !== 2) { console.log("app.html's Synced pill has changed: update SYNCED in build.mjs"); process.exit(1); }

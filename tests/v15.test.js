@@ -1,4 +1,4 @@
-// V15 (written before the changes): small wording fixes. A share under 1% says so instead of 0%; "~" is never doubled on $10,000 and more; and the
+// Small wording fixes. A share under 1% says so instead of 0%; "~" is never doubled on $10,000 and more; and the
 // readings' caption doesn't talk about "you". Runs on .audit/index-web.html as Alex, with made-up data.
 (async () => {
   const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)], wait = (ms) => new Promise((r) => setTimeout(r, ms)), R = [], t = (id, name, pass, info) => R.push({ id, name, pass: !!pass, info: pass ? undefined : info });

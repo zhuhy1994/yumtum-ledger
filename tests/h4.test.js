@@ -1,4 +1,4 @@
-// V13.6 H4: Settings → Monthly budget says "Carried over from <month>" only when months have different budgets;
+// Settings → Monthly budget says "Carried over from <month>" only when months have different budgets;
 // with the same budget for every month (after "apply to all") it says nothing about where it came from.
 (async () => {
   const F = window.__fake, $ = (s) => document.querySelector(s), wait = (ms) => new Promise((r) => setTimeout(r, ms));

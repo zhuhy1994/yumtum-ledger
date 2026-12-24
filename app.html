@@ -11,6 +11,11 @@
 <meta name="yumtum-version" content="V15">
 <!--TAGS-->
 <title>YumTum</title>
+<!-- YumTum: a shared food-and-drinks ledger. This is the whole app in one page: the styles first, then the script.
+     Why one page: no framework and nothing to set up, so the browser, the phone apps and the demo all run the same code, and it can be read from
+     top to bottom. build.mjs puts the other files into it: core.js (merging, weeks, backups), insights.js (what changed), and web.js (signing in
+     and the database) or demo.js (the same, pretend).
+     Where to start in the script: "How a save works" for the data, "iOS and Android" for what differs between the phones. -->
 <style>
 /* YumTum design system (v5)
    - Native type: SF Pro on Apple, Roboto on Android, via the system stack. iOS-like scale; nothing under 12px; inputs 16px+ so iOS never zooms.
@@ -104,8 +109,8 @@ mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 1px}
 .iconbtn:disabled{opacity:.3;cursor:default}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:1px solid var(--line-2);background:var(--surface);border-radius:999px;min-height:36px;padding:6px 13px;font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:6px;max-width:100%;color:var(--ink)}
-.chip.snug{padding-left:10px;padding-right:10px} /* packChips: a line a few points short (V13.5) */
-.chips.tight{gap:6px} .chips.tight .chip{font-size:13px;padding-inline:6px;gap:5px} /* packChips: a whole row on a narrow phone (V14.5) */
+.chip.snug{padding-left:10px;padding-right:10px} /* packChips: a line a few points short */
+.chips.tight{gap:6px} .chips.tight .chip{font-size:13px;padding-inline:6px;gap:5px} /* packChips: a whole row on a narrow phone */
 .chip small{font-size:13px;color:var(--ink-2);font-variant-numeric:tabular-nums}
 .ncchip .nct{display:grid;text-align:left;line-height:1.15}
 .ncchip .ncn{font-size:12px;font-weight:600;color:var(--ink-2);letter-spacing:.01em}
@@ -503,7 +508,7 @@ html.locked body{position:fixed;left:0;right:0;overflow:hidden}
 .setrow.p{grid-template-columns:1fr auto}
 .vrow{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px;align-items:center}
 .vrow .s{font-size:13px;color:var(--ink-2)}
-/* V12: Spellings and groupings. Hints are short lines; groups read like the Log (mark, name, how it was logged, count) */
+/* Spellings and groupings. Hints are short lines; groups read like the Log (mark, name, how it was logged, count) */
 .sethint{margin:-6px 0 10px}
 .sethint .hl{display:block}
 .sethint .hl + .hl{margin-top:2px}
@@ -527,7 +532,7 @@ html.locked body{position:fixed;left:0;right:0;overflow:hidden}
 .rvg-new{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:10px}
 .rvg-new .warn:empty{display:none}
 .rvg-add{margin-top:10px}
-/* V12.5: groups fold; the last change in an open group shows in place, under its search box */
+/* Groups fold; the last change in an open group shows in place, under its search box */
 .rvg-t{flex:1;display:flex;align-items:center;gap:6px;min-height:44px;min-width:0;padding:0;border:0;background:none;color:var(--ink);font:inherit;font-size:15px;text-align:left}
 .rvg-t .chev{display:inline-block;width:14px;color:var(--ink-2);transition:transform .15s ease-out}
 .rvg.shown .rvg-t .chev{transform:rotate(90deg)}
@@ -613,14 +618,15 @@ html.kb-overlay .sheet{padding-bottom:calc(var(--kb) + 24px)}
 html.kb-overlay .sp-body{padding-bottom:calc(var(--kb) + 24px)}
 html.kb-overlay body,html.android.kb body{padding-bottom:calc(var(--kb) + 24px)} /* Android: always, or a short page can't scroll its last button above the keyboard */
 html.kb .tabbar{opacity:0;pointer-events:none;transform:translateY(24px)}
-html.kb .tabbar *{pointer-events:none} /* V15: nor its buttons. Android app: the page ends above the keys, so the unseen dock would lie over the field */
+html.kb .tabbar *{pointer-events:none} /* nor its buttons. Android app: the page ends above the keys, so the unseen dock would lie over the field */
 @media (prefers-reduced-motion:no-preference){ .tabbar{transition:opacity .18s ease,transform .22s ease} }
 .sheet{transition:transform .28s cubic-bezier(.2,.8,.2,1);will-change:transform;overscroll-behavior:contain;overflow-x:hidden;touch-action:pan-y;background:var(--surface);width:100%;max-width:600px;border-radius:var(--r-xl) var(--r-xl) 0 0;padding:10px var(--sp-4) calc(var(--sp-3) + env(safe-area-inset-bottom,0px));height:94%;overflow-y:auto;display:flex;flex-direction:column;gap:var(--sp-3);box-shadow:var(--lift)}
 .sheet{height:calc(100% - 32px)} /* one page size for every sheet; content scrolls only when it truly needs more */
 html.shell .sheet{height:calc(100% - env(safe-area-inset-top,0px) - 10px)} /* Apps: the screen starts behind the clock, so a form stays below it, with the keyboard up too */
 html.shell .scrim.kbfit .sheet{max-height:calc(100% - env(safe-area-inset-top,0px) - 8px)}
 /* iOS: the keyboard is see-through. Opened from the Home Screen, or in the app, no browser bar hides what's behind it, and the Log showed
-   there: so the form's (or search's) own colour goes on underneath (V15). Elsewhere the keyboard covers it. Two steps of 200 px, because on its side the phone shows only about 200 px above the keys: one longer step would leave a gap */
+   there: so the form's (or search's) own colour goes on underneath. Elsewhere the keyboard covers it. Two shadows, each a copy of the box, 200 and
+   400 px lower. On its side the box is only about 200 px high, so a single copy 400 px lower would leave the 200 px between them bare */
 .scrim.kbfit{box-shadow:0 200px 0 0 var(--surface),0 400px 0 0 var(--surface)}
 .searchpanel.kbfit{box-shadow:0 200px 0 0 var(--bg),0 400px 0 0 var(--bg)}
 .sheet > *{flex:none;min-width:0}
@@ -662,7 +668,7 @@ html:not(.kb) .sheet > .btnrow:last-child{position:sticky;z-index:3;background:v
    A page that exactly fits isn't a scroll area: touches would pass to the locked page and the host's web view. */
 .sheet::after{content:"";position:absolute;top:0;left:0;width:1px;height:calc(100% + 1px);pointer-events:none;visibility:hidden} /* an empty slot (no week question) leaves no gap */
 .scrim{transition:background-color .28s ease}
-/* Type: the four meals share the first row; the rest pack below. V14.5: a long word may take a little more than its quarter, so
+/* Type: the four meals share the first row; the rest pack below. A long word may take a little more than its quarter, so
    the dots stay on narrower phones; where even that doesn't fit, packChips sets .bare and the dots go */
 .chips.meals{display:grid;grid-template-columns:repeat(4,minmax(max-content,1fr));gap:6px}
 .chips.meals.bare{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -792,7 +798,7 @@ html .toast.kbtop{bottom:auto} /* top set in placeTypingToast: above the keyboar
 .daynote.edgenote{display:inline-block;max-width:100%;box-sizing:border-box;margin:0 0 8px;padding:2px 10px;border:1px solid var(--line-2);background:var(--surface);border-radius:0;font-size:12px;font-weight:600;color:var(--ink-2)}
 .confirm button small.csub{display:block;font-size:14px;color:var(--ink-2);margin-top:2px}
 /* the expense sheet's category row: F&B, Supermarket, Friends and Blocked share one line, shrinking before they wrap */
-/* V13.7: Category is one row of joined segments, sized to their text, 44 pt tall, no colour marks; 13 pt if the text
+/* Category is one row of joined segments, sized to their text, 44 pt tall, no colour marks; 13 pt if the text
    needs it, and two rows only as a last resort (never sideways scrolling). Blocked dates is a mode: the switch above. */
 #f-cats{display:flex;flex-wrap:nowrap;gap:2px;background:var(--seg-track);box-shadow:inset 0 0 0 1px var(--line);border-radius:12px;padding:2px}
 #f-cats .chip{flex:1 1 auto;justify-content:center;min-height:44px;border:0;border-radius:10px;background:transparent;padding-inline:10px;white-space:nowrap;font-weight:600;color:var(--ink-2);box-shadow:none}
@@ -831,7 +837,7 @@ html .toast.kbtop{bottom:auto} /* top set in placeTypingToast: above the keyboar
 .setsep{border:0;border-top:1px solid var(--line);margin:14px 0 12px}
 .catbtns{display:grid;grid-template-columns:auto auto;justify-content:start;gap:8px}
 .catbtns .btn{white-space:normal;text-align:center}
-/* ---------- larger text (V15) ----------
+/* ---------- larger text ----------
    Apps: the phone's own text size is followed, up to twice as large (Android's app does it by itself; iOS is asked to, in native/shell.js).
    Sizes of text grow, sizes of boxes don't, so from about 1.35 times (html.big, noteText) the rows that hold side by side what no longer
    fits are stacked, and the very large letters grow less. Nothing goes off the side, down to 316 px wide (tests/big-text.test.js).
@@ -932,7 +938,7 @@ const addDays = (s, n) => { const d = pd(s); d.setDate(d.getDate()+n); return is
 const r2 = (n) => Math.round(n*100)/100;
 const sum = (list) => list.reduce((t, e) => t + Math.round(e.a * 100), 0) / 100; // whole cents, as core.js does
 // $10,000 and up shows in thousands with at most 2 decimals: $10k, $10.1k, ~$10.12k ("~" when that's rounded)
-// an estimate: one "~", also when money() has already put one before thousands (V15)
+// an estimate: one "~", also when money() has already put one before thousands
 const about = (n) => { const m = money(n, 0); return m.startsWith("~") ? m : "~" + m; };
 const money = (n, dp=2) => {
   const a = Math.abs(n), sign = n < 0 ? "−" : "";
@@ -1022,7 +1028,7 @@ function normSettings(s) {
 //   4. Merge it. In one transaction it reads the latest copy, applies the queued changes to that copy and writes it
 //      back. The other phone's entries are kept, even if they were saved a moment ago.
 //   5. Clear it. What was written leaves the queue. If it failed, it stays queued and is tried again, a little later each time.
-// V14.4: the queue is only as safe as the phone's storage. The app asks the browser to protect it (askKeep), and if the
+// The queue is only as safe as the phone's storage. The app asks the browser to protect it (askKeep), and if the
 // queue can't be written to the phone at all, the pill and a message say so until the change is saved (warnUnkept).
 // Changes from the other phone arrive as snapshots, one per document, with this phone's still-queued changes laid on top.
 let ME = null; // the viewer's opaque id (user capability), stamped on each change as "by"
@@ -1030,16 +1036,16 @@ const DEVICE = (() => { try { let t = localStorage.getItem("yumtum-device"); if 
 const nowIso = () => new Date().toISOString();
 const clone = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
 // What the db hands over is the db's: in the Claude app it is read-only (frozen), so editing it in place throws
-// "Attempted to assign to readonly property" (the V11.6/11.7 week move failed exactly there, after the answer).
+// "Attempted to assign to readonly property" (moving entries into a new week failed exactly there, after the answer).
 // The page always works on its own copy, taken the moment a document arrives.
 const own = (v) => clone(v);
 const APP_VERSION = "15"; // also in <meta name="yumtum-version">; shown at the foot of Settings, sent with each note
 const PENDING_KEY = "yumtum-pending-v8";
 // What has to outlast the page: changes waiting to save, and a half-typed expense.
 //   Website: the browser's own storage, written at once.
-//   Apps (V15): a file of the app's own (native/shell.js). Inside an app the page's storage reaches the phone up to a second late, and the
-//   phone may clear it when it's short of space. The file is read once, before the ledger opens (Store.init). Writing it takes a moment, so
-//   Kept.busy is a promise while any write is under way, and "Added" waits for that (toast). The demo keeps to the page's storage.
+//   Apps: a file of the app's own (native/shell.js; KeepPlugin.java says why not the page's storage). It's read once, before the ledger opens
+//   (Store.init). Writing it takes a moment, so Kept.busy is a promise while any write is under way, and "Added" waits for that (toast).
+//   The demo keeps to the page's storage.
 const Kept = {
   busy: null,
   app: () => (APP && window.YumTumWeb && !YumTumWeb.demo ? APP.keep : null), // the ledger's page only: the demo has no YumTumWeb, and must never see these files
@@ -1047,7 +1053,8 @@ const Kept = {
   set(k, v) { const a = this.app(); return a ? this.wait(a.set(k, v)) : localStorage.setItem(k, v); }, // website: throws if there's no room
   remove(k) { const a = this.app(); return a ? this.wait(a.remove(k)) : localStorage.removeItem(k); },
   keys() { const a = this.app(); try { return a ? a.keys() : Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i)); } catch (e) { return []; } },
-  wait(p) { const mine = (this.busy = Promise.all([this.busy, p.catch(() => {})]).then(() => { if (this.busy === mine) this.busy = null; })); return p; }, // every write still under way, not only the newest
+  // every write still under way, not only the newest
+  wait(p) { const mine = (this.busy = Promise.all([this.busy, p.catch(() => {})]).then(() => { if (this.busy === mine) this.busy = null; })); return p; },
 };
 const SAVE_SHOW_AFTER = 2; // failed saves in a row before the pill says so
 // A short trace of week moves and save errors, kept in the ledger's own db (diag/weekmove) so a failure on a phone can be read.
@@ -1063,7 +1070,7 @@ const Store = {
   ops: {}, busy: {}, retryAt: {}, failures: 0, saveErr: null, subs: {}, timer: null,
   backedUp: null, backupP: null, bmeta: undefined, bmetaErr: false, backupErr: null, restoring: false, feedback: null, feedbackErr: false, fbNames: {},
   reviving: new Set(), // (read in init)
-  kept: undefined, unkept: false, unkeptSay: false, unkeptT: null, // V14.4: storage protected? queue not on the phone? said so?
+  kept: undefined, unkept: false, unkeptSay: false, unkeptT: null, // storage protected? queue not on the phone? said so?
   keepReviving() { try { const p = Kept.set("yumtum-reviving", JSON.stringify([...this.reviving].slice(-200))); if (p) p.catch(() => {}); } catch (e) {} },
   async init() {
     let db = null;
@@ -1090,7 +1097,7 @@ const Store = {
       renderSettings(); }), 2500);
     this.kick();
   },
-  // V15: what was waiting to be saved, as it was left. A list that can't be read, or makes no sense, is never written over: it's set aside as it is
+  // What was waiting to be saved, as it was left. A list that can't be read, or makes no sense, is never written over: it's set aside as it is
   // (…-unread-…; an unreadable file by native/shell.js), the person is told, and it's tried again at every start. Its changes are older than
   // the list's own, so they go in underneath.
   loadOps() {
@@ -1109,7 +1116,7 @@ const Store = {
     this.unread = fresh || still;
     if (fresh) { Diag.add("queue-unread", { app: !!app, folder: !!app && app.failed }); setTimeout(() => toast("Some changes waiting on this phone couldn’t be read. They’re kept, and YumTum will try again next time."), 600); }
   },
-  // V14.4: a browser may clear a site's storage when the phone runs short of space, and with it changes still waiting to save.
+  // A browser may clear a site's storage when the phone runs short of space, and with it changes still waiting to save.
   // A member's app asks for it to be protected (no question is shown on iOS or in Chrome); Settings says the answer.
   // Apps: waiting changes are in a file of the app's own, which the phone doesn't clear, so there's nothing to ask.
   async askKeep() {
@@ -1215,10 +1222,10 @@ const Store = {
       if (this.hold) throw Object.assign(new Error("the old list couldn't be set aside"), { name: "Unread" });
       const p = Kept.set(PENDING_KEY, JSON.stringify(this.ops)); if (!p) { good(); return; }
       let over = false; p.then(() => { over = true; good(); setSync(); }, (e) => { over = true; failed(e); });
-      setTimeout(() => { if (!over) failed({ name: "NoAnswer" }); }, 4000); // Apps: no answer isn't a yes. It's asked again meanwhile (native/shell.js)
+      setTimeout(() => { if (!over) failed({ name: "NoAnswer" }); }, 4000); // Apps: no answer in 4 s isn't a yes, so it counts as not kept. It's asked again meanwhile (native/shell.js)
     } catch (e) { bad(e); }
   },
-  // V14.4: the queue isn't on the phone (no room, or storage is off), so closing the app would lose it. A save that lands
+  // The queue isn't on the phone (no room, or storage is off), so closing the app would lose it. A save that lands
   // within a moment needs no warning; after that the pill says it, and a message, which never takes an Undo away.
   warnUnkept(ms) {
     clearTimeout(this.unkeptT);
@@ -1341,7 +1348,7 @@ const Store = {
       setTimeout(() => this.kick(), 0);
     }
   },
-  // V13.6: failed saves in a row, by error code (saveErr: { code, n, net }); the pill shows them from the second one, or
+  // Failed saves in a row, by error code (saveErr: { code, n, net }); the pill shows them from the second one, or
   // at once for a refusal that won't pass by itself (too large, storage full). A refusal is written to the trace once.
   saveFailed(path, e) {
     const code = String((e && e.code) || "error"), net = code === "unavailable", same = !!this.saveErr && this.saveErr.code === code;
@@ -1357,7 +1364,7 @@ const Store = {
     if (left) this.ops[path] = left; else delete this.ops[path];
     this.persist();
   },
-  // ---- Backup and restore (V12.6) ----
+  // ---- Backup and restore ----
   // One copy a day of every document, as it was at the end of the day before: taken by whichever phone opens or saves
   // first that day (under a lease on backup/meta), before that day's first write. Only that day is kept. Never blocks a save.
   ensureBackup(force) {
@@ -1374,7 +1381,7 @@ const Store = {
     for (const p of ["config/settings", "config/weeks"]) { const d = await this.db.doc(p).get(); if (d.exists) out.push([p, own(d.data())]); }
     return out;
   },
-  // One phone keeps the day's copy (V14.2): it holds a lease on backup/meta, renewed while it copies. If the other phone
+  // One phone keeps the day's copy: it holds a lease on backup/meta, renewed while it copies. If the other phone
   // takes over, or its copy gets in first, this one steps aside and uses that copy; that isn't an error.
   async takeBackup(today) {
     const metaRef = this.db.doc("backup/meta"), read = async () => { const m = await metaRef.get(); return m.exists ? own(m.data()) : null; };
@@ -1427,7 +1434,7 @@ const Store = {
     const since = new Date(today + "T00:00:00").toISOString(), late = docs.some(([p, d]) => p.startsWith("months/") && (d.entries || []).some((e) => (e.u || "") >= since));
     const next = { day: want, at: nowIso(), by: ME, paths: docs.map(([p]) => p), n: docs.reduce((n, [p, d]) => n + (p.startsWith("months/") ? (d.entries || []).length : 0), 0), late };
     await metaRef.set(next); // the new copy counts only once it is complete
-    // only that day is kept: older copies go, and the daily journal of V8 to V12.5 (snap/)
+    // only that day is kept: older copies go, and the daily journal of older versions (snap/)
     // the clean-up runs on its own: the day's first save doesn't wait for it
     (async () => { for (const id of Core.backupPrune(old, want)) await this.db.doc("backup/" + id).delete(); await dropJournal(); })().catch(() => {});
     Diag.add("backup", { day: want, docs: docs.length, late });
@@ -1541,11 +1548,11 @@ function setSync() {
   const el = $("#sync");
   const n = Store.mode === "db" || Store.mode === "offline" ? Store.pending() : 0;
   const live = Store.mode === "db" && !n;
-  // V13.6: the pill tells the truth when saves aren't landing: offline (no network, or saves failing for lack of it)
+  // The pill tells the truth when saves aren't landing: offline (no network, or saves failing for lack of it)
   // or refused by the ledger, with the error code
   const err = n && Store.saveErr && Store.saveErr.n >= SAVE_SHOW_AFTER ? Store.saveErr : null;
   const refused = !!err && !err.net, off = !refused && !!n && (Store.mode === "offline" || navigator.onLine === false || !!err);
-  const changes = `${n} change${n === 1 ? "" : "s"}`, unkept = !!n && Store.unkeptSay; // V14.4: only in the open app, not on the phone
+  const changes = `${n} change${n === 1 ? "" : "s"}`, unkept = !!n && Store.unkeptSay; // only in the open app, not on the phone
   el.classList.toggle("live", live);
   el.classList.toggle("off", (off || unkept) && !Store.readOnly);
   el.classList.toggle("bad", refused && !unkept && !Store.readOnly);
@@ -1726,7 +1733,7 @@ const WEEK_WARN = { r1: 0.10, r2: 0.05 };
 const weekRisk = (spent, cap) => (!cap ? "" : spent > cap + 0.004 ? "over" : (cap - spent) / cap < WEEK_WARN.r2 ? "r2" : (cap - spent) / cap < WEEK_WARN.r1 ? "r1" : "");
 // Credit card: what was paid by card in a month (any category), against a recommended limit of 20% of that month's budget.
 // It warns like the weekly guide: amber under 10% of the limit left, orange under 5%, red over.
-const CREDIT_SHARE = 0.1; // recommended credit card limit: 10% of the month's budget (V12.5; was 20%)
+const CREDIT_SHARE = 0.1; // recommended credit card limit: 10% of the month's budget
 const creditSpent = (ym) => r2(sum((S.months[ym] || []).filter((e) => e.pay === "credit")));
 const creditLimit = (ym) => r2(budgetFor(ym).amount * CREDIT_SHARE);
 const softCap = (w) => r2(w.days.reduce((t, d) => t + budgetFor(d.slice(0,7)).amount / monthLen(d.slice(0,7)), 0));
@@ -1734,7 +1741,7 @@ const softCap = (w) => r2(w.days.reduce((t, d) => t + budgetFor(d.slice(0,7)).am
 const weeklyOf = (e) => (e.wk && weekById(e.wk)) || null;
 const inWeek = (e, w) => (e.wk ? e.wk === w.id : w.days.includes(e.d)); // a deleted week's entries sit in "No week"
 const weekEntries = (w) => allEntries().filter((e) => notBlk(e) && inWeek(e, w));
-const weekRange = (days) => Core.weekRangeLabel(days, isBlocked); // V13.5: "Mon 23 – Mon 30 Nov (26 not in this week)"
+const weekRange = (days) => Core.weekRangeLabel(days, isBlocked); // "Mon 23 – Mon 30 Nov (26 not in this week)"
 // Keep "by week" entries dated on their week's last day after the week changes (or free them if it's deleted).
 function resyncWeekly(weekId, drop) {
   const w = weekById(weekId), touched = new Set(), moved = [];
@@ -1770,7 +1777,7 @@ function render() {
   $("#mlabel").textContent = monthName(view.ym);
   $("#prev").disabled = view.ym <= START;
   renderWeeks(); renderWeekInfo(); renderBudget(); backSync();
-  // V13.6 (H1): the weeks, the period box and the budget card belong to the Log; Summary and Settings keep the month line
+  // The weeks, the period box and the budget card belong to the Log; Summary and Settings keep the month line
   const onLog = view.tab === "log";
   ["#weeks", "#weekinfo", "#budget"].forEach((s) => { if (!onLog) $(s).hidden = true; else if (s !== "#weekinfo") $(s).hidden = false; });
   document.querySelectorAll("[data-tab]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === view.tab)));
@@ -1832,7 +1839,7 @@ function renderWeeks() {
 // The box over the budget card: the period and its days, then what was spent by category, counted first, then
 // what isn't counted. For the whole month the days line names the days that aren't in any week (travel, skipped).
 // Days not in a week: days left out of every week (on purpose: travel, away, skipped), so far in a month still going.
-// Adding the day to a week changes it. (V13.6: "not counted" is kept for spending in categories that don't count;
+// Adding the day to a week changes it. ("not counted" is kept for spending in categories that don't count;
 // a day in a week with a Travel entry is in a week, and its Travel money shows under Not counted.)
 function daysNotInWeek(ym) {
   const cur = TODAY.slice(0, 7), len = monthLen(ym), lastDay = ym === cur ? +TODAY.slice(8) : ym < cur ? len : 0;
@@ -1918,7 +1925,7 @@ function renderBudget() {
   const live = S.settings.vouchers
     .filter((v) => !v.archived && v.total > 0 && (!v.created || v.created <= pEnd) && (voucherLeft(v, addDays(pStart, -1)).left > 0.004 || inPeriod(v) > 0.004))
     .map((v) => ({ v, ...voucherLeft(v, pEnd), logged: inPeriod(v) }));
-  // V13.5: what was logged in the month (or week), then what's left; used up says the total logged over its life
+  // What was logged in the month (or week), then what's left; used up says the total logged over its life
   const vText = (x) => x.left > 0.004 ? `${money(x.logged)} logged · ${money(x.left)} left`
     : x.left < -0.004 ? `${money(x.logged)} logged · ${money(-x.left)} over`
     : `${x.logged > 0.004 ? `${money(x.logged)} logged · ` : ""}used up (Total ${money(x.logUsed)} logged)`;
@@ -2451,12 +2458,13 @@ function settleTrend() {
   const sc = $(".trend-scroll"); if (!sc) return;
   document.querySelectorAll(".trend-scroll.scrolls").forEach((x) => { if (x !== sc) x.scrollLeft = Math.max(0, +x.dataset.selx - x.clientWidth / 2); });
   const w = Math.floor(sc.clientWidth - 8); // minus the scroller's side padding
-  if (!settling && w > 0 && Math.abs(w - trendCW) > 2) { trendCW = w; settling = true; keepSplitCard(() => renderSummary()); settling = false; return; } // redraws once at the measured width
+  // redraws once at the measured width
+  if (!settling && w > 0 && Math.abs(w - trendCW) > 2) { trendCW = w; settling = true; keepSplitCard(() => renderSummary()); settling = false; return; }
   if (sc.classList.contains("scrolls")) sc.scrollLeft = Math.max(0, +sc.dataset.selx - sc.clientWidth / 2);
 }
 // redraw the open trend for the new width when the window changes size (rotation, split view)
 let trendResizeT = 0;
-let trendWinW = innerWidth; // only a change of width matters: the browser's bars hiding on a scroll change the height alone (V14.5)
+let trendWinW = innerWidth; // only a change of width matters: the browser's bars hiding on a scroll change the height alone
 window.addEventListener("resize", () => { if (innerWidth === trendWinW) return; trendWinW = innerWidth; clearTimeout(trendResizeT); trendResizeT = setTimeout(() => { if (view.tab === "summary" && view.trend && $(".trend-scroll")) { trendCW = 0; keepSplitCard(() => renderSummary()); } }, 150); });
 function donut(parts, total, P) {
   const r = 52, C = 2 * Math.PI * r; let off = 0;
@@ -2479,7 +2487,7 @@ const dlNew = `<span class="dl new">new</span>`;
 const kept = `<span class="kept">Maintained</span>`;
 const dlFew = (word, mon) => `<span class="dl few">${word}${mon ? ` in ${esc(mon)}` : ""}</span>`;
 const rpPct = (n) => `${Math.round(Math.abs(n))}%`;
-const sharePct = (n) => (n > 0 && n < 1 ? "&lt;1%" : `${Math.round(n)}%`); // V15: a small share isn't 0%
+const sharePct = (n) => (n > 0 && n < 1 ? "&lt;1%" : `${Math.round(n)}%`); // a small share isn't 0%
 const rpMoney = (d, dp = 2) => `${d < 0 ? "−" : "+"}${money(Math.abs(d), dp)}`;
 const rpCount = (d) => `${d < 0 ? "−" : "+"}${Math.abs(d)}`;
 const rpDelta = (d, p) => { const dir = d > 0 ? "up" : "down"; return dl(dir, `${dir} ${rpPct(p)}`); };
@@ -2683,7 +2691,7 @@ function renderFood() {
   // 5. Repeat visits: anything logged twice or more this month except "everyday" meals, places and items alike
   // (a waffle or bread counts as much as a café). Same month stepper as the split card.
   {
-    // V12: Repeat visits groupings (Settings → Spellings and groupings) apply here only, after spelling folding, to both
+    // Repeat visits groupings (Settings → Spellings and groupings) apply here only, after spelling folding, to both
     // months, so ▲▼ compares like with like. A row logged under several F&B groups gets the mixed dot.
     const generic = genericNames(), context = [...cur, ...prev], groupOf = rvLook();
     const rep = Core.repeatVisits(cur, { keyOf: fgroup, canon: placeCanon, generic, context, groupOf, min: REPEAT_MIN }).slice(0, 10);
@@ -2781,7 +2789,8 @@ function renderBudgetSummary(tabs) {
 
   // people: for the week picked (a bubble above, or a bar here), else the whole month
   const pw = view.week && weekById(view.week), plist = (pw ? weekEntries(pw) : month).filter(counts), ptotal = sum(plist);
-  const ppl = [...new Set([...S.settings.people.map((p) => p.id), ...plist.map((e) => e.w)])].map((id) => ({ p: person(id), a: sum(plist.filter((e) => e.w === id)) })).filter((x) => x.a); // adds up to the counted spend above, whoever is still in Settings
+  // adds up to the counted spend above, whoever is still in Settings
+  const ppl = [...new Set([...S.settings.people.map((p) => p.id), ...plist.map((e) => e.w)])].map((id) => ({ p: person(id), a: sum(plist.filter((e) => e.w === id)) })).filter((x) => x.a);
   // Same flipping buttons as the month stepper, in the month's own order: whole month, then each week, round and round
   const pSteps = ws.length ? ["", ...ws.map((w) => w.id)] : [];
   const pStep = pSteps.length ? `<div class="mstep"><button type="button" class="iconbtn sm" data-act="pstep" data-v="-1" aria-label="Previous: whole month or week">‹</button>
@@ -2824,7 +2833,7 @@ function renderSettings() {
   }
   backSync();
   const b = budgetFor(ym), own = st.budgets && st.budgets[ym] !== undefined;
-  // V13.6 (H4): with one budget for every month ("apply to all"), where it carried over from says nothing
+  // With one budget for every month ("apply to all"), where it carried over from says nothing
   const oneBudget = new Set(Object.values(st.budgets || {}).map(Number)).size <= 1;
   h += `<div class="card"><h2>Monthly budget</h2>
     <div class="field"><label for="budget-amt">Budget for ${esc(monthName(ym))}</label>
@@ -2871,7 +2880,7 @@ function renderSettings() {
   if (window.YumTumWeb && YumTumWeb.email) h += `<div class="card"><h2>Account</h2><div class="vrow"><div style="min-width:0;overflow-wrap:anywhere">Signed in as <b>${esc(YumTumWeb.email)}</b></div><button type="button" class="btn" data-act="signout">Sign out</button></div></div>`;
   h += `<div class="card setlinks">${link("backup", "Backup and restore", bm && bm.day ? `end of ${dayName(bm.day)}` : "")}${link("report", "Report bugs and ideas", Store.feedback ? (fbOpen ? `${fbOpen} open` : "None open") : "")}</div>`;
   h += `<p class="muted appver" style="text-align:center;font-size:13px;margin:14px 0 0">YumTum V${APP_VERSION}</p>`;
-  h += (window.claude && window.claude.credit) || ""; // who made it: only demo.js has it (V15)
+  h += (window.claude && window.claude.credit) || ""; // who made it: only demo.js has it
   if (window.YumTumWeb && !YumTumWeb.demo) h += `<p class="muted" id="keepline" style="text-align:center;font-size:13px;margin:4px 0 0">${Store.keepLine()}</p>`;
   h += `</div>`;
   $("#main").innerHTML = h;
@@ -2891,7 +2900,7 @@ function placeFamilies() {
   return Object.entries(fam).filter(([, list]) => list.length > 1).map(([c, list]) => ({ c, list, counts }));
 }
 
-/* ---------- Repeat visits groupings (V12): a lens on Summary → Repeat visits only ----------
+/* ---------- Repeat visits groupings: a lens on Summary → Repeat visits only ----------
    Rules and cleaning live in core.js (rvGroups, rvLookup): stored as settings maps rvGroups / rvMembers, so each group and
    each member syncs on its own, and a name is in one group at most because it is the key. Nothing else reads them:
    the Log, search, suggestions, spellings, totals and drink groups are the same with or without groups. */
@@ -2917,7 +2926,7 @@ function howLogged(list) {
   return [...by].sort((a, b) => b[1].n - a[1].n).map(([tn, o]) => (o.st.size ? `${tn}: ${[...o.st].sort((a, b) => b[1] - a[1]).map(([s]) => s).join(", ")}` : tn)).join(" · ");
 }
 // What can be grouped: every name Repeat visits can show (all months, spellings folded, no groups), split by F&B group,
-// so each item has one colour: Kopi & Crumbs as Other drinks, as Coffee and as a meal out are three items (V12.5).
+// so each item has one colour: Kopi & Crumbs as Other drinks, as Coffee and as a meal out are three items.
 // Only items logged twice or more are offered, the Add page's rule for its typed list.
 let rvPoolCache = { rev: -1, srev: -1, list: [] };
 function rvPool() {
@@ -2934,7 +2943,7 @@ function rvPool() {
   }
   return rvPoolCache.list;
 }
-// the group an item is in: one saved for exactly it, else a V12 member for its whole name
+// the group an item is in: one saved for exactly it, else an older one for its whole name
 function rvWhere() {
   const m = new Map(); rvList().forEach((g) => g.members.forEach((x) => { if (!m.has(x.key)) m.set(x.key, g); }));
   return (it) => m.get(it.key) || m.get(it.nk) || null;
@@ -3002,7 +3011,7 @@ function rvGroupsCard() {
   else h += gs.length < Core.RV.groups ? `<button type="button" class="btn sm rvg-add" data-act="rvgnew">+ New group</button>` : `<div class="hint">${Core.RV.groups} groups is the most there can be.</div>`;
   return h + `</div>`;
 }
-// a member as an item: one saved for exactly a name and group, or (saved by V12) a whole name with all its groups
+// a member as an item: one saved for exactly a name and group, or (saved by an older version) a whole name with all its groups
 function rvMemberItems(m, byKey, g, where) {
   if (m.k) { const x = byKey.get(m.key); return [{ key: m.key, label: x ? x.label : m.name, fk: m.k, n: x ? x.n : 0, how: x ? x.how : "Not in the log now" }]; }
   const xs = rvPool().filter((x) => x.nk === m.key && (where(x) || {}).id === g.id); // a variant moved to another group counts there
@@ -3321,7 +3330,7 @@ function copyName(bm) {
   if (!bm.late) return `end of ${dayName(bm.day)}`;
   const t = new Date(bm.at); return isNaN(t) ? `end of ${dayName(bm.day)}` : `taken ${dayName(iso(t))} at ${pad(t.getHours())}:${pad(t.getMinutes())}`;
 }
-// Backup and restore (V12.6): Restore asks first, names the day, and can be undone once
+// Backup and restore: Restore asks first, names the day, and can be undone once
 let restoreBusy = false; // a restore or its undo is running: the page says so and both buttons wait
 async function askRestore() {
   if (restoreBusy) { toast("Still restoring… one moment."); return; }
@@ -3363,7 +3372,7 @@ async function undoRestore() {
   restoreBusy = false;
   if (view.setPage === "backup") renderSettings();
 }
-// Report bugs and ideas (V12.6): each note is a doc in the ledger's db (feedback/<id>), read by Claude each session
+// Report bugs and ideas: each note is a doc in the ledger's db (feedback/<id>), read by Claude each session
 const FB_MAX = 2000;
 let fbDraft = ""; // a note typed and not sent yet: kept across redraws and leaving the page
 function paintFeedback() { const box = $("#fb-text"), keep = box ? box.value : fbDraft, focus = box && document.activeElement === box; renderSettings(); const nb = $("#fb-text"); if (nb) { nb.value = keep; $("#fb-send").disabled = !keep.trim(); if (focus) nb.focus(); } }
@@ -3547,7 +3556,7 @@ function packChips(root) {
     const maxRows = +box.dataset.maxrows || Infinity, rank = box.dataset.pack === "rank" || box.dataset.pack === "order"; // order: in order, like rank, nothing left out
     const items = kids.filter((k) => !k.hidden).map((el, i) => ({ el, i: el.dataset.rank !== undefined ? +el.dataset.rank : i, w: el.getBoundingClientRect().width, pin: el.hasAttribute("data-pin") }))
       .sort((a, b) => a.i - b.i);
-    // V14.5: "order" bubbles stay on one row, as on a wide phone, if giving up some room does it: snug first, then tight
+    // "order" bubbles stay on one row, as on a wide phone, if giving up some room does it: snug first, then tight
     if (box.dataset.pack === "order") {
       const need = () => items.reduce((n, x) => n + x.el.getBoundingClientRect().width, parseFloat(getComputedStyle(box).columnGap) * (items.length - 1));
       if (need() > W) {
@@ -3566,7 +3575,8 @@ function packChips(root) {
         full = true; out.push(it); return;
       }
       for (const r of rows) if (r.used + gap + it.w <= W) { r.items.push(it); r.used += gap + it.w; return; }
-      for (const r of rows) if (r.used + gap + it.w - SNUG * (r.items.length + 1) <= W) { r.items.push(it); r.used += gap + it.w; r.snug = true; return; } // a few points short: snug
+      // a few points short: snug
+      for (const r of rows) if (r.used + gap + it.w - SNUG * (r.items.length + 1) <= W) { r.items.push(it); r.used += gap + it.w; r.snug = true; return; }
       if (rows.length < maxRows) rows.push({ used: Math.min(it.w, W), items: [it] }); else out.push(it);
     };
     items.filter((x) => x.pin).forEach(place);
@@ -3583,12 +3593,15 @@ let packT = null;
 addEventListener("resize", () => { clearTimeout(packT); packT = setTimeout(() => packChips(), 120); });
 
 /* ---------- iOS and Android ---------- */
-/* The same page runs as the website, on iOS and on Android, and inside the iOS and Android apps (V15, native/). The website is the
-   default. Every exception is marked where it's made, with one of these tags:
-     iOS:                         iPhones, the website and the app
-     Android:                     Android phones, the website and the app      ANDROID, html.android
-     Apps:                        both apps, never the website                 APP, html.shell
-     iOS app:  /  Android app:    that app only                                IOS_APP, ANDROID_APP
+/* The same page runs as the website, on iOS and on Android, and inside the iOS and Android apps (native/). The website is the default.
+   Every exception is marked where it's made. The label comes first and names the platform, always in one of these words, in every file:
+     iOS:                         the website on iOS, and the iOS app
+     Android:                     the website on Android, and the Android app   ANDROID, html.android
+     Website:                     the website only, on both                     !APP
+     Apps:                        both apps, never the website                  APP, html.shell
+     iOS app:  /  Android app:    that app only                                 IOS_APP, ANDROID_APP
+     Android website:             the website on Android only                   ANDROID && !APP
+   A system version is added only where the behaviour depends on it ("iOS 26+:"). Our own versions are in CHANGELOG.md and docs/history.md.
    What differs:
      Back                 Android: the browser's CloseWatcher. Android app: native/shell.js. iOS has no Back.
      Keyboard height      iOS and the Android app: compared with the height before it opened. Android website: the gap it leaves in the page.
@@ -3605,7 +3618,8 @@ document.documentElement.classList.toggle("shell", !!APP);
 
 // Android: Back (the button, or a swipe from either side) closes the top thing that's open, and leaves only when nothing is.
 //   - CloseWatcher hears it without touching the page's history. It hears Escape too, so the Escape handlers leave that to it.
-//   - A second swipe right after the first is an accident: a watcher stays on for a moment to catch it.
+//   - A second swipe right after the first closes the next thing, if there is one. If not, it's an accident, and a watcher that stays on for 0.4 s
+//     keeps it from leaving the page.
 // iOS: off. There's no Back button, and Safari's own CloseWatcher (from 27.3) hasn't been tried.
 // Android app: off. Back comes from the app instead (native/shell.js), and closes the same things.
 // Chrome on a computer with a touch screen: on, so the tests can press Escape.
@@ -3632,6 +3646,7 @@ function backSync() {
   else if (!on && backW) { const w = backW; backW = null; w.destroy(); }
 }
 
+// Android app: Back, asked by native/shell.js. True: it closed something
 if (APP) APP.onBack(() => { const close = backLayer(); if (close) close(); return !!close; });
 
 /* ---------- confirm (an iOS-style action sheet) ---------- */
@@ -3737,7 +3752,7 @@ function paintSheet() {
   $("#f-pay").innerHTML = `<button type="button" class="chip" data-f-pay="" aria-pressed="${!sheet.vt && sheet.pay !== "credit"}">Cash / Mobile</button>` +
     `<button type="button" class="chip cc" data-f-pay="@credit" aria-pressed="${sheet.pay === "credit"}">Credit card</button>` +
     vs.map((x) => `<button type="button" class="chip v" data-f-pay="${esc(x.v.id)}" aria-pressed="${sheet.vt === x.v.id}">${esc(x.v.name)} <small>${money(x.left)} left</small></button>`).join("");
-  // V13.7: Blocked dates is a mode, not a category: an Expense | Blocked dates switch under the title (a new entry, when
+  // Blocked dates is a mode, not a category: an Expense | Blocked dates switch under the title (a new entry, when
   // there are blocked-dates categories); Expense goes back to the category picked before
   const mode = $("#f-mode"), back = sheet.lastC && !isBlkCat(sheet.lastC) ? sheet.lastC : "fnb";
   if (!blk) sheet.lastC = sheet.c;
@@ -3747,13 +3762,14 @@ function paintSheet() {
   paintWeekPick();
   updateSheetHints();
   // Blocked: only its category, its blocked dates and the amount; everything else waits
-  document.querySelectorAll("#sheet .nb").forEach((el) => { el.hidden = (blk && !el.classList.contains("rmf")) || (el.id === "f-cal" && el.hidden); }); // Blocked keeps Remarks (V13.2)
+  // Blocked keeps Remarks
+  document.querySelectorAll("#sheet .nb").forEach((el) => { el.hidden = (blk && !el.classList.contains("rmf")) || (el.id === "f-cal" && el.hidden); });
   if (blk) { $("#f-fnb").hidden = true; $("#f-fnb").innerHTML = ""; }
   $("#f-blk").hidden = !blk; if (blk) paintBlk(); else $("#f-blk").innerHTML = "";
   packChips($("#sheet"));
   fitCatRow($("#f-cats"));
 }
-// one row for the category segments: 13 pt if the text needs it; two rows only if even that won't fit (V13.7)
+// one row for the category segments: 13 pt if the text needs it; two rows only if even that won't fit
 function fitCatRow(box) {
   if (!box.offsetParent) return;
   box.classList.remove("tight", "wrap2");
@@ -3763,7 +3779,7 @@ function fitCatRow(box) {
 }
 // Blocked mode: which blocked-dates category, which blocked dates (from Settings), and what's in it so far
 function paintBlk() {
-  const ed = sheet.blkEdit, rs = blockedRanges().filter((x) => !ed || x.from === ed.from), bcs = blkCats().filter((c) => !ed || c.id === ed.c); // editing: its own only (V13.5)
+  const ed = sheet.blkEdit, rs = blockedRanges().filter((x) => !ed || x.from === ed.from), bcs = blkCats().filter((c) => !ed || c.id === ed.c); // editing: its own only
   if (!bcs.some((c) => c.id === sheet.c) && bcs.length) sheet.c = bcs[0].id;
   if (!rs.some((r) => r.from === sheet.blkR)) { const now = rs.find((r) => r.from <= TODAY && TODAY <= r.to) || (rs.length === 1 ? rs[0] : null); sheet.blkR = now ? now.from : null; }
   const r = rs.find((x) => x.from === sheet.blkR), so = r ? sum(allEntries().filter((e) => e.c === sheet.c && e.d === r.from)) : 0;
@@ -3784,7 +3800,7 @@ function paintFnb() {
   const top = sheet.t ? frequentKept(sheet.t) : [];
   const hint = meal ? `· What or where did you eat? Enter for ${esc(gname("f:restaurant"))}, or leave blank for ${esc(gname("f:everyday"))}`
     : drink ? "· What or where did you drink? Optional" : "· What or where did you eat? Optional";
-  // the four meals take the first row; other types wrap below, all in the order Settings gives them (V13.6, H6: never
+  // the four meals take the first row; other types wrap below, all in the order Settings gives them (never
   // re-packed by width, so renaming a type doesn't move the others)
   const MEALS = ["breakfast", "brunch", "lunch", "dinner"];
   const meals = types.filter((t) => MEALS.includes(t.id)), others = types.filter((t) => !meals.includes(t));
@@ -3828,7 +3844,7 @@ const frequentFor = memo((typeId) => {
   });
   return Object.entries(m).filter(([, x]) => x.n >= 3).map(([k, x]) => ({ v: shownPlace(k) || k, n: x.n })).sort((a, b) => b.n - a.n || a.v.localeCompare(b.v));
 });
-// V13.6 (H6): the order each type's name chips first showed in stays put while the app is open, so a save (which
+// The order each type's name chips first showed in stays put while the app is open, so a save (which
 // changes the counts) never swaps chips under a finger; names new to the list go at the end. A reload re-ranks them.
 const suggSeen = {};
 function frequentKept(typeId) {
@@ -3854,7 +3870,7 @@ function formState() {
 async function requestCloseSheet() {
   if (!sheet) return;
   const sh = $("#sheetroot .sheet"), sc = $("#scrim");
-  // V13.6 (H5): a new expense with nothing typed (no amount, name or remarks) closes without asking, even after
+  // A new expense with nothing typed (no amount, name or remarks) closes without asking, even after
   // tapping a type, a person or Credit card: there's nothing to lose
   const blank = sheet.kind !== "week" && !sheet.id && !["#f-amt", "#f-name", "#f-venue", "#f-rm"].some((id) => (($(id) || {}).value || "").trim());
   if (sheet.start && formState() !== sheet.start && !blank) {
@@ -3948,7 +3964,7 @@ function reopenExpense(p, weekId) {
   if (weekId) { const w = weekById(weekId); if (w && cat(sheet.c).weekly) { sheet.wk = w.id; sheet.wym = w.days[w.days.length - 1].slice(0, 7); } sheet.addToWeekOff = false; }
   paintSheet();
 }
-/* ---------- a half-typed expense (V14.6) ---------- */
+/* ---------- a half-typed expense ---------- */
 // A phone short of memory closes a page in the background without a word. If a new expense was being typed, the next tap on + brings it
 // back, with a line that says so and Discard. It's kept in this phone's storage only, until the form is saved or closed. Nothing
 // reaches the ledger without Save. (An expense already in the ledger, and blocked dates, aren't kept: their form starts from what's saved.)
@@ -4191,33 +4207,31 @@ function updateSheetHints() {
   } else box.innerHTML = isBlocked(d) ? `<div class="weekq"><span>${esc(shortDate(d))} is a blocked date, so it stays out of the weeks.</span></div>` : `<div class="weekq"><span>${esc(shortDate(d))} isn't in a week yet.</span><button type="button" class="wkbtn" data-act="newweek">+ Start a new week</button></div>`;
 }
 /* ---------- keyboard (every text field: sheet, search, Settings, Log) ---------- */
-// Two ways iOS shows the keyboard to a page:
-//  · measured: the page is top level (Safari): the visual viewport shrinks, so the keyboard's height is known;
-//  · overlay: the page sits in a frame (the Claude app shows artifacts this way): nothing changes for the page, the keyboard
-//    simply covers the bottom of the screen and the content can't scroll past its own end.
-// Either way, while a text field has focus: every scroll area gets a keyboard-high cushion at its end (overlay), or the
-// sheet/search panel follow the visible area (measured); the field being typed in is kept in the visible part; the dock
-// steps aside; and dragging a finger down into the keyboard puts it away (iOS keyboardDismissMode .interactive).
+// While a text field is selected, the page makes room for the keyboard. How it knows the height, and what it does with it:
+//   iOS, on a page of its own (Safari, the Home Screen, the app): estimated when the field is selected, then measured against the last height
+//     without a keyboard. Once it's measured, the form and search follow the visible area.
+//   iOS, inside another app's frame (the Claude app shows artifacts this way): nothing changes for the page, so it stays an estimate. Every
+//     scrolling area gets a cushion: room as high as the keyboard at its end, which goes little by little afterwards (holdCushions).
+//   Android website: measured, by the gap it leaves in the page. The form and search follow the visible area, and the page gets a cushion.
+//   Android app: measured, by how much shorter the whole page gets. No cushion.
+// Everywhere: the field typed in is kept in the visible part, the dock steps aside, and a finger dragged down into the keyboard puts it away.
 const typing = () => { const a = document.activeElement; return a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA") && !["date", "checkbox", "radio", "button"].includes(a.type) ? a : null; };
-// Android: always touch. Some phones say their screen is a mouse, which switched all of the keyboard handling off (V14.5).
+// Android: always touch. Some phones say their screen is a mouse, and that switched all of the keyboard handling off
 const touchUI = matchMedia("(pointer: coarse)").matches || ANDROID;
-// V15: how large the phone draws the text: a letter that should be 100 px high, measured. 1 on the website, whose text keeps its size
+// Apps: how large the phone draws the text: a letter that should be 100 px high, measured. (Website: 1, its text keeps its size.) From 1.35
+// times, html.big stacks the rows. The size is changed in the phone's settings, and the letters may follow a moment later, so it looks twice
 const textScale = () => { const d = document.body.appendChild(Object.assign(document.createElement("div"), { textContent: "X", style: "position:absolute;visibility:hidden;font-size:100px;line-height:1;white-space:nowrap" })), h = d.getBoundingClientRect().height; d.remove(); return h / 100; };
 const noteText = () => { const was = document.documentElement.classList.contains("big"), now = textScale() >= 1.35; if (was !== now) { document.documentElement.classList.toggle("big", now); if (typeof packChips === "function") packChips(); } };
-noteText(); addEventListener("resize", noteText); document.addEventListener("visibilitychange", () => { if (!document.hidden) { noteText(); setTimeout(noteText, 400); } }); // it's changed in the phone's settings, and the letters may follow a moment later
+noteText(); addEventListener("resize", noteText); document.addEventListener("visibilitychange", () => { if (!document.hidden) { noteText(); setTimeout(noteText, 400); } });
 const KB = { on: false, h: 0, pad: 0, measured: false }; // h: the keyboard's height. pad: how much of it the page has to make room for
-// iOS: the keyboard with its suggestion row and the form toolbar ≈ 43% of the screen in portrait (measured on 6.1"–6.9")
-const FRAMED = window.top !== window;
+const FRAMED = window.top !== window; // inside another app's frame
+// iOS: the keyboard with its suggestion row and the form toolbar is about 43% of the screen, upright (measured on screens of 6.1 to 6.9 inches)
 const kbEstimate = () => Math.round(Math.min(440, Math.max(290, (screen.height || innerHeight) * 0.43)));
 let fullH = window.visualViewport ? visualViewport.height : innerHeight; // the visible height with no keyboard
-// How tall the keyboard is: what's missing from the height of the page.
-// iOS: compared with the last height seen without a keyboard.
-// Android website: the page keeps its height and only the visible part shrinks, so the difference is the keyboard, whichever way the
-//   phone is turned.
-// Android app (V15): the app makes the whole page shorter, so there's no difference to see. It's compared with the page's height
-//   before the keyboard, kept for each way round; after a turn with the keyboard up, with the screen's.
-//   Going from one field to the next, there's a moment with no field selected and the keyboard still up: a shorter page then isn't
-//   its new height, so it only counts if nothing is being typed for a while (as when the phone shows two apps at once).
+// Android app: the page's height without a keyboard, for each page width. A taller page counts at once. A shorter one may only be the keyboard:
+// going from one field to the next, there's a moment with no field selected and the keyboard still up, and if that height were taken the
+// keyboard would count as 0. So a shorter page only counts if no field is selected 1.5 s later (as when the phone shows two apps at once).
+// Changes while a field is selected aren't noted.
 const tall = {}; let tallT = null;
 const noteTall = () => {
   if (!ANDROID_APP || typing()) return;
@@ -4225,6 +4239,8 @@ const noteTall = () => {
   clearTimeout(tallT); tallT = setTimeout(() => { if (!typing()) tall[innerWidth] = innerHeight; }, 1500);
 };
 noteTall();
+// The keyboard's height: the page's height without it (as listed above), less what's visible now. Android app: after a turn with the keyboard up
+// there's no height for that width yet, so the screen's is used. Up to 120 px isn't keys: a browser's bar, or a physical keyboard's small bar
 const kbMeasured = () => { const vv = window.visualViewport; if (!vv) return 0;
   const shrink = ANDROID_APP ? (tall[innerWidth] || screen.height) - vv.height * vv.scale : ANDROID ? innerHeight - vv.height * vv.scale : fullH - vv.height;
   return shrink > 120 ? Math.round(shrink) : 0; };
@@ -4235,7 +4251,7 @@ const visibleTop = () => {
 };
 // the visible band, in the page's own (client) coordinates
 // Android: Chrome moves the visible area down to show a field, so the band starts at visibleTop.
-// iOS: from 0, as it has always been; that puts a field a little higher than it needs to be, never too low.
+// iOS: from 0, which puts a field a little higher than it needs to be, never too low.
 function visibleBand() {
   const vv = window.visualViewport;
   if (KB.measured && vv) { const top = ANDROID ? visibleTop() : 0; return { top, bottom: top + vv.height }; }
@@ -4243,8 +4259,8 @@ function visibleBand() {
 }
 // When the keyboard goes, the cushion would vanish at once and anything scrolled into it would jump. Instead each scroll
 // area keeps just enough of it to stay put, and gives the rest back as the person scrolls up.
-// Android: with the keyboard measured, only the page has a cushion (pageOnly). Android app: the page is already shorter, so the
-// cushion (KB.pad) is 0.
+// iOS: only inside another app's frame. Android website: only the page has a cushion (pageOnly). Android app: the page is already shorter, so
+// the cushion (KB.pad) is 0.
 function holdCushions(pageOnly) {
   [...(pageOnly ? [] : [$("#sheet"), $(".sp-body")]), document.scrollingElement].forEach((el) => {
     if (!el) return;
@@ -4267,15 +4283,16 @@ function holdCushions(pageOnly) {
 }
 function kbUpdate() {
   // Android: a keyboard that can't be measured isn't there: put away with Back (the field stays selected), floating, or a real one.
-  // iOS: a selected field always means a keyboard; inside another app's frame it can't be measured, so its size is estimated.
+  // iOS: a selected field counts as a keyboard. Its height is estimated until it's measured, which inside another app's frame is never.
   const m = typing() && touchUI ? kbMeasured() : 0, on = !!typing() && touchUI && (!ANDROID || m > 0);
-  // V15, iOS: only inside another app's frame. On a page of its own a keyboard is always measured in the end, so a guess that never was
-  // means there were no keys on the screen (a physical keyboard: just its small bar), and the room kept for them left Save mid-screen.
+  // iOS: the cushion is held only inside another app's frame. On a page of its own, a keyboard that still isn't measured when the field is left
+  // was never there (a physical keyboard has only a small bar), and holding room for it left Save mid-screen.
   if (!on && KB.on && (ANDROID || (FRAMED && !KB.measured))) holdCushions(KB.measured);
   KB.on = on; KB.measured = m > 0; KB.h = on ? m || kbEstimate() : 0; KB.pad = ANDROID_APP ? 0 : KB.h;
   const root = document.documentElement;
   root.classList.toggle("kb", on); root.classList.toggle("kb-overlay", on && !KB.measured);
-  // V14.6: a phone on its side, in a browser with its own bars, leaves as little as 70 px above the keys (measured in Chrome)
+  // A phone on its side, in a browser with its own bars, can leave as little as 70 px above the keys (measured in Chrome). Under 170 px the
+  // form's title row scrolls away, and its room goes to the field (keepVisible)
   root.classList.toggle("kb-low", on && KB.measured && visualViewport.height < 170);
   root.style.setProperty("--kb", KB.pad + "px");
   fitPanels();
@@ -4298,12 +4315,12 @@ function keepVisible(el, below, extra = 0) {
   if (!el || !el.isConnected) return;
   const band = visibleBand(), sc = scrollerOf(el);
   const r = el.getBoundingClientRect(), b0 = (below && below.isConnected ? below : el).getBoundingClientRect(), last = { bottom: b0.bottom + extra };
-  // V14.6: never behind the form's title row, which stays at the top. On its side a phone shows only about 200 px above the keys
+  // Never behind the form's title row, which stays at the top. On its side a phone shows only about 200 px above the keys
   const lid = sc && !document.documentElement.classList.contains("kb-low") && sc.querySelector(".sh"), free = Math.max(band.top, lid ? lid.getBoundingClientRect().bottom : band.top) + 8;
   const room = band.bottom - band.top, top = Math.max(free, band.top + Math.min(88, room * 0.2));
   let dy = 0;
   if (last.bottom > band.bottom - 12) dy = Math.min(last.bottom - (band.bottom - 12), r.top - top); // lift, never past the field
-  if (room < r.height + 28) dy = r.top - band.top - Math.max(0, (room - r.height) / 2); // V14.6: no room for margins: in the middle
+  if (room < r.height + 28) dy = r.top - band.top - Math.max(0, (room - r.height) / 2); // no room for margins: in the middle
   else if (r.top < free) dy = r.top - top;
   if (Math.abs(dy) < 2) return;
   if (sc) sc.scrollTop += dy; else window.scrollBy(0, dy);
@@ -4319,16 +4336,17 @@ function showField(el) {
   const room = ["f-venue", "f-name"].includes(el.id) ? 3 * 44 + 8 : 0; // a name field: room for 3 suggestions under it, made now, not while typing
   const below = el.id === "fb-text" ? $("#fb-send") : null; // a note: its Send button stays in view with it
   keepVisible(el, below, room);
-  clearTimeout(kbT); kbT = setTimeout(() => { kbUpdate(); keepVisible(el, below, room); const b = $(el.id === "f-venue" ? "#f-suggest" : "#f-nsuggest"); if (b && b.firstChild) keepSuggVisible(b); }, 350); // settle once the keyboard is up
+  // settle once the keyboard is up
+  clearTimeout(kbT); kbT = setTimeout(() => { kbUpdate(); keepVisible(el, below, room); const b = $(el.id === "f-venue" ? "#f-suggest" : "#f-nsuggest"); if (b && b.firstChild) keepSuggVisible(b); }, 350);
 }
 document.addEventListener("focusout", (ev) => {
-  // only a text field leaving focus means the keyboard went away; a button losing focus (a prompt opening) is left alone
   const field = ev.target && ev.target.matches && ev.target.matches("input:not([type=checkbox]):not([type=radio]),textarea,select");
   setTimeout(() => {
     if (typing()) return;
     kbUpdate();
-    // iOS 26+: the visual viewport can stay offset after the keyboard closes, leaving fixed bars misplaced; nudge it back.
-    // Never while a sheet pins the page (lockY is 0 when the page was at its top): that nudge moved a prompt under the finger.
+    // iOS 26+: the visual viewport can stay offset after the keyboard closes, leaving fixed bars misplaced. Scrolling to where the page
+    // already is puts it right. Only after a text field: a button losing focus (a prompt opening) says nothing about the keyboard. Never
+    // while a sheet pins the page (lockY is then a number, 0 if the page was at its top): that moved a prompt under the finger.
     const vv = window.visualViewport;
     if (field && vv && vv.offsetTop > 0 && lockY === null && !document.querySelector(".confirm")) window.scrollTo(window.scrollX, window.scrollY);
   }, 60);
@@ -4339,8 +4357,8 @@ if (window.visualViewport) {
     noteTall();
     const was = KB.on && KB.measured ? KB.h : 0;
     if (KB.on || typing()) kbUpdate();
-    // The keyboard has arrived, or grown: show the field now, however long that took. (V14.5; until then only 350 ms after the
-    // tap, so a slower keyboard covered it, on iOS too.) Android: also when a field that was still selected is tapped again.
+    // The keyboard has arrived, or grown: show the field now, however long that took. Android: also when a field that was still selected is
+    // tapped again.
     if (KB.on && KB.measured && KB.h > was + 8) showField(typing());
   });
   visualViewport.addEventListener("scroll", () => { if (KB.on) fitPanels(); });
@@ -4369,7 +4387,8 @@ document.addEventListener("touchmove", (ev) => {
   if (inside) { kbDrag.inside = true; if (!kbDrag.hold) kbDrag.hold = setTimeout(kbHide, 60); }
   else if (kbDrag.inside && y < top) { kbDrag.inside = false; clearTimeout(kbDrag.hold); kbDrag.hold = null; } // pulled back up: it stays
 }, { passive: true });
-document.addEventListener("touchend", () => { if (kbDrag && kbDrag.inside) kbHide(); else { if (kbDrag && kbDrag.hold) clearTimeout(kbDrag.hold); kbDrag = null; } }, { passive: true }); // a quick flick into the keypad counts
+// a quick flick into the keypad counts
+document.addEventListener("touchend", () => { if (kbDrag && kbDrag.inside) kbHide(); else { if (kbDrag && kbDrag.hold) clearTimeout(kbDrag.hold); kbDrag = null; } }, { passive: true });
 document.addEventListener("touchcancel", () => { if (kbDrag && kbDrag.hold) clearTimeout(kbDrag.hold); kbDrag = null; }, { passive: true });
 let sheetReturn = null;
 // iOS rubber-bands the page behind a fixed sheet unless the page itself is pinned; keep the scroll position to restore it.
@@ -4389,17 +4408,17 @@ function lockBehindSheet(on) {
   pageLock(on || search.open);
 }
 // The second tap of a double tap must not land on whatever just appeared or was uncovered (Save twice opening a new sheet,
-// or changing "From" on the next one). Real taps are ignored for 0.3 s after a sheet, confirm or search opens or closes.
-// V14.6: for 0.5 s in the same place, if it was a tap that opened or closed it. A slower second tap on Save landed on the + right under
-// it, and the empty form that opened looked as if the expense was lost.
-// (Not longer: someone adding two in a row taps + from about 0.54 s.)
+// or changing "From" on the next one). Real taps and key presses are ignored for 0.3 s after a sheet, confirm or search opens or closes.
+// For 0.5 s in the same place (within 40 px), if a tap in the last 0.4 s opened or closed it: a slower second tap on Save landed on the +
+// right under it, and the empty form that opened looked as if the expense was lost. Not longer: someone adding two in a row taps + from
+// about 0.54 s. Both count to when the finger tapped (ev.timeStamp), not to when a busy phone got round to it.
 let tapShield = 0, tapAt = null, lastTap = null;
-const shieldTaps = () => { tapShield = performance.now(); tapAt = lastTap && tapShield - lastTap.t < 400 ? lastTap : null; }; // V14.5: against when the finger tapped (timeStamp), not when a busy phone got round to it
+const shieldTaps = () => { tapShield = performance.now(); tapAt = lastTap && tapShield - lastTap.t < 400 ? lastTap : null; };
 document.addEventListener("click", (ev) => {
   const same = tapAt && Math.hypot(ev.clientX - tapAt.x, ev.clientY - tapAt.y) < 40;
   if (ev.isTrusted && tapShield && ev.timeStamp - tapShield < (same ? 500 : 300)) { ev.preventDefault(); ev.stopPropagation(); return; }
   if (ev.isTrusted && ev.detail) lastTap = { x: ev.clientX, y: ev.clientY, t: performance.now() }; // (detail 0: a key press, not a tap)
-  const g = toastGone;
+  const g = toastGone; // the spot where a message with Undo has just gone (closeToast)
   if (ev.isTrusted && g && Date.now() - g.at < 700 && ev.clientX >= g.r.left - 10 && ev.clientX <= g.r.right + 10 && ev.clientY >= g.r.top - 10 && ev.clientY <= g.r.bottom + 10) { ev.preventDefault(); ev.stopPropagation(); }
 }, true);
 function closeSheet() {
@@ -4734,7 +4753,8 @@ let toastT = null, undoFn = null, toastGo = null;
 // that adds the wrong thing). For a moment after a message with Undo closes, taps on the spot where it was are ignored.
 let toastGone = null;
 const closeToast = () => { const el = $("#toastroot .toast"); if (el && (undoFn || toastGo)) toastGone = { at: Date.now(), r: el.getBoundingClientRect() }; clearTimeout(toastT); $("#toastroot").innerHTML = ""; undoFn = null; toastGo = null; };
-// Apps: "Added" and the like wait until the change is on the phone (Kept.busy: a few thousandths of a second), so they're never said too early
+// Apps: "Added" and the like wait for the write to the phone to end (Kept.busy: a few thousandths of a second), 1.5 s at most. A write that
+// failed has ended too: then it's still said, and warnUnkept says later that the change isn't on the phone.
 function toast(...a) { const p = Kept.busy; if (p) Promise.race([p, new Promise((ok) => setTimeout(ok, 1500))]).then(() => showToast(...a)); else showToast(...a); }
 function showToast(msg, undo, goId) {
   if (sheet) goId = null; // over a form there is no row to jump to: the person is staying here
@@ -4878,7 +4898,7 @@ function searchWhenLabel() {
 // Typing looks in every month; an empty box goes back to the month on screen. Only the When filter is redrawn: the field keeps focus.
 function searchScope(typed) {
   search.months = typed ? new Set() : new Set([view.ym]);
-  search.widened = typed ? view.ym : null; // V13.6 (H3): typing went to every month from this one; the summary says so
+  search.widened = typed ? view.ym : null; // typing went to every month from this one; the summary says so
   const b = $('[data-act="spanel"][data-v="when"]'), label = searchWhenLabel();
   if (b) { b.firstChild.textContent = label + " "; b.setAttribute("aria-label", `When: ${label}`); b.setAttribute("aria-pressed", String(!!search.months.size)); }
   const p = $("#sp-panel"); if (p && search.panel === "when") { p.innerHTML = facetPanel(); packChips(p); }
@@ -5008,7 +5028,7 @@ document.addEventListener("click", (ev) => {
   // a tap in the sheet never moves it: through a redraw, or the keyboard going away, the tapped row stays put
   if (t.closest("#sheet, #wsheet") && ds.act !== "cal") holdAnchor("fPick" in ds ? "f-venue" : "fNpick" in ds ? "f-name" : "calD" in ds ? "f-date-btn" : (t.closest("[id]") || {}).id);
   if ("stackD" in ds) goToDay(ds.stackD);
-  // a Settings name field only empties: its Save/Cancel question comes when the field is left, as for typing (V13.1)
+  // a Settings name field only empties: its Save/Cancel question comes when the field is left, as for typing
   else if ("clr" in ds) { const el = t.previousElementSibling, id = el.id; el.value = ""; el.dispatchEvent(new Event("input", { bubbles: true })); if (!el.matches(ASK_FIELDS)) el.dispatchEvent(new Event("change", { bubbles: true })); else el.dataset.cleared = "1";
     if (id === "f-venue" && sheet.sub && isDrink(sheet.t)) { sheet.sub = ""; paintFnb(); packChips($("#f-fnb")); } // the style came with the name
     (id && document.getElementById(id) || el).focus(); }
@@ -5051,7 +5071,8 @@ document.addEventListener("click", (ev) => {
     paintSheet();
   }
   else if (ds.act === "sclose") closeSearch();
-  else if (ds.act === "pstep") { const ids = ["", ...weeksInMonth(view.ym).map((w) => w.id)], at = Math.max(0, ids.indexOf(view.week || "")), to = ids[(at + +ds.v + ids.length) % ids.length]; keepCard("whocard", () => { view.week = to || null; render(); }); const b = document.querySelector(`#whocard .mstep [data-v="${ds.v}"]`); if (b) b.focus({ preventScroll: true }); } // loops: past the last week is the whole month again
+  // loops: past the last week is the whole month again
+  else if (ds.act === "pstep") { const ids = ["", ...weeksInMonth(view.ym).map((w) => w.id)], at = Math.max(0, ids.indexOf(view.week || "")), to = ids[(at + +ds.v + ids.length) % ids.length]; keepCard("whocard", () => { view.week = to || null; render(); }); const b = document.querySelector(`#whocard .mstep [data-v="${ds.v}"]`); if (b) b.focus({ preventScroll: true }); }
   else if (ds.act === "mstep") { const cid = (t.closest(".card") || {}).id || "splitcard"; keepCard(cid, () => shiftMonth(+ds.v)); const b = document.querySelector(`#${cid} .mstep [data-v="${ds.v}"]`), o = document.querySelector(`#${cid} .mstep [data-v="${-ds.v}"]`); const f = b && !b.disabled ? b : o; if (f) f.focus({ preventScroll: true }); }
   else if (ds.act === "tzoom") { view.trendZoom = Math.max(0, Math.min(TREND_GAPS.length - 1, (view.trendZoom || 0) + +ds.v)); keepSplitCard(() => renderSummary()); const b = document.querySelector(`[data-act="tzoom"][data-v="${ds.v}"]`), o = document.querySelector(`[data-act="tzoom"][data-v="${-ds.v}"]`); const f = b && !b.disabled ? b : o; if (f) f.focus({ preventScroll: true }); }
   else if (ds.act === "trendclose") { keepSplitCard(() => { view.trend = null; renderSummary(); }); }
@@ -5213,9 +5234,9 @@ document.addEventListener("keydown", (ev) => {
   if (ev.key !== "Enter") return;
   const t = ev.target, field = ["f-venue", "f-name", "f-rm", "f-amt", "sq", "rvg-q"].includes(t.id) || (t.matches && t.matches(ASK_FIELDS)), create = t.id === "rvg-newname";
   if (!field && !create) return;
-  ev.preventDefault(); // V15: always, or an older Android web engine (113, on Android 14) saves the form in the middle of a word
+  ev.preventDefault(); // always: an older Android web engine (113, on Android 14) otherwise saves the form in the middle of a word
   // A word being put together: Enter picks it, and the field stays (Chinese or Japanese typing). Android: every word is "being put together"
-  // while it's underlined, so there Enter means done, as elsewhere
+  // while it's underlined, so there Enter means done, as elsewhere: the field is left, and the keyboard goes
   if (ev.isComposing && !ANDROID) return;
   if (create) rvCreate(); else t.blur();
 });
@@ -5242,7 +5263,7 @@ document.addEventListener("input", (ev) => {
 });
 document.addEventListener("submit", (ev) => { ev.preventDefault(); if (ev.target.id === "sheet") saveSheet(false); else if (ev.target.id === "wsheet") saveWeek(); });
 document.addEventListener("keydown", (ev) => {
-  if (ev.key === "Escape" && backW) return; // V14.5: the watcher gets it next (backSync)
+  if (ev.key === "Escape" && backW) return; // the watcher gets it next (backSync)
   if (ev.key === "Escape" && sheet) { requestCloseSheet(); return; }
   if (ev.key === "Escape" && search.open) { closeSearch(); return; }
   // "/" opens search from anywhere that isn't a text field (desktop habit; the round button does it on phones)
@@ -5255,7 +5276,7 @@ document.addEventListener("change", (ev) => {
 
 
 render();
-// V13: the copy published in the Claude app is closed once YumTum lives on Firebase (build.mjs fills this in for that
+// The copy published in the Claude app is closed once YumTum lives on Firebase (build.mjs fills this in for that
 // copy only): it says where YumTum is now and reads or writes nothing, so nothing is ever saved in two places.
 const MOVED_TO = /*MOVED*/null;
 if (MOVED_TO && !window.YumTumWeb) {

@@ -3,10 +3,10 @@ import Capacitor
 import CryptoKit
 import Foundation
 
-/// Google sign-in in the iPhone's own sign-in window, which is Safari's, not the app's page: Google doesn't allow its sign-in page inside an app.
+/// Google sign-in in the phone's own sign-in window, which is Safari's, not the app's page: Google doesn't allow its sign-in page inside an app.
 /// The page gets a token to give to Firebase. The same calls as on Android (SignInPlugin.java); native/shell.js uses them.
 ///
-/// It's Google's published way for apps (OAuth 2.0 with PKCE), with the iPhone app's own client id. There's no secret in it: the code that
+/// It's Google's published way for apps (OAuth 2.0 with PKCE), with the iOS app's own client id. There's no secret in it: the code that
 /// comes back is only good together with `verifier`, which never leaves this phone until the exchange.
 @objc(SignInPlugin)
 class SignInPlugin: CAPPlugin, CAPBridgedPlugin, ASWebAuthenticationPresentationContextProviding {

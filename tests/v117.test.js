@@ -1,4 +1,4 @@
-// V11.7: June/July Friends shown by week (moved into their weeks), blocked ranges marked among the whole month's days (either
+// June/July Friends shown by week (moved into their weeks), blocked ranges marked among the whole month's days (either
 // sort, never in a week), square solid blocked boxes, a calendar grid whose marks stay in their cells, shorter captions,
 // the week move asked inside the sheet with a trace, and credit card spending (20% limit, alerts, Summary chart).
 // Fixture: made-up data as of 11 Nov with the Friends week links added.

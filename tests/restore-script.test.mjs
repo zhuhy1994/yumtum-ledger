@@ -1,4 +1,4 @@
-// V14.2 (written before the fix): scripts/migrate-firebase.mjs, the way back from a Mac backup, on the local emulator only.
+// scripts/migrate-firebase.mjs, the way back from a Mac backup, on the local emulator only.
 // B7: a restore must leave the ledger as the backup had it, so months added since the backup go too.
 // Run: npx firebase emulators:exec --only firestore --project demo-yumtum "node tests/restore-script.test.mjs"
 import { execFileSync } from "node:child_process";

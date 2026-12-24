@@ -1,4 +1,4 @@
-// V13.6 H6: in the Add sheet, a type's name chips keep the order they first showed in while the app is open (a save
+// In the Add sheet, a type's name chips keep the order they first showed in while the app is open (a save
 // that changes the counts never swaps them), and the type chips follow the order in Settings (renaming one moves none).
 (async () => {
   const F = window.__fake, $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)], wait = (ms) => new Promise((r) => setTimeout(r, ms));

@@ -1,4 +1,4 @@
-/* A stand-in for the Firebase web SDK (app, auth, firestore) for the web tests (V13), in memory, with the same calls
+/* A stand-in for the Firebase web SDK (app, auth, firestore) for the web tests, in memory, with the same calls
    web.js makes and the same answer the security rules give: only the two member emails can read or write.
    ?seed=<file> loads the data (as fake-db.js), ?now=YYYY-MM-DD freezes the calendar day, ?fbuser=alex|sam|stranger
    picks who the Google sign-in returns. window.__fbMock: { app, auth, firestore, M } where M holds docs, reads, writes. */
@@ -8,16 +8,16 @@
   window.__realLS = window.localStorage; // the page's own browser storage, before anything can swap it
   const clone = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
   const EMAILS = { alex: "alex@example.com", sam: "sam@example.com", stranger: "curious.person@example.com" };
-  // V14.4: ?fbkeep=yes | no | held: what the browser says when the app asks it to protect this site's storage (held: it already does)
+  // ?fbkeep=yes | no | held: what the browser says when the app asks it to protect this site's storage (held: it already does)
   const keep = { asked: 0, before: null, says: q0.get("fbkeep") };
   if (keep.says) Object.defineProperty(navigator, "storage", { configurable: true, value: { persisted: async () => keep.says === "held", persist: async () => { keep.asked++; keep.before = keep.before || [...M.reads]; return keep.says === "yes"; } } });
   const M = { docs: {}, reads: [], denied: [], writes: [], members: [EMAILS.alex, EMAILS.sam], user: null, listeners: [], failPaths: null, keep, latency: +(q0.get("fblatency") || 10) };
   // ?fbfail=offline | refused | invalid: saves to months fail that way (to try the sync pill by hand; reload without it to recover)
   const FAIL = { offline: true, refused: "permission-denied", invalid: "invalid-argument" }[q0.get("fbfail")];
   if (FAIL) M.failPaths = (p, w) => (w && p.startsWith("months/") ? FAIL : null);
-  // V14: ?fbfail=people: the account list can't be reached (the offline card); ?fbsignin=fail: Google sign-in errors (the failed card)
+  // ?fbfail=people: the account list can't be reached (the offline card); ?fbsignin=fail: Google sign-in errors (the failed card)
   if (q0.get("fbfail") === "people") M.failPaths = (p) => p === "config/people";
-  if (window.__fbSeed) M.docs = window.__fbSeed; // V15: in the apps the data is in the page (an iPhone app can't fetch its own files this way)
+  if (window.__fbSeed) M.docs = window.__fbSeed; // Apps: the data is in the page (iOS app: it can't fetch its own files this way)
   else if (q0.get("seed")) { const x = new XMLHttpRequest(); x.open("GET", q0.get("seed"), false); x.send(); M.docs = JSON.parse(x.responseText); }
   M.docs["config/people"] = { map: { [EMAILS.alex]: { id: "u_alex_sample_0000000000", name: "Alex" }, [EMAILS.sam]: { id: "u_sam_sample_00000000000", name: "Sam" } } };
   const wait = () => new Promise((r) => setTimeout(r, M.latency));
@@ -72,7 +72,7 @@
   const auth = {
     getAuth: () => authObj, initializeAuth: () => authObj, browserLocalPersistence: {}, indexedDBLocalPersistence: {}, browserPopupRedirectResolver: {},
     GoogleAuthProvider: class { setCustomParameters() {} static credential(idToken) { return { idToken }; } },
-    async signInWithCredential(a, c) { M.credential = c; return this.signInWithPopup(); }, // V15: the apps' way in
+    async signInWithCredential(a, c) { M.credential = c; return this.signInWithPopup(); }, // the apps' way in
     onAuthStateChanged(a, cb) { watchers.push(cb); setTimeout(() => cb(M.user), 0); return () => {}; },
     async signInWithPopup() { await wait(); if (q0.get("fbsignin") === "fail" && !M.signinFailed) { M.signinFailed = true; throw err("auth/internal-error"); } if (!who || !EMAILS[who]) throw err("auth/popup-closed-by-user"); setUser({ uid: "uid-" + who, email: EMAILS[who], emailVerified: true, displayName: who }); return { user: M.user }; },
     async signInWithRedirect() { return this.signInWithPopup(); }, async getRedirectResult() { return null; },

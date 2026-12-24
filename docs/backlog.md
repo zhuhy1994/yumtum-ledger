@@ -14,6 +14,22 @@ builder's own records. Items marked **checked** were looked at again in the code
   "newest edit wins", still open to the owner's veto. Not built: it goes with step 1b.
 - B1 to B4 were fixed in V13.6. B5 to B7 were fixed in V14.2 (22 Dec).
 
+### From the blind test of the comments (24 Dec)
+Found by the two experts while comparing their code with ours. None was seen on a real phone or in a simulator. None changes a saved entry; only B11 and B12 can lose one that was
+never saved. The first three are planned for **V15.1** (the PM, 24 Dec), each with a test first.
+
+| | What happens | Where | How likely |
+|---|---|---|---|
+| **B11, V15.1** | "Added" shows although the change couldn't be kept on the phone. The pill says so 1.5 s later, and a message once Undo has gone. If the app is closed before that, and before it synced, the entry is lost | Apps. The website does the same with its storage full or off | Very rare: no connection and no room on the phone at the same time |
+| **B12, V15.1, with B11** | Android's last step of saving a file (the rename) can fail and only be written to its log. We then say "Added" | Android app | Very rare: only if the phone's storage is failing or full |
+| **B13, V15.1** | Turned from its side to upright with the keys up, Save can end up half behind them until the keyboard is put away. The field stays in view. Seen on a pretend phone | iOS | Now and then: only if someone turns the phone while typing |
+| B14 | On its side with less than about 200 px above the keys, two thin strips of the Log show behind them. Measured, with heights worked out for smaller phones | iOS, from the Home Screen and in the app | Rare: a smaller phone, on its side, while typing. Looks only |
+| B15 | A field selected with the phone on its side is first put too high, until the keyboard has arrived. With a physical keyboard, spare room stays while a field is selected | iOS | Rare, and it rights itself. From reading the code: look before fixing |
+| B16 | The phone's text size changed while the app is showing (split screen, quick settings): larger letters in the normal layout, until the app is left and opened again | Android app | Rare. From reading the code |
+| B17 | Split screen opened or left with a field selected: the page thinks there's a keyboard when there isn't, or the other way round | Android app | Rare |
+| B18 | A phone that's 0.1 s behind ignores a tap on + about 0.56 s after Save. The next tap works | Everywhere | Rare. Leave it unless someone notices: a shorter pause brings back the empty form after a double tap |
+| B19 | A page that crashes at every start starts again without end | Android app | Very rare: nothing is known to crash it |
+
 ## Decisions for the owner
 - **Recovery:** the paid plan with point-in-time recovery, or a scheduled weekly Mac backup.
 - **Weeks are set by hand,** on purpose (see `docs/history.md`). Ask before building automatic Monday to Sunday weeks.
@@ -47,8 +63,8 @@ builder's own records. Items marked **checked** were looked at again in the code
   how the bubbles line up, so they're built, tested and released together. At 320 wide “Breakfast” nearly touches its bubble's edge: look at that too.
 - **Future releases work on both** (the owner, 20 Dec 2026). Since 22 Dec the goal is an iOS and Android app to show, built with Capacitor; the
   steps are in `docs/native-app-plan.md`.
-- **V15.1: opening offline while signed in** (step 1b; the owner, 24 Dec: "Ship, offline in V15.1"). Scoped in `docs/native-app-plan.md`, not built. It goes with B10, and covers the website and the apps.
-- **What the tests cover today:** Chrome on the Mac at phone sizes, Safari in the iPhone simulator, and (V14.5) Chrome on Android 14 and 17 emulators: Back, the keyboard,
+- **V15.1: opening offline while signed in** (step 1b; the owner, 24 Dec: "Ship, offline in V15.1"). Scoped in `docs/native-app-plan.md`, not built. It goes with B10, and covers the website and the apps. Also in V15.1: B11, B12 and B13, above.
+- **What the tests cover today:** Chrome on the Mac at phone sizes, Safari in the iOS simulator, and (V14.5) Chrome on Android 14 and 17 emulators: Back, the keyboard,
   everyday use, the welcome page and the demo.
 - **To do on Android:** Add to Home Screen, on the owner's own phone. Sign-in and syncing work there (22 Dec).
 - **Known limit:** Chrome before 126 (2024) can't tell a page about Back, so there it still leaves the app. Phones update Chrome by themselves; the native app will
@@ -59,7 +75,7 @@ builder's own records. Items marked **checked** were looked at again in the code
 - **The apps (V15):** built, not released. Before anyone else gets them: a sign-in with a real account, a sign-in with an outsider's ("This YumTum is private"), real phones, Android 15 and 16, and a small iOS phone (two checks). The plan is in `docs/native-app-plan.md`.
 - **For the designer:** when the Add form opens, Save hides the fields below it (Date and on, at 390 by 664), and nothing says there's more. Not changed in V15.
 - **Screen reader tests (VoiceOver and TalkBack) are on hold** until a later release (the owner, 23 Dec). The names and roles already in the page stay, and so do the
-  quick checks on them. Open question for then: in the iPhone app, an automated tap on "+" with VoiceOver on didn't open the Add sheet. It may only be how the test tapped.
+  quick checks on them. Open question for then: in the iOS app, an automated tap on "+" with VoiceOver on didn't open the Add sheet. It may only be how the test tapped.
 - **From the independent tests, still open:** only what `docs/v15-expert-tests.md` lists under Later.
 - **Larger text on the website:** the apps follow the phone's text size (V15). The website keeps its own, as designed; nobody has asked for more there.
 - **Phones still to test:** Android 15 and 16 (their system images need downloading, and Google's licence accepted), and any real phone.

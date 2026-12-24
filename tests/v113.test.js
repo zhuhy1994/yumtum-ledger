@@ -1,4 +1,4 @@
-// V11.3: what the three outside reviewers ran into on Tue 10 Nov (made-up data, Week 1 = 1–8 Nov), checked as a user would.
+// What the three outside reviewers ran into on Tue 10 Nov (made-up data, Week 1 = 1–8 Nov), checked as a user would.
 (async () => {
   const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)], wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const R = [], t = (id, name, pass, info) => R.push({ id, name, pass: !!pass, info: pass ? undefined : info });

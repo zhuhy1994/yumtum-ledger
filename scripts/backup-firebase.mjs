@@ -1,5 +1,6 @@
 // YumTum: a backup of the whole Firestore ledger to this Mac (backups/<date>-firebase/<collection>/<id>.json, ids with
 // "~" written as "@"), the same layout as the Claude-era backups, so scripts/migrate-firebase.mjs can put it back.
+// Why, when the ledger backs itself up every day: that copy is in the same database. This one is before a release, and somewhere else.
 //   node scripts/backup-firebase.mjs [label]
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";

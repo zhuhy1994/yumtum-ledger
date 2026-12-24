@@ -1,4 +1,4 @@
-// YumTum V13: Firestore security rules, tested on the local emulator before they are deployed.
+// Firestore security rules, tested on the local emulator before they are deployed.
 // Run: npx firebase emulators:exec --only firestore --project demo-yumtum "node tests/rules.test.mjs"
 // Only Alex and Sam, signed in with Google and a verified email, can read or write, and only the ledger's own collections.
 import { initializeTestEnvironment, assertSucceeds, assertFails } from "@firebase/rules-unit-testing";
@@ -56,7 +56,7 @@ await t("S4", "a note is at most 2,000 characters", assertFails(setDoc(doc(Alex,
 await t("S5", "a lease has only a holder and an end time", assertFails(setDoc(doc(Alex, "leases/months~2026-12"), { holder: "d1", until: 1, extra: "x" })));
 await t("S6", "a lease can't be set for more than 5 minutes ahead", assertFails(setDoc(doc(Alex, "leases/months~2026-12"), { holder: "d1", until: Date.now() + 3600e3 })));
 
-// ---- V13 hardening (from the attack round): a buggy client or an unlocked phone can't destroy the way back
+// ---- a buggy client or an unlocked phone can't destroy the way back
 await env.withSecurityRulesDisabled(async (c) => { const db = c.firestore();
   await setDoc(doc(db, "backup/meta"), { day: "2026-11-12", paths: ["months/2026-11"], n: 1 });
   await setDoc(doc(db, "backup/2026-11-12~months~2026-11"), { path: "months/2026-11", day: "2026-11-12", doc: { entries: [] } });
@@ -71,7 +71,7 @@ await t("B5", "the next day's copy can be written, and the undo copy too", asser
 await t("B6", "nonsense backup ids are refused", assertFails(setDoc(doc(Alex, "backup/..~..~x"), { v: 1 })));
 await t("B7", "meta must name a real day", assertFails(setDoc(doc(Alex, "backup/meta"), { day: "nonsense", paths: [] })));
 await t("B8", "meta moving to the next day is fine", assertSucceeds(setDoc(doc(Alex, "backup/meta"), { day: "2026-11-13", paths: ["months/2026-11"], n: 0 })));
-// V13.6: meta only moves forward, and never past today (server clock, UTC), so today's copy can't be unlocked by
+// Meta only moves forward, and never past today (server clock, UTC), so today's copy can't be unlocked by
 // pointing meta at another day
 const utcDay = (ms) => new Date(ms).toISOString().slice(0, 10), TODAY = utcDay(Date.now()), TOMORROW = utcDay(Date.now() + 864e5);
 await t("B9", "meta can't move back a day (it would unlock today's copy)", assertFails(setDoc(doc(Alex, "backup/meta"), { day: "2026-11-12", paths: ["months/2026-11"], n: 0 })));

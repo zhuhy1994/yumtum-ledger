@@ -1,4 +1,4 @@
-// YumTum V14 demo (.audit/index-demo.html, built from demo.js): the whole app on a pretend database in this browser,
+// The demo (.audit/index-demo.html, built from demo.js): the whole app on a pretend database in this browser,
 // seeded with made-up spending. No Firebase, no sign-in, no gate; add, edit, delete, weeks, budgets and Summary work;
 // what's done is kept in this browser (localStorage) and another tab sees it, like a second phone.
 (async () => {
@@ -13,18 +13,18 @@
   const tab = async (n) => { $(`[data-tab="${n}"]`).click(); await wait(300); };
   const confirmBy = async (re) => { await until(() => $(".confirm")); const b = [...$$(".confirm button")].find((x) => re.test(x.textContent)); if (b) b.click(); await wait(400); return !!b; };
   await until(() => $$(".entry").length > 3, 8000); await tab("log");
-  // V14: the browser's own storage (the page's localStorage is the demo's prefixed view of it); a blank frame on the same
+  // The browser's own storage (the page's localStorage is the demo's prefixed view of it); a blank frame on the same
   // address sees it as the real app would
   const raw = await new Promise((r) => { const f = document.createElement("iframe"); f.style.display = "none"; f.onload = () => r(f.contentWindow.localStorage); document.body.appendChild(f); });
   const ownerKeys = () => Object.keys(raw).filter((k) => k.startsWith("yumtum") && !k.startsWith("yumtum-demo:")).sort().map((k) => k + "=" + raw.getItem(k)).join("\n");
   raw.setItem("yumtum-member", "1"); raw.setItem("yumtum-pending-v8", '{"owner":"unsent"}'); // as an owner's phone would hold them
   const owners0 = ownerKeys();
-  // in the apps (V15) the owner's waiting changes are in the app's own files: the demo leaves those alone too
+  // in the apps the owner's waiting changes are in the app's own files: the demo leaves those alone too
   const files = window.YumTumShell && window.Capacitor.registerPlugin("Keep"); if (files) await files.set({ key: "yumtum-pending-v8", value: '{"owner":"unsent"}' });
 
   // ---- 1. it opens straight into a ledger of made-up spending, with nothing of the real one
   t("O1", "no sign-in: the ledger opens with entries, and no gate", $$(".entry").length > 3 && !$("#gate"), $$(".entry").length);
-  const app = !!window.YumTumShell; // V15: in the apps it says so, and has its own way out
+  const app = !!window.YumTumShell; // in the apps it says so, and has its own way out
   t("O2", "the bar says it's a demo, with Start over (the rest of it: demo-bar.test.js)", /^Demo · sample data, kept in this (browser|app)/.test(($("#demo-bar") || {}).textContent || "") && !!$("#demo-reset") && !!$("#demo-out") === app);
   if (app) { const b = $("#demo-bar").getBoundingClientRect(); t("O2b", "in the apps the bar fills the top, from side to side", b.left <= 0.5 && b.right >= innerWidth - 0.5 && b.top <= 0.5, [b.left, b.right, b.top, innerWidth]); }
   const all = JSON.stringify(store());
@@ -95,7 +95,7 @@
   window.confirm = () => false; $("#demo-reset").click(); await wait(200);
   t("R1", "Start over asks first; No keeps everything", month().some((e) => e.id === "tab2-1"));
 
-  // ---- 9. V14: at /demo/ on the real site's address, the demo keeps to its own keys
+  // ---- 9. At /demo/ on the real site's address, the demo keeps to its own keys
   const demoKeys = Object.keys(raw).filter((k) => k.startsWith("yumtum-demo:"));
   t("K1", "everything the demo keeps is under yumtum-demo: (its data, and the app's own settings like the tab)", demoKeys.includes("yumtum-demo:yumtum-demo-db-v1") && demoKeys.some((k) => /^yumtum-demo:yumtum-(view|device)$/.test(k)), demoKeys);
   t("K2", "after adding, editing, deleting and settings, the real app's keys are exactly as they were", ownerKeys() === owners0, [owners0, ownerKeys()]);

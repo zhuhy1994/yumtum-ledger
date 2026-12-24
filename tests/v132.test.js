@@ -1,4 +1,4 @@
-// V13.2 (written before the code): a note (Remarks) on Blocked dates totals, and the Remarks hint.
+// A note (Remarks) on Blocked dates totals, and the Remarks hint.
 // Fixture: made-up data as of 12 Nov (fake db) on 13 Nov; Travel is the blocked-dates category, 18–22 Jul is a blocked range.
 (async () => {
   const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)], wait = (ms) => new Promise((r) => setTimeout(r, ms));

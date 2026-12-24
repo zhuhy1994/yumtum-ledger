@@ -89,7 +89,7 @@ final class C_TouchTests: YumTumTest {
         wait(until: "the entry is back") { rows("$2.70").count == before && bun.exists }
     }
 
-    /// C6. A tap on a chart shows its numbers, and a tap on a plain area clears them. iPhones send a page no click for plain areas, so the app listens for this itself.
+    /// C6. A tap on a chart shows its numbers, and a tap on a plain area clears them. iOS sends a page no click for plain areas, so the app listens for this itself.
     func testC6_tapAChart() {
         open(.ledger)
         app.buttons["Summary"].firstMatch.tap()

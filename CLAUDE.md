@@ -75,7 +75,7 @@ Mac, which is never pushed.
   Serve the repo (above) and open http://127.0.0.1:8765/.audit/site/?web=1 for the welcome card, and `.audit/site/demo/` for
   the demo. `?open=shots` (welcome) or `?open=log|add|summary|months|settings` (demo) opens a screen without a tap, for
   simulator screenshots.
-- **iPhone check:** Xcode's Simulator works here. The owner's choice is the **iPhone 18 Pro Max** (440 pt); boot it with `xcrun simctl boot`, open a page with
+- **iOS check:** Xcode's Simulator works here. The owner's choice is the **iPhone 18 Pro Max** (440 pt); boot it with `xcrun simctl boot`, open a page with
   `xcrun simctl openurl`, and capture it with `xcrun simctl io <device> screenshot`. To show the Add sheet without a tap,
   open `.audit/open-sheet.html` (on the branches that have it).
 - **Release** (only with the owner's yes): follow `docs/releasing.md`.
@@ -95,9 +95,11 @@ Mac, which is never pushed.
 
 ## Conventions
 - One page for the website and the apps, on iOS and Android. **The website is the default,** and the owner uses it every day: a change for the apps must not change it.
-  Every exception is marked where it's made: "iOS:", "Android:", "Apps:", "iOS app:" or "Android app:". The list of what differs, and the switches (`ANDROID`, `APP`,
-  `html.android`, `html.shell`), are under "iOS and Android" in `app.html`. Check both phones before changing a shared rule.
-- Comments say why, briefly, and name the version that added a behaviour ("V13.6: …"). Match the density of the code around a change.
+  Every exception is marked where it's made, with a label that comes first and names the platform: "iOS:", "Android:", "Website:", "Apps:", "iOS app:", "Android app:" or
+  "Android website:". The list of labels, what differs, and the switches (`ANDROID`, `APP`, `html.android`, `html.shell`) are under "iOS and Android" in `app.html`. Check both phones before changing a shared rule.
+- Comments say why, briefly, and what the number or the name can't say: how, how long, and what happens when it fails (the blind test, 24 Dec 2026). A system version only where the behaviour depends on
+  it ("iOS 26+:"). YumTum's own versions belong in `CHANGELOG.md` and `docs/history.md`, not in comments (the PM, 24 Dec 2026). A note goes above a long line, not at its end. Match the density of the code around a change.
+- Every source file starts with what it is and why it's there.
 - Every change comes with a browser test: `tests/<name>.test.js`, registered in `SUITES` in `.audit/run.mjs` and in one area in `.audit/groups.mjs`.
 - The app never scrolls sideways. Tap targets are at least 44 pt. Text is at least 13 pt.
 - Real spending data never goes into tests or seeds. Every seed is made up: `node .audit/make-seeds.mjs` writes

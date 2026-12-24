@@ -1,4 +1,4 @@
-// V15 (written before the fix): native/shell.js asks the phone for what it kept, and the ledger waits for the answer. When a page opens right after
+// native/shell.js asks the phone for what it kept, and the ledger waits for the answer. When a page opens right after
 // another, Android sometimes loses that answer: 2 starts in 20 stayed on "Connecting…". Here a pretend phone loses answers on purpose. Runs on the Mac.
 (async () => {
   const wait = (ms) => new Promise((r) => setTimeout(r, ms)), R = [], t = (id, name, pass, info) => R.push({ id, name, pass: !!pass, info: pass ? undefined : info });

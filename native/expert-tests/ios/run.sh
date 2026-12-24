@@ -1,5 +1,5 @@
 #!/bin/zsh
-# YumTum on iPhone: builds the app as it is, installs it on one simulator, and runs the tests once (or RUNS=3 times).
+# YumTum's iOS app: builds the app as it is, installs it on one simulator, and runs the tests once (or RUNS=3 times).
 #
 #   ./run.sh                          everything, once
 #   RUNS=3 ./run.sh                   everything, three times

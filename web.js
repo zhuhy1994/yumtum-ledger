@@ -1,20 +1,20 @@
-/* YumTum V13: the web version (Firebase Hosting). Inside the Claude app this file does nothing: the app keeps its own db.
-   On the web it gives the page the same two things the Claude app does, window.claude.use("db") and use("user"),
-   after a gate:
+/* Signing in, and the database: Google sign-in first, then the shared ledger on Firestore.
+   Why it's a file of its own: app.html only knows window.claude.use("db") and use("user"), the two things the Claude app gave it when YumTum
+   began there. This file gives it the same two on the website and in the apps, and demo.js does in the demo, so the page is the same everywhere.
+   (Inside the Claude app it does nothing.) What a visitor meets:
    - the two members sign in with Google: the shared ledger on Firestore. The security rules (firestore.rules) are the lock;
      this file only asks. Each person keeps the id their entries already carry (config/people maps email to id).
    - Any other Google account: "This YumTum is private", with nothing read.
-   - Anyone (V14): "Try the demo" opens /demo/, the V14 demo (demo.js), a page of its own that never loads Firebase;
-     "View screenshots" shows the demo in a full-screen gallery; "See the code on GitHub" (V14.3) opens the public repo.
-   Apps: in the iOS and Android apps (V15) the page is the same, with native/shell.js in front: SHELL below. What differs between
-   the phones is listed in app.html ("iOS and Android").
+   - Anyone: "Try the demo" opens /demo/ (demo.js), a page of its own that never loads Firebase;
+     "View screenshots" shows the demo in a full-screen gallery; "See the code on GitHub" opens the public repo.
+   Apps: the same, with native/shell.js in front: SHELL below. What differs between the phones is listed in app.html ("iOS and Android").
    Tests: tests/web.test.js on .audit/index-web.html and .audit/site/ (.audit/fb-mock.js stands in for Firebase). */
 (() => {
   "use strict";
   const q = new URLSearchParams(location.search), host = location.hostname;
   const hosted = /*HOSTED*/false;
   if (window.claude || !(hosted || q.has("web"))) return;
-  const CFG = /*FIREBASE_CONFIG*/null, SDK = "/*FIREBASE_SDK*/", SHELL = window.YumTumShell || null; // SDK: where Firebase's files are (the apps carry their own)
+  const CFG = /*FIREBASE_CONFIG*/null, SDK = "/*FIREBASE_SDK*/", SHELL = window.YumTumShell || null; // SDK: where Firebase's files are. Apps: inside the app; SHELL is native/shell.js
   let entered = false; // in the ledger or the demo: the gate is done
   const REMEMBER = "yumtum-member", ls = window.localStorage; // the real storage (the demo swaps it later)
   const remembered = (() => { try { return ls.getItem(REMEMBER) === "1"; } catch (e) { return false; } })();
@@ -77,7 +77,7 @@
   const show = (state, info) => {
     if (entered) return;
     const head = `${LOGO}<h1 id="gate-t">Yum<span>Tum</span></h1>`;
-    // V14: on every card a visitor can see the app without signing in: the screenshots, or the demo at /demo/
+    // On every card a visitor can see the app without signing in: the screenshots, or the demo at /demo/
     // (the main button, unless the card is about trying again), and signing in, for the two owners only, is quiet and last
     const tryBtn = (main) => `<a class="btn${main ? " primary" : ""}" href="${SHELL ? "demo/index.html" : "demo/"}" data-g="try">Try the demo</a>`, tryA = tryBtn(false), shotsB = `<button type="button" class="btn" data-g="shots">View screenshots</button>`;
     const codeA = `<a class="btn" href="https://${REPO}" target="_blank" rel="noopener" data-g="code">See the code on GitHub</a>`;
@@ -88,15 +88,17 @@
       private: `<p>This YumTum is private.<br><span class="gwho">${esc(info)}</span> is not an authorised account.</p><div class="gbtns">${tryBtn(true)}${shotsB}${codeA}<button type="button" class="btn" data-g="signout">Sign out</button></div>`,
       offline: `<p>Can't connect right now.<br>Check your connection and try again.</p><div class="gbtns"><button type="button" class="btn primary" data-g="retry">Try again</button>${tryA}</div>`,
       failed: `<p>Can't connect right now.<br>Check your connection and try again.</p><div class="gbtns"><button type="button" class="btn primary" data-g="signin">Try again</button>${tryA}</div>`,
-      noaccount: `<p>There's no Google account on this phone yet.<br>Add one in the phone's settings, then try again.</p><div class="gbtns"><button type="button" class="btn primary" data-g="signin">Try again</button>${tryA}</div>`, // Apps
-      unfinished: `<p>Sign-in didn't finish.<br>Please try again.</p><div class="gbtns"><button type="button" class="btn primary" data-g="signin">Try again</button>${tryA}</div>`, // Apps: not the connection, as far as the phone says
+      // Apps
+      noaccount: `<p>There's no Google account on this phone yet.<br>Add one in the phone's settings, then try again.</p><div class="gbtns"><button type="button" class="btn primary" data-g="signin">Try again</button>${tryA}</div>`,
+      // Apps: not the connection, as far as the phone says
+      unfinished: `<p>Sign-in didn't finish.<br>Please try again.</p><div class="gbtns"><button type="button" class="btn primary" data-g="signin">Try again</button>${tryA}</div>`,
       unready: `<p>Sign-in isn't set up in this app yet.</p><div class="gbtns">${tryBtn(true)}${shotsB}</div>`, // Apps: until they're registered with Google
     }[state];
     if (/failed|unfinished|unready/.test(state) && info) console.info("[yumtum] sign-in didn't finish: " + info);
     const foot = state === "checking" ? "" : `<footer class="gfoot"><hr><p class="c">© 2026 Huaying</p><p>YumTum is licensed under the PolyForm Noncommercial License 1.0.0. You may use, change and share it for noncommercial purposes. Any other use needs the owner's permission.</p></footer>`;
     gate.innerHTML = `<div class="gcard">${head}${body}</div>${foot}`;
     gate.hidden = false; lock(true);
-    // the focus goes to the main button; on a touch screen to the card itself, or the button wears a ring meant for keyboards (V14.6)
+    // the focus goes to the main button; on a touch screen to the card itself, or the button wears a ring meant for keyboards
     const first = matchMedia("(pointer: coarse)").matches ? gate : gate.querySelector(".gbtns .btn"); if (first) first.focus({ preventScroll: true });
   };
   const hide = () => { gate.hidden = true; gate.innerHTML = ""; lock(false); };
@@ -147,7 +149,7 @@
     };
   }
 
-  /* ---------- "View screenshots" (V14): the demo with sample data, full screen, one at a time ---------- */
+  /* ---------- "View screenshots": the demo with sample data, full screen, one at a time ---------- */
   // Swipe, Back and Next, or the arrow keys; Close or Escape. The page never scrolls sideways.
   const SHOTS = [
     { src: "shots/1-log.jpg", cap: "Log: every expense, day by day", alt: "YumTum Log screen with sample data" },
@@ -182,8 +184,9 @@
       fig.addEventListener("pointercancel", () => { swipeX = null; });
     }
     shotAt = 0; paintShot(); shotsEl.hidden = false; gate.inert = true;
-    // Android website: Back closes the screenshots (V14.5). iOS: off, as in app.html
-    if (!SHELL && window.CloseWatcher && !shotsW && /Android|Chrome\//.test(navigator.userAgent)) { shotsW = new CloseWatcher(); shotsW.onclose = () => { shotsW = null; closeShots(); const again = new CloseWatcher(); setTimeout(() => again.destroy(), 400); }; } // again: catches a second quick swipe
+    // Android website: Back closes the screenshots. iOS: off, as in app.html
+    // again: catches a second quick swipe
+    if (!SHELL && window.CloseWatcher && !shotsW && /Android|Chrome\//.test(navigator.userAgent)) { shotsW = new CloseWatcher(); shotsW.onclose = () => { shotsW = null; closeShots(); const again = new CloseWatcher(); setTimeout(() => again.destroy(), 400); }; }
     shotsEl.querySelector('[data-s="close"]').focus({ preventScroll: true });
   }
   function stepShot(d) { const n = shotAt + d; if (n >= SHOTS.length || n < 0) return; shotAt = n; paintShot(); }

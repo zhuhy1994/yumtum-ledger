@@ -25,7 +25,7 @@ final class E_VisitorTests: YumTumTest {
         XCTAssertTrue(app.buttons["Sign in with Google"].firstMatch.waitForExistence(timeout: 10), "No way back to sign in")
     }
 
-    /// E3. The demo opens inside the app, clear of the clock, keeps what was added after the app is closed, and closes again. There's no Back button on an iPhone.
+    /// E3. The demo opens inside the app, clear of the clock, keeps what was added after the app is closed, and closes again. iOS has no Back button.
     func testE3_demoKeepsItsOwnData() {
         open(.visitor)
         func openDemo() {
@@ -48,7 +48,7 @@ final class E_VisitorTests: YumTumTest {
         XCTAssertEqual(rows("Demo Dosa").count, 0, "A demo entry is in the real ledger")
     }
 
-    /// E4. “Start over” asks with an iPhone alert. In an app a page's own questions only appear if the shell shows them; without that the button does nothing, or wipes at once.
+    /// E4. “Start over” asks with an iOS alert. In an app a page's own questions only appear if the shell shows them; without that the button does nothing, or wipes at once.
     func testE4_startOverAsks() {
         open(.visitor)
         app.links["Try the demo"].firstMatch.tap()

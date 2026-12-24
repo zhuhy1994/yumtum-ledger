@@ -10,7 +10,7 @@ Some versions have longer notes in [`docs/archive/`](docs/archive/).
 ## Next: V15.1, opening offline (planned)
 
 Opening the ledger with no connection, on the website and in the apps. Today a phone needs a connection to open YumTum; changes made after that wait
-on the phone until they can be saved.
+on the phone until they can be saved. Also planned: "Added" only when the change is safe on the phone, and Save staying in view on iOS when the phone is turned while typing.
 
 ## V15 (24 Dec 2026): iOS and Android apps, from the same code
 

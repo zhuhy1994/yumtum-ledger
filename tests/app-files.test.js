@@ -1,4 +1,4 @@
-// V15 (written before the code; the tech-lead reviewer, 24 Dec): changes waiting to save are never written over because they couldn't be read. The old
+// Changes waiting to save are never written over because they couldn't be read. The old
 // file is set aside as it is, the person is told, and its changes come back as soon as it can be read. Also: a write that fails or never answers.
 // Runs on the Mac, on .audit/index-app.html: the app's page with a pretend phone (.audit/fake-native.js). Each start of the app is a frame.
 (async () => {

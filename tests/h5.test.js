@@ -1,4 +1,4 @@
-// V13.6 H5: closing a new Add sheet with nothing typed (no amount, name or remarks) never asks to discard, even after
+// Closing a new Add sheet with nothing typed (no amount, name or remarks) never asks to discard, even after
 // tapping Credit card or a type; once anything is typed it asks, as before; editing an entry asks as before.
 (async () => {
   const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)], wait = (ms) => new Promise((r) => setTimeout(r, ms));

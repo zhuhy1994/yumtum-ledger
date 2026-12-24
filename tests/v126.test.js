@@ -1,4 +1,4 @@
-// V12.6 (written before the code): pre-launch fixes from the RC test (docs/archive/v12.5-prelaunch.md) and two Settings pages,
+// Pre-launch fixes from the RC test (docs/archive/v12.5-prelaunch.md) and two Settings pages,
 // Backup and restore (one copy a day of everything, as it was at the end of the day before) and Report bugs and ideas
 // (notes saved to the ledger's db, read by Claude each session). Fixture: made-up data as of 12 Nov, opened on Fri 13 Nov.
 (async () => {

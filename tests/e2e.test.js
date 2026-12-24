@@ -130,7 +130,7 @@
   const c = centre(save), n0 = nov();
   await __touch([c], 0); await wait(50); await __touch([c], 0); await wait(420); await settle();
   t("G1", "double-tapping Save: one entry, and no new sheet opens underneath", nov() === n0 + 1 && !$("#sheet"), [n0, nov(), !!$("#sheet")]);
-  // V14.5: the same on a slow phone, busy for 0.4 s after the first tap: the second was still made right after the first
+  // The same on a slow phone, busy for 0.4 s after the first tap: the second was still made right after the first
   $("#fab").click(); await wait(400); setVal("#f-amt", "1.55"); $('[data-f-type="lunch"]').click(); await wait(650);
   const saveB = $('#sheet button[type="submit"]'); saveB.scrollIntoView({ block: "center" }); await wait(350);
   const cB = centre(saveB), nB = nov(), busy = () => setTimeout(() => { const end = performance.now() + 400; while (performance.now() < end) { /* busy */ } }, 0);
@@ -138,7 +138,7 @@
   await __double(cB[0], cB[1], 90); await wait(900); await settle();
   t("G1b", "double-tapping Save on a slow phone: one entry, and nothing opens underneath", nov() === nB + 1 && !$("#sheet"), [nB, nov(), !!$("#sheet")]);
   if ($("#sheet")) { $('#sheetroot [aria-label="Close"]').click(); await wait(500); }
-  // V14.6 (written before the fix; found by the independent iPhone tests): an impatient second tap, 0.45 s after the first. Save sits
+  // An impatient second tap, 0.45 s after the first. Save sits
   // right over the +, so the tap opened an empty form, and the saved expense looked lost
   $("#fab").click(); await wait(400); setVal("#f-amt", "1.57"); $('[data-f-type="lunch"]').click(); await wait(650);
   const plus = $("#fab").getBoundingClientRect(), nC = nov(), at = [plus.left + plus.width / 2, plus.top + plus.height / 2], under = document.elementFromPoint(at[0], at[1]);
@@ -234,7 +234,7 @@
   await goMonth("December 2026"); await wait(40);
   $("#prev").click(); await wait(40);
   $('[data-cat="all"]').click(); await wait(40);
-  // ---- V10: Summary, on October vs September
+  // ---- Summary, on October vs September
   await goMonth("October 2026"); $("[data-week='']").click(); await wait(40);
   $('[data-tab="summary"]').click(); await wait(200);
   const tab = (re) => $$('[data-act="sumtab"]').find((b) => re.test(b.textContent));
@@ -301,7 +301,7 @@
   t("V10u", "Month by month: used, spent of budget, left, days not in a week; no black mark", /48% used/.test(mb.textContent) && /\$760\.68 of \$1,600/.test(mb.textContent) && /\$839\.32 left/.test(mb.textContent) && /8\s*days not in a week/.test(mb.textContent) && !/days? not counted/.test(mb.textContent) && !mb.querySelector(".track b") && !/black mark/.test($("#main").textContent), mb.textContent);
   $('[data-tab="log"]').click(); await wait(80);
 
-  // ---- V10: one page size for the sheets, Save in the same place
+  // ---- One page size for the sheets, Save in the same place
   $("#fab").click(); await wait(350);
   $('[data-f-cat="grocery"]').click(); await wait(80);
   const sh1 = $("#sheet"), save1 = sh1.querySelector('button[type="submit"]').getBoundingClientRect().bottom;
@@ -324,7 +324,7 @@
     { const cf = $('.confirm [data-c="1"]'); if (cf) cf.click(); } await wait(350);
     t("F6", "…and Discard closes it", !$("#sheet"));
   }
-  // ---- V11: Settings asks before saving, pages, budget choices, keep apart, styles, blocked dates
+  // ---- Settings asks before saving, pages, budget choices, keep apart, styles, blocked dates
   { const setDoc = () => F.docs["config/settings"], cfm = async (n = 1) => { await wait(60); const c = $(`.confirm [data-c="${n}"]`); if (c) c.click(); await wait(120); };
     const edit = async (sel, v) => { const el = typeof sel === "string" ? $(sel) : sel; el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); await wait(60); };
     const toastText = () => ($(".toast") || {}).textContent || "", undo = async () => { const u = $(".toast [data-act='undo']"); if (u) u.click(); await wait(150); };
@@ -424,7 +424,7 @@
     await close();
     F.push("months/2026-11", { ...F.docs["months/2026-11"], entries: ents("2026-11").filter((e) => e.id !== "edge-1") }); await wait(200);
     await goSet(""); { const ub3 = $('[data-unblock="2026-11-20"]'); ub3.click(); ub3.click(); await wait(500); }
-    // V11.1: Meal asks first (it decides places vs styles); styles open from a button inside each name box
+    // Meal asks first (it decides places vs styles); styles open from a button inside each name box
     await goSet("");
     const kindOf = (id) => (setDoc().fnbTypes.find((x) => x.id === id) || {}).kind;
     const meal = (id) => $(`#ft-meal-${id}`), tick = (el) => { el.checked = !el.checked; el.dispatchEvent(new Event("input", { bubbles: true })); };

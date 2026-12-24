@@ -1,4 +1,4 @@
-// The Android app's own files, on a real Android (V15), with the independent set's tools: node native/device-tests/files.mjs [unread] [kill 20]
+// Android app: its own files, on a real Android, with the independent set's tools: node native/device-tests/files.mjs [unread] [kill 20]
 // Needs the tests' app installed on a running emulator (QA_SERIAL, default emulator-5584). Made-up data only.
 //   unread   the waiting list can't be read (its permissions are taken away): it's set aside untouched, the person is told, and it comes back
 //   kill N   an expense saved offline, and the app killed as soon as it says Added: is it there next time?

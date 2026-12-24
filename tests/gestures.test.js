@@ -1,4 +1,4 @@
-// V14.5 (written before the fix): Android's two ways round, swiping and the three buttons. Only on the Android phone:
+// Android's two ways round, swiping and the three buttons. Only on the Android phone:
 //   node .audit/run.mjs --android gestures                 swiping (Back from either side, Home from the bar at the foot)
 //   node .audit/run.mjs --android --nav buttons gestures   three buttons at the foot
 // Google's rule: nothing to drag inside the Back zones (30 px a side), nothing to tap under the bar at the foot.
@@ -22,7 +22,7 @@
   await until(() => $$(".entry").length > 5, 8000); await tap('[data-tab="log"]');
 
   // ---- 1. the foot of the screen
-  // in the app (V15) it reaches under the three buttons too, unless the phone's web view is older than 140
+  // in the app it reaches under the three buttons too, unless the phone's web view is older than 140
   const under = window.YumTumShell ? +(/Chrome\/(\d+)/.exec(navigator.userAgent) || [])[1] >= 140 : swiping && hears;
   t("F0", under ? "the page reaches under the bar at the foot" : "the page stops above the foot of the phone", under ? bar() >= 16 : bar() === 0, bar()); // under the bar since Chrome 135
   t("F1", "the dock and + sit clear of the bar, and not needlessly high", [dock(), $("#fab"), $("#searchbtn")].every((e) => foot(e) >= Math.max(bar(), 8) && foot(e) <= Math.max(bar(), 10) + 14), [bar(), foot(dock()), foot($("#fab"))]);

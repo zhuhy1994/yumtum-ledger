@@ -1,6 +1,6 @@
-// V15 (written before the fix): what only the iOS and Android apps can get wrong: files that come from inside the app, the space
+// What only the iOS and Android apps can get wrong: files that come from inside the app, the space
 // under the clock, Back, and sign-in without Google's web page. Runs in the apps themselves, on the tests' stand-in:
-//   node .audit/run.mjs --app shell   (Android)      node .audit/run.mjs --app-ios shell   (iPhone)
+//   node .audit/run.mjs --app shell   (Android)      node .audit/run.mjs --app-ios shell   (iOS)
 (async () => {
   const $ = (s) => document.querySelector(s), wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const R = [], t = (id, name, pass, info) => R.push({ id, name, pass: !!pass, info: pass ? undefined : info });
@@ -33,7 +33,7 @@
   $("#fab").click(); await until(() => $("#sheet")); await wait(400);
   const sr = $("#sheet").getBoundingClientRect();
   t("C3", "the Add sheet stays below the clock and reaches the foot", sr.top >= clock && Math.abs(sr.bottom - bottom()) < 2, { clock, top: sr.top, bottom: sr.bottom, screen: bottom() });
-  if (phone) { // the real keyboard (on the iPhone app it's checked by eye: its tests have no real touches)
+  if (phone) { // the real keyboard (iOS app: checked by eye, its tests have no real touches)
     const f = $("#sheet input[inputmode], #sheet input[type=number], #sheet input"), r = f.getBoundingClientRect(); await window.__touch([[r.left + r.width / 2, r.top + r.height / 2]]);
     const up = await until(async () => await phone("keyboard"), 4000); await wait(900);
     const s2 = $("#sheet").getBoundingClientRect(), f2 = f.getBoundingClientRect(), vv = visualViewport, foot = vv.offsetTop + vv.height;
@@ -52,7 +52,7 @@
     t("D3", "opening it again shows the same screen: it wasn't closed", (await phone("front")) === "io.github.zhuhy1994.yumtum" && $('[data-tab="settings"]').matches('[aria-current="page"],[aria-selected="true"],.on') && !!document.querySelector("#main"), [await phone("front"), $('[data-tab="settings"]').outerHTML.slice(0, 120)]);
   } else { const x = $("#sheet [data-act='close'], #sheet .x, #sheet .close"); if (x) x.click(); await until(() => !$("#sheet"), 1500); }
 
-  // V15 (written before the code): waiting changes and a half-typed expense are in the app's own files, not in the page's storage, which reaches
+  // Waiting changes and a half-typed expense are in the app's own files, not in the page's storage, which reaches
   // the phone late and can be cleared. The answer comes when it's written: what's on the phone then is read back from the phone itself
   const files = async () => (await window.Capacitor.registerPlugin("Keep").all()).values;
   await S.keep.set("test-note", "é “kept”"); const f1 = await files(); await S.keep.remove("test-note"); const f2 = await files();

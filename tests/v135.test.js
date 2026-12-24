@@ -1,4 +1,4 @@
-// V13.5 (written before the code): every active category is a bubble in Add/Edit (Other too), the category row never
+// Every active category is a bubble in Add/Edit (Other too), the category row never
 // drops its shape marks to fit, vouchers say what was logged, a week with a gap reads as one range, chip rows squeeze
 // a few points before wrapping (system-wide), and editing a blocked total can't move it into another range.
 // Fixture: made-up data as of 12 Nov (fake db), opened on 28 Nov.

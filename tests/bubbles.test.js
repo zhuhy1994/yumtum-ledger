@@ -1,4 +1,4 @@
-// V14.5 (written before the fix): the Add sheet's bubbles line up on every phone as they do on the owner's (iPhone, 440 wide):
+// The Add sheet's bubbles line up on every phone as they do on the owner's (iOS, 440 wide):
 // the four meals share a row, and so do Drinks, Bakery, Desserts and Bites. From 360 wide up, in the phone's own font.
 (async () => {
   const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)], wait = (ms) => new Promise((r) => setTimeout(r, ms));

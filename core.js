@@ -1,4 +1,6 @@
-// Pure ledger logic shared by the page and the test suite. No DOM, no storage, no globals read.
+// The ledger's rules, with nothing of the page in them: merging changes, weeks, matching places, backups.
+// Why apart: the same code runs in the page and in the tests, so what decides about the data can be checked without a browser
+// (tests/core.test.js, before every build). No DOM, no storage, no globals read.
 //
 // F&B entry fields: t (type id), pl (place or brand, optional), sub (drink style: "coffee" | "tea", drinks only).
 // Groups are derived, never stored:
@@ -447,9 +449,9 @@
   // two maps, so each group and each member merges on its own (two phones editing different groups never undo each other):
   //   rvGroups:  { [id]: { name, at } }
   //   rvMembers: { ["m:" + rvKey(name) + "|" + fnbGroup]: { g: groupId, name, k: fnbGroup, at } }
-  // A member is one name as one F&B group (V12.5): Kopi & Crumbs as Other drinks and as Coffee are two members, so each
+  // A member is one name as one F&B group: Kopi & Crumbs as Other drinks and as Coffee are two members, so each
   // can go to a different group. It is keyed by its matching key, so it sits in one group at most by construction.
-  // A key with no "|group" (saved by V12) stands for the name as every group; a member with its group wins over it.
+  // A key with no "|group" (saved by an older version) stands for the name as every group; a member with its group wins over it.
   // Whatever is stored (any phone, any version, a hand edit) is cleaned on read: bad shapes dropped, sizes bounded,
   // members of a missing group ignored. Nothing here writes.
   const RV = { groups: 30, members: 60, name: 30, member: 60 };
@@ -458,7 +460,7 @@
   const rvName = (s, max) => (typeof s === "string" ? s.replace(/[\u0000-\u001f\u007f]/g, "").replace(/\s+/g, " ").trim().slice(0, max) : "");
   const isMap = (o) => !!o && typeof o === "object" && !Array.isArray(o);
   const byAt = (a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : a.k < b.k ? -1 : a.k > b.k ? 1 : 0);
-  // "kopi and tarts|f:drinks" -> name key and F&B group (null: every group, a V12 key)
+  // "kopi and tarts|f:drinks" -> name key and F&B group (null: every group, an older key)
   const RV_FK = /^f:[a-z0-9_-]{1,24}$/;
   function rvSplit(raw) {
     const i = raw.lastIndexOf("|"), fk = i > 0 ? raw.slice(i + 1) : "";
@@ -567,7 +569,7 @@
       if (k >= R.rhythmNow && k0 / prev.length <= R.rhythmBefore) out.push({ kind: "rhythm", who: null, wd, k, n: last.length, k0, n0: prev.length, since: last[0] });
     }
     // one reading per place or item (the most telling), shifts first, then who and what, then the general picture
-    // noted (V13.2): a note (remarks) written 3+ times on 2+ days. Spellings and capitals fold (normText), and a short note
+    // noted: a note (remarks) written 3+ times on 2+ days. Spellings and capitals fold (normText), and a short note
     // also counts inside a longer one ("Pasir Ris" in "Pasir Ris sport hall"); type and group names aren't notes
     {
       const gen = new Set(generic.map((g) => words(g))), notes = list.filter((e) => e.d <= today && typeof e.rm === "string")
@@ -646,7 +648,7 @@
     if (keptDeleted.length) out.deleted = keptDeleted; else delete out.deleted;
     return out;
   }
-  // V13.5: a week's days as one range with the month once ("Mon 23 – Mon 30 Nov"); days missing in between go in brackets,
+  // A week's days as one range with the month once ("Mon 23 – Mon 30 Nov"); days missing in between go in brackets,
   // in runs ("2–4"), as blocked or "not in this week" (isBlk: is that day blocked)
   function weekRangeLabel(days, isBlk = () => false) {
     const DW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], MO = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -667,24 +669,25 @@
     if (other.length) parts.push(`${runs(other)} not in this week`);
     return `${lab} (${parts.join("; ")})`;
   }
-  // V12.6: edits in ops that land on an entry the other phone deleted (the edit wins and is kept; the page says so).
+  // Edits in ops that land on an entry the other phone deleted (the edit wins and is kept; the page says so).
   // skip: ids this phone is restoring on purpose (Undo, Recently deleted).
   function revivedIds(doc, ops, skip) {
     if (!doc) return [];
     const live = new Set((doc.entries || []).map((e) => e.id)), gone = new Set((doc.deleted || []).map((e) => e.id));
     return Object.keys((ops && ops.put) || {}).filter((id) => gone.has(id) && !live.has(id) && !(skip && skip.has(id)));
   }
-  // V12.6 backup: one copy a day of every document, as it was at the end of the day before ("day" = that day).
+  // Backup: one copy a day of every document, as it was at the end of the day before ("day" = that day).
   // Ids: "<day>~months~<ym>", "<day>~config~settings|weeks", "undo~..." (before a restore), and "meta".
   const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
   const prevDay = (day) => { const [y, m, d] = day.split("-").map(Number), t = new Date(Date.UTC(y, m - 1, d - 1)); return t.toISOString().slice(0, 10); };
-  const backupDue = (meta, today) => { const want = prevDay(today); return !meta || !ISO_DAY.test(meta.day || "") || meta.day < want || meta.day > today ? want : null; }; // after today: a wrong clock
+  // after today: a wrong clock
+  const backupDue = (meta, today) => { const want = prevDay(today); return !meta || !ISO_DAY.test(meta.day || "") || meta.day < want || meta.day > today ? want : null; };
   const backupId = (day, path) => day + "~" + path.replace("/", "~");
   function backupPath(id) {
     const m = /^(\d{4}-\d{2}-\d{2}|undo)~(months~\d{4}-\d{2}|config~settings|config~weeks)$/.exec(id || "");
     return m ? { day: m[1], path: m[2].replace("~", "/") } : null;
   }
-  // the older days' copies. Never an Undo (V14.2): the other phone may have restored in the meantime
+  // the older days' copies. Never an Undo: the other phone may have restored in the meantime
   const backupPrune = (ids, keepDay) => ids.filter((id) => ISO_DAY.test(id.split("~")[0]) && !id.startsWith(keepDay + "~"));
   // An entry found in two months (a move whose second write never landed) counts once: in the month its date says.
   function dedupeMonths(months) {
@@ -727,7 +730,7 @@
     for (const k in add.maps || {}) maps[k] = { ...(maps[k] || {}), ...add.maps[k] };
     return { set: { ...(into && into.set), ...add.set }, budgets: { ...(into && into.budgets), ...add.budgets }, maps };
   }
-  // What's waiting in one document's queue (V14.4). Every kind of change is in OPS or in maps, so none can be left out of the
+  // What's waiting in one document's queue. Every kind of change is in OPS or in maps, so none can be left out of the
   // count, or cleared before it's written.
   const OPS = ["put", "del", "set", "budgets"], keysIn = (o) => Object.keys(o || {});
   function opsCount(ops) {

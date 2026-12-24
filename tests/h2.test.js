@@ -1,4 +1,4 @@
-// V13.6 H2: "not counted" is only for spending in categories that don't count; days outside every week read
+// "not counted" is only for spending in categories that don't count; days outside every week read
 // "days not in a week" (the period box and Month by month). A Travel day inside a week isn't a day "not in a week".
 (async () => {
   const F = window.__fake, $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)], wait = (ms) => new Promise((r) => setTimeout(r, ms));
