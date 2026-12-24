@@ -58,14 +58,15 @@ Mac, which is never pushed.
 - **First time:** `npm ci`. `npm run build` and `npm test` (build, then every browser suite) are short names for the commands below.
 - **Build:** `node build.mjs`. It runs the core tests first and refuses to build if one fails or a test hook would ship.
   It writes `index.html`, `public/` (the site), and the test pages in `.audit/`.
-- **Browser tests:** `node .audit/run.mjs` runs every suite in headless Chrome (about 12 minutes; set `CHROME` if it's installed somewhere unusual); `node .audit/run.mjs h1 v137-390`
-  runs just those. Suites are listed in `SUITES` in `.audit/run.mjs`. Test pages use a fake db (`.audit/fake-db.js`) or a
+- **Browser tests:** run only what the change needs: `node .audit/run.mjs quick` (about a minute) while working, `--changed` before a commit, one or more areas
+  (`add saving`), and `--all` only for a release. `tests/README.md` says when each phone run is worth it; `.audit/groups.mjs` has the areas. Set `CHROME` if it's
+  installed somewhere unusual. Suites are listed in `SUITES` in `.audit/run.mjs`. Test pages use a fake db (`.audit/fake-db.js`) or a
   Firebase stand-in (`.audit/fb-mock.js`), never the live database.
 - **Android phone (V14.5):** `node .audit/run.mjs --android` runs the suites a real phone can answer differently, in Chrome on an Android emulator, with
   real taps, the real keyboard and the real Back; it covers swiping, the three buttons and a 360-wide phone. Add suite names to pick, `--window` to watch, or
   `--device android-14` for the older phone. `.audit/android.mjs` makes the phones from Android Studio's SDK, sets them up so nothing pops up over the page, and
   starts and stops them (one you opened yourself is used, and left open). No Google account goes on them.
-- **The apps (V15, on `feature/v15-apps`):** `native/`, with its own README. `node .audit/run.mjs --app` runs suites inside the Android app, `--app-ios` inside the iPhone one.
+- **The apps (V15, on `feature/v15-apps`):** `native/`, with its own README. `node .audit/run.mjs --app` runs suites inside the Android app, `--app-ios` inside the iOS one. `native/expert-tests/` holds two independent sets.
 - **CI:** `.github/workflows/build.yml` installs, runs the core tests and builds on every push. It deploys nothing and has no secrets.
 - **Rules and real-SDK tests (emulator):** set `JAVA_HOME` to the JDK 21 in `~/.local/jdk`, then
   `npx firebase emulators:exec --only firestore --project demo-yumtum "node tests/rules.test.mjs && node tests/web-emulator.test.mjs && node tests/restore-script.test.mjs"`
@@ -93,10 +94,11 @@ Mac, which is never pushed.
   22 Dec, before going public. The old history is only on the owner's Mac, and is never pushed.
 
 ## Conventions
-- One app for iPhone and Android. Where they differ, the comment starts with "iPhone:" or "Android:", and `ANDROID` in `app.html` (or `html.android` in the
-  CSS) switches it. Check both before changing a shared rule.
+- One page for the website and the apps, on iOS and Android. **The website is the default,** and the owner uses it every day: a change for the apps must not change it.
+  Every exception is marked where it's made: "iOS:", "Android:", "Apps:", "iOS app:" or "Android app:". The list of what differs, and the switches (`ANDROID`, `APP`,
+  `html.android`, `html.shell`), are under "iOS and Android" in `app.html`. Check both phones before changing a shared rule.
 - Comments say why, briefly, and name the version that added a behaviour ("V13.6: …"). Match the density of the code around a change.
-- Every change comes with a browser test: `tests/<name>.test.js`, registered in `SUITES` in `.audit/run.mjs`.
+- Every change comes with a browser test: `tests/<name>.test.js`, registered in `SUITES` in `.audit/run.mjs` and in one area in `.audit/groups.mjs`.
 - The app never scrolls sideways. Tap targets are at least 44 pt. Text is at least 13 pt.
 - Real spending data never goes into tests or seeds. Every seed is made up: `node .audit/make-seeds.mjs` writes
   `.audit/db-seed.json` and `.audit/seed-*.json` from a fixed random seed (people Alex and Sam, invented places and

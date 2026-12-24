@@ -16,9 +16,9 @@ const top = `<!doctype html>\n<script>\n${readFileSync(join(here, "node_modules/
 
 // The tests' app starts signed in to the stand-in, on made-up spending; a test can open it with its own address instead
 const START = "web=1&now=2026-11-13&fbuser=alex&signedin=1";
-// (the iPhone runner leaves run.json and run.js beside the page: which suite to open, and the suite. The result goes to the console)
+// (the iOS runner leaves run.json and run.js beside the page: which suite to open, and the suite. The result goes to the console)
 const goTest = `<script>if (!location.search) fetch("run.json").then((r) => r.json()).catch(() => ({})).then(async (r) => { if (r.q) localStorage.clear();
-  // iPhone: a page that moves on at once is never told how much space the clock takes (a WebKit bug), so wait for it. The real app doesn't do this
+  // iOS app: a page that moves on at once is never told how much space the clock takes (a WebKit bug), so wait for it. The real app doesn't do this
   const p = document.createElement("div"); p.style.cssText = "position:fixed;height:env(safe-area-inset-top,0px)"; document.body.appendChild(p); for (let i = 0; i < 40 && !p.offsetHeight; i++) await new Promise((ok) => setTimeout(ok, 50));
   location.replace((r.page || "index.html") + "?" + (r.q || "${START}")); });
 window.__fbSeed = ${from(".audit/seed-rc.json").replace(/</g, "\\u003c")};</script>\n`;
@@ -33,7 +33,7 @@ const runTest = test ? `<script>if (/[?&]autorun/.test(location.search)) (() => 
 // a suite that starts signed out gets a token as if the phone's Google sign-in had given one, and the stand-in takes it
 const token = `<script>if (window.YumTumShell && /fbuser=/.test(location.search) && !/signedin=/.test(location.search)) YumTumShell.googleToken = async () => "test-token";</script>\n`;
 writeFileSync(www("index.html"), top + (test ? goTest + token : "") + page + runTest);
-writeFileSync(www("demo/index.html"), top + from("public/demo/index.html").replace(/^<!doctype html>\n/, "") + runTest);
+writeFileSync(www("demo/index.html"), top + swap(from("public/demo/index.html"), '"Saved in this browser"', '"Saved in this app"', "the demo's Synced line").replace(/^<!doctype html>\n/, "") + runTest);
 // Google's three files, inside the app, so it opens without a connection
 for (const m of ["app", "auth", "firestore"]) writeFileSync(www("firebase", `firebase-${m}.js`), from(`node_modules/firebase/firebase-${m}.js`).replaceAll(`${cdn}/`, "./").replace(/\/\/# sourceMappingURL.*/, ""));
 cpSync(join(root, "public/shots"), www("shots"), { recursive: true });

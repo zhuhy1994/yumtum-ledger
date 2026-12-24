@@ -1,7 +1,11 @@
 #!/usr/bin/env node
-// One command for every browser suite, in headless Chrome (no dependencies: Node 22+ and Google Chrome).
-//   node .audit/run.mjs              every suite, each on a fresh page with its own clock, data and screen
-//   node .audit/run.mjs ui99 ui9     just these
+// One command for the browser suites, in headless Chrome (no dependencies: Node 22+ and Google Chrome). Each suite gets a fresh page
+// with its own clock, data and screen. Which to run for which change: .audit/groups.mjs
+//   node .audit/run.mjs quick              after any change, about a minute
+//   node .audit/run.mjs --changed          what your changes need (against main, or --changed <branch>), and which phone runs to add
+//   node .audit/run.mjs add saving ui99    areas and suites, in any mix
+//   node .audit/run.mjs --all              everything, before a release (as does no name at all)
+//   On the Mac, more than a few suites are shared between 4 Chromes; --one keeps them in one
 //   node .audit/run.mjs --script path/to/scenario.js [--query "seed=seed-live.json&now=2026-11-01"] [--w 390 --h 844] [--dark] [--touch]
 // A script is evaluated in the page and may be an async IIFE returning JSON text or any value. window.__touch(...) and
 // window.__scroll(...) send real input through Chrome (see below). Uncaught page errors and console errors are always reported.
@@ -14,6 +18,7 @@ import { mkdtempSync, readFileSync, rmSync, existsSync, statSync, writeFileSync 
 import { tmpdir } from "node:os";
 import { join, dirname, extname, resolve, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
+import { AREAS, expand, changed } from "./groups.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 // Chrome: CHROME=/path/to/chrome if it's set, else the usual places on a Mac, Windows or Linux
@@ -94,11 +99,15 @@ const SUITES = {
   "bubbles-360": { file: "tests/bubbles.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", w: 360, h: 834, touch: true },
   "shell": { file: "tests/shell.test.js", page: "index-web.html", query: "web=1&now=2026-11-13&fbuser=alex&signedin=1", app: true }, // V15: only inside the apps
   "gestures": { file: "tests/gestures.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", phone: true }, // the Android phone only
+  "draft-402": { file: "tests/draft.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", w: 402, h: 874, touch: true }, // V15
+  "late-keyboard-low": { file: "tests/late-keyboard.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1&low=1", w: 874, h: 330, touch: true, keys: true }, // V15: on its side in a browser with its own bars: 70 px left above the keys (measured in Chrome)
+  "late-keyboard-side": { file: "tests/late-keyboard.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", w: 874, h: 402, touch: true, keys: true }, // V15: the phone on its side
   "late-keyboard": { file: "tests/late-keyboard.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", w: 440, h: 796, touch: true, keys: true },
   "android": { file: "tests/android.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", phone: true },
   "gestures-buttons": { file: "tests/gestures.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", phone: true, nav: "buttons" },
   "keyboard": { file: "tests/keyboard.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", phone: true }, // the Android phone only
   "keyboard-360": { file: "tests/keyboard.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", phone: true, width: 360 }, // a narrow phone
+  "keyboard-slow": { file: "tests/keyboard.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", phone: true, slow: 4 }, // V15: a mid-range phone's speed
   "keyboard-buttons": { file: "tests/keyboard.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", phone: true, nav: "buttons" },
   "bubbles-phone-360": { file: "tests/bubbles.test.js", page: "index-web.html", query: "web=1&seed=seed-rc.json&now=2026-11-13&fbuser=alex&signedin=1", phone: true, width: 360 },
   "web-private": { file: "tests/web.test.js", page: "site/index.html", query: "web=1&seed=../seed-rc.json&now=2026-11-13&fbuser=stranger", w: 402, h: 874, touch: true },
@@ -140,7 +149,7 @@ async function startChrome() {
 }
 // V15: the same suites inside YumTum's own app: its page, or its demo. (Suites on the first test page, index-db.html, stay in the browser.)
 const inApp = process.argv.includes("--app"), appPage = (pg) => ({ "index-web.html": "index.html", "site/index.html": "index.html", "index-demo.html": "demo/index.html" })[pg];
-const APK = join(ROOT, "native/android/app/build/outputs/apk/debug/app-debug.apk"), ON_APP = ["shell", "back", "back-welcome", "gestures", "gestures-buttons", "keyboard", "keyboard-buttons", "bubbles-411", "web-visitor-390", "web-member", "demo-390"];
+const APK = join(ROOT, "native/android/app/build/outputs/apk/debug/app-debug.apk"), ON_APP = ["shell", "back", "back-welcome", "gestures", "gestures-buttons", "keyboard", "keyboard-slow", "keyboard-buttons", "android", "bubbles-411", "web-visitor-390", "web-member", "demo-390"];
 async function openPage(cport, phone) {
   // Chrome on Android opens no tabs from here: every suite uses the tab it has
   const t = phone ? (await (await fetch(`http://127.0.0.1:${cport}/json/list`)).json()).find((x) => x.type === "page" && (inApp || /^(about:blank|http:\/\/127\.0\.0\.1:)/.test(x.url))) : await (await fetch(`http://127.0.0.1:${cport}/json/new?about:blank`, { method: "PUT" })).json();
@@ -211,13 +220,14 @@ async function wirePhone({ send, handlers }, phone) {
   await send("Page.addScriptToEvaluateOnNewDocument", { source: `(() => { let n = 0; const w = new Map(); window.__phoneDone = (i, v) => { const r = w.get(i); w.delete(i); if (r) r(v); };
     window.__phone = (what, name) => new Promise((r) => { const id = ++n; w.set(id, r); window.__phoneReq(JSON.stringify({ id, what, name })); }); })();` });
 }
-async function runOne(cport, sport, { file, query = "", w, h, dark, touch, script, page: pg = "index-db.html" }, phone) {
+async function runOne(cport, sport, { file, query = "", w, h, dark, touch, script, slow: times = 1, page: pg = "index-db.html" }, phone) {
   const page = await openPage(cport, phone), { send, errs, handlers } = page;
   if (phone) { await phone.frontChrome(); await send("Page.bringToFront"); await wirePhone(page, phone); } // V14.5: a real phone screen: its own size, its own touch
   else await send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: !!touch });
   await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: dark ? "dark" : "light" }] });
   if (touch && !phone) await send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 2 });
   await wireInput(page);
+  await send("Emulation.setCPUThrottlingRate", { rate: times });
   // V14.5: each suite starts with this browser's storage empty, so suites can run in any order, or split between runs
   await send("Storage.clearDataForOrigin", { origin: inApp ? "https://localhost" : `http://127.0.0.1:${sport}`, storageTypes: "local_storage,indexeddb" });
   const loaded = new Promise((r) => { handlers.load = r; });
@@ -249,12 +259,50 @@ const summarize = (name, kind, r) => {
 
 // What --android runs when no suite is named: the ones a real phone can answer differently from Chrome on a computer
 // (the Back suites need Chrome 126, so the Android 14 phone, with the Chrome it came with, leaves them out)
-const ON_PHONE = ["back", "back-welcome", "android", "gestures", "gestures-buttons", "keyboard", "keyboard-360", "keyboard-buttons", "bubbles-411", "bubbles-phone-360", "web-visitor-390", "web-member", "h1", "e2e", "waiting-402", "demo-390"];
-const args = process.argv.slice(2), opt = (k) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : undefined; };
+const ON_PHONE = ["back", "back-welcome", "android", "gestures", "gestures-buttons", "keyboard", "keyboard-360", "keyboard-slow", "keyboard-buttons", "bubbles-411", "bubbles-phone-360", "web-visitor-390", "web-member", "h1", "e2e", "waiting-402", "demo-390"];
+let args = process.argv.slice(2); const opt = (k) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : undefined; };
+// The names given, with groups opened up: `picked` (empty: everything that can run there). A group leaves out what can't run on
+// the phone or in the app asked for; a suite named by itself is always tried.
+const VALUED = ["--device", "--nav", "--width", "--script", "--query", "--w", "--h", "--page", "--changed"];
+const given = args.filter((a, i) => !a.startsWith("--") && !VALUED.includes(args[i - 1]));
+const stray = given.filter((n) => n !== "quick" && !AREAS[n] && !SUITES[n]); if (stray.length) { console.log(`No suite or group called ${stray.join(", ")}. Groups: quick, ${Object.keys(AREAS).join(", ")}`); process.exit(1); }
+{ // every suite has one home in groups.mjs, or --changed would miss it
+  const homes = Object.values(AREAS).flatMap((a) => a.suites), odd = [...Object.keys(SUITES).filter((n) => homes.filter((h) => h === n).length !== 1), ...homes.filter((n) => !SUITES[n])];
+  if (odd.length) { console.log("groups.mjs: these need exactly one area: " + [...new Set(odd)].join(", ")); process.exit(1); } }
+const canRun = (n) => { const s = SUITES[n]; return inApp || args.includes("--app-ios") ? !!appPage(s.page) && !(args.includes("--app-ios") && (s.phone || s.keys)) : args.includes("--webkit") ? !n.startsWith("sweep") && !s.phone && !s.keys && !s.app : args.includes("--android") ? !s.app && !/^(sweep|design|layout|regress)/.test(n) : !s.phone && !s.app; };
+// A phone has one size, its own: where a suite runs at several sizes on the Mac, once is enough there
+const onceOn = (list) => { if (!["--android", "--webkit", "--app", "--app-ios"].some((k) => args.includes(k))) return list; const had = new Set(); return list.filter((n) => { const s = SUITES[n], k = s.file + "|" + s.query + "|" + !!s.dark; if (given.includes(n) || s.phone) return true; if (had.has(k)) return false; had.add(k); return true; }); };
+let picked = onceOn(expand(given).filter((n) => given.includes(n) || canRun(n)));
+if (args.includes("--changed")) {
+  const v = opt("--changed"), c = changed(ROOT, (file) => Object.keys(SUITES).filter((n) => SUITES[n].file === file), v && !v.startsWith("--") ? v : "main");
+  c.why.forEach(([what, areas]) => console.log(`${what} → ${areas.join(", ")}`)); picked = onceOn(c.suites.filter(canRun));
+  if (!picked.length) { console.log("Only words changed: nothing to run."); process.exit(0); }
+  console.log(`${picked.length} suites here.${c.notes.length ? " Worth running too:\n  " + c.notes.join("\n  ") : ""}`);
+}
+if (opt("--plan") !== undefined || args.includes("--plan")) { console.log(picked.join(" ") || "everything"); process.exit(0); }
+const onMac = !["--webkit", "--android", "--app", "--app-ios", "--script"].some((k) => args.includes(k));
+// On the Mac, a longer list is shared between 4 runs of this same file, the slowest suites first (how long each took is kept beside it)
+if (onMac && !args.includes("--one")) {
+  const all = picked.length ? picked : Object.keys(SUITES).filter(canRun), TIMES = join(ROOT, ".audit/.times.json");
+  if (all.length > 5) {
+    let took = {}; try { took = JSON.parse(readFileSync(TIMES, "utf8")); } catch (e) { /* the first time */ }
+    const parts = Array.from({ length: 4 }, () => ({ n: [], t: 0 })), t0 = Date.now(), seen = {}, bad = [];
+    [...all].sort((a, b) => (took[b] || 10) - (took[a] || 10)).forEach((n) => { const p = parts.reduce((x, y) => (y.t < x.t ? y : x)); p.n.push(n); p.t += (took[n] || 10) + 1; });
+    await Promise.all(parts.filter((p) => p.n.length).map((p) => new Promise((ok) => {
+      const c = spawn(process.execPath, [fileURLToPath(import.meta.url), "--one", ...p.n], { cwd: ROOT }); let text = "", cur = null;
+      const line = (l) => { const m = /^(ok|FAIL)\s+(\S+) .*\((\d+)s\)/.exec(l); if (m) { cur = m[2]; seen[cur] = m[1]; took[cur] = +m[3]; if (m[1] === "FAIL") bad.push(cur); } if (l && (args.includes("--all") || !given.length || m)) console.log(l); else if (l) console.log(l); };
+      c.stdout.on("data", (d) => { text += d; const L = text.split("\n"); text = L.pop(); L.forEach(line); }); c.stderr.on("data", (d) => console.log(String(d).trim())); c.on("close", () => { if (text) line(text); ok(); });
+    })));
+    writeFileSync(TIMES, JSON.stringify(took));
+    const lost = all.filter((n) => !seen[n]); // a suite that said nothing isn't a pass
+    console.log(`${all.length - bad.length - lost.length} of ${all.length} suites pass, in ${Math.round((Date.now() - t0) / 1000)} s${bad.length ? `. Failed: ${bad.join(", ")}` : ""}${lost.length ? `. No result: ${lost.join(", ")}` : ""}`);
+    process.exit(bad.length || lost.length ? 1 : 0);
+  }
+}
 if (args.includes("--webkit")) {
   const { execFileSync } = await import("node:child_process");
   const { srv, port } = await startServer();
-  const names = args.filter((a) => !a.startsWith("--")), list = names.length ? names : Object.keys(SUITES).filter((n) => !n.startsWith("sweep") && !SUITES[n].phone && !SUITES[n].keys && !SUITES[n].app);
+  const list = picked.length ? picked : onceOn(Object.keys(SUITES).filter(canRun));
   let bad = 0;
   for (const n of list) {
     const s = SUITES[n]; if (!s) { console.log(`no suite ${n}`); bad = 1; continue; }
@@ -272,7 +320,7 @@ if (args.includes("--webkit")) {
 if (args.includes("--app-ios")) {
   const { execFileSync } = await import("node:child_process"), ID = "app.web.yumtumledger", sim = (...a) => execFileSync("xcrun", ["simctl", ...a], { encoding: "utf8" }).trim();
   sim("install", "booted", join(ROOT, "native/ios/DerivedData/Build/Products/Debug-iphonesimulator/App.app"));
-  const names = args.filter((a) => !a.startsWith("--")), www = join(sim("get_app_container", "booted", ID), "public"); let bad = 0;
+  const names = picked, www = join(sim("get_app_container", "booted", ID), "public"); let bad = 0;
   for (const n of names.length ? names : ON_APP.filter((x) => !SUITES[x].phone && !SUITES[x].keys)) {
     const s = SUITES[n]; if (!s || !appPage(s.page)) { console.log(`no suite ${n} for the app`); bad = 1; continue; }
     writeFileSync(join(www, "run.js"), readFileSync(join(ROOT, s.file))); writeFileSync(join(www, "run.json"), JSON.stringify({ page: appPage(s.page), q: (s.query ? s.query + "&" : "") + "autorun=1" }));
@@ -304,7 +352,7 @@ try {
     if (r.errs.length) console.log("PAGE ERRORS:\n" + [...new Set(r.errs)].join("\n"));
     code = r.crash ? 1 : 0;
   } else {
-    const names = args.filter((a, i) => !a.startsWith("--") && !["--device", "--nav", "--width"].includes(args[i - 1])); const list = names.length ? names : inApp ? ON_APP : onPhone ? ON_PHONE.filter((n) => parseInt(info.chrome) >= 126 || !SUITES[n].keys) : Object.keys(SUITES).filter((n) => !SUITES[n].phone && !SUITES[n].app);
+    const list = picked.length ? picked : inApp ? ON_APP : onPhone ? ON_PHONE.filter((n) => parseInt(info.chrome) >= 126 || !SUITES[n].keys) : Object.keys(SUITES).filter(canRun);
     for (const n of list) {
       const s = SUITES[n]; if (!s) { console.log(`no suite ${n}`); code = 1; continue; }
       if (onPhone && await phone.shape({ nav: s.nav || opt("--nav"), width: s.width || +(opt("--width") || 0) })) chrome.port = await openPhone();

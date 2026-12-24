@@ -7,12 +7,12 @@
 #   ./run.sh D_KeepingTests/testD2_offlineSaveSurvivesClosing
 #
 # SIM=<name or id of a simulator>     default: the one that's already on
-# APP_PROJECT=<path to App.xcodeproj> default: ../app/native/ios/App/App.xcodeproj
-# WORK=<folder for build and results> default: ../build
+# APP_PROJECT=<path to App.xcodeproj> default: ../../ios/App/App.xcodeproj
+# WORK=<folder for build and results> default: ./build (not in git)
 set -u
 here=${0:A:h}
-APP_PROJECT=${APP_PROJECT:-$here/../app/native/ios/App/App.xcodeproj}
-WORK=${WORK:-$here/../build}; mkdir -p $WORK; WORK=${WORK:A}
+APP_PROJECT=${APP_PROJECT:-$here/../../ios/App/App.xcodeproj}
+WORK=${WORK:-$here/build}; mkdir -p $WORK; WORK=${WORK:A}
 BUNDLE=app.web.yumtumledger
 
 sim=${SIM:-booted}

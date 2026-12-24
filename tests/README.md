@@ -2,38 +2,66 @@
 
 Everything runs on made-up data. No test touches the live database.
 
-| What | Run | Needs |
+## Which to run
+
+| When | Run | Takes |
 |---|---|---|
-| Core logic (`core.test.js`) | `npm run build` | Node 22+ |
-| Every browser suite, about 12 minutes | `npm test` | Google Chrome (or set `CHROME`) |
-| Some browser suites | `node .audit/run.mjs ui9 web-visitor` | a build first |
-| On an Android phone | `node .audit/run.mjs --android` | a build first, and Android Studio with its emulator and the Android 17 image (Google Play, arm64) |
-| Security rules and the real Firebase SDK | see below | Java 21 |
+| Any change | `node .audit/run.mjs quick` | about a minute |
+| Before a commit | `node .audit/run.mjs --changed` | only what your changes can break. It says which, and which phone runs are worth adding |
+| Working on one part | `node .audit/run.mjs add saving` | those areas |
+| Keyboard, Back, swipes, sheets | add `--android phone`, and `--webkit add` for iOS | a few minutes each |
+| `native/` | `--app` and `--app-ios` | a few minutes each |
+| A release | `npm test`, `--android`, `--webkit`, and the rules tests below | everything |
+
+Build first (`node build.mjs`). That also runs the core logic tests.
+
+`--changed` compares with `main`. It reads which part of `app.html` each changed line is in, so a change to Summary doesn't run the Add form's suites.
+A change to words only runs nothing. The map from parts to areas is in `.audit/groups.mjs`, and the runner stops if a suite has no area.
+
+## The areas
+
+| Area | What it covers |
+|---|---|
+| `log` | Entries, weeks, the budget card, dragging, the dock |
+| `add` | The Add and Edit form, its bubbles, the keyboard, double taps |
+| `summary` | Charts, the monthly report, Repeat visits. Figures are worked out a second way (`accuracy`) |
+| `settings` | Names, groupings, blocked dates, budgets |
+| `search` | Search and its filters |
+| `saving` | Two phones at once, offline, changes waiting to save, backup and restore |
+| `welcome` | The welcome page, signing in on a Firebase stand-in, the private page |
+| `demo` | The demo |
+| `look` | Colours, contrast, sizes, and nothing sideways, on every screen |
+| `phone` | What only a real phone does: Back, swipes, its keyboard, turning it |
+| `apps` | What only the iOS and Android apps do |
+
+## Where each one runs
+
+| | iOS | Android |
+|---|---|---|
+| **Website** | `--webkit`: Safari in the iOS Simulator. No real touches | `--android`: Chrome on the emulator, with real touches, the keyboard and Back |
+| **App** | `--app-ios`: inside the app. No real touches | `--app`: inside the app, as above |
+
+- With no phone named, suites run in Chrome on the Mac, at phone sizes, shared between four windows.
+- A phone has one size, so a suite that runs at several sizes on the Mac runs once there.
+- `keyboard-slow` runs the page at a quarter of the speed, like a slower phone. `late-keyboard-side` plays a phone on its side.
+- Set up the phones: Android Studio with the Android 17 image (Google Play, arm64), and a booted iOS Simulator. The apps need building first: `native/README.md`.
+
+## The independent sets
+`native/expert-tests/` holds two sets, for the iOS and the Android app, written by testers who hadn't seen ours. They stay separate: they check us from outside.
+Run them for a change in `native/`, the keyboard or sheets, and before a release of the apps. The iOS one has what ours lacks: real touches on iOS's own keyboard, in the same engine as Safari.
+
+## Security rules and the real Firebase SDK
+Needs Java 21.
 
 ```bash
 npx firebase emulators:exec --only firestore --project demo-yumtum "node tests/rules.test.mjs && node tests/web-emulator.test.mjs && node tests/restore-script.test.mjs"
 ```
 
-## What covers what
-- **`core.test.js`:** merging two phones' changes, spelling matches, groups, backups, the change rules.
-- **`ui*`, `e2e`, `v1*`, `h1` to `h6`:** the app in a browser, on a stand-in database (`.audit/fake-db.js`). The names follow the version
-  or round that added them. `v136` covers saves that overlap.
-- **`waiting.test.js`:** changes waiting to save: protected storage (the browser says yes, no, or already), a full phone, and a Repeat visits group that's waiting.
-- **`back.test.js`:** Android's Back button closes one thing at a time. The real button on the Android phone, Escape on a computer.
-- **`gestures.test.js`:** swiping Back from both sides, swipes by accident, the three buttons, and what sits near the edges and the foot. Android phone only.
-- **`keyboard.test.js`:** the Android phone's keyboard never hides the field or its Save button; also at 360 wide and with three buttons. Android phone only.
-- **`android.test.js`:** turning the phone, no on-screen keyboard, the Done key, the address bar, the icon. Android phone only.
-- **`late-keyboard.test.js`:** a keyboard that comes late or grows never covers the field, on any phone. Played on the Mac.
-- **`bubbles.test.js`:** the Add sheet's bubbles keep the rows of a 440-wide iPhone, from 360 wide up, in each phone's own font.
-- **`web.test.js`, `demo.test.js`, `moved.test.js`:** the welcome card and sign-in (on a Firebase stand-in), the demo, and the closed copy
-  in the Claude app.
-- **`oracle-*`:** works out Summary's figures a second way and compares.
-- **`layout`, `sheet`, `design`:** nothing scrolls sideways, the Add sheet fits, and colours have enough contrast.
-- **`hunt-*`:** six bugs from the pre-launch hunt, one file each, so they can't return.
-- **`rules.test.mjs`:** who can read and write what. **`web-emulator.test.mjs`:** saves through the real SDK.
-  **`restore-script.test.mjs`:** putting a computer backup back.
-
-The same file can run more than once, at different sizes or in dark mode. `SUITES` in `.audit/run.mjs` lists every run.
+`rules` covers who can read and write what, `web-emulator` saves through the real SDK, and `restore-script` puts a computer backup back.
 
 ## Adding one
-Write the test first and watch it fail. Add it to `SUITES`. For new made-up data, edit `.audit/make-seeds.mjs`, never the JSON files.
+1. Write the test first and watch it fail.
+2. Add it to `SUITES` in `.audit/run.mjs`, and to one area in `.audit/groups.mjs`.
+3. For new made-up data, edit `.audit/make-seeds.mjs`, never the JSON files.
+
+File names follow the version or round that added them (`v136`, `h3`). The areas are how to find them.

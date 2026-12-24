@@ -12,8 +12,8 @@
     // Google refuses to show its sign-in page inside an app, so the phone's own Google sign-in gives a token instead.
     // Not set up yet: it needs the two apps registered in the Firebase project (native/README.md)
     googleToken: async () => { throw { code: "not-set-up" }; } };
-  // Android: Back goes to the app before the page. With nothing to close it leaves the demo, or puts YumTum away, still open.
-  // iPhone: there's no Back; the demo has its own way out (demo.js).
+  // Android app: Back goes to the app before the page. With nothing to close it leaves the demo, or puts YumTum away, still open.
+  // iOS app: there's no Back; the demo has its own way out (demo.js).
   if (platform === "android") App.addListener("backButton", () => {
     if (backs.some((f) => f())) hold = Date.now() + 400;
     else if (Date.now() >= hold) inDemo ? leaveDemo() : App.minimizeApp();

@@ -41,5 +41,6 @@ Check a design or a wording against this page before proposing it. Why the app w
 
 ## Settings
 - A message with Undo goes away by itself after a few seconds. No dangling undos.
+- A half-typed expense comes back on the next + if the phone closed the page. Discard clears it, and nothing saves without a tap on Save.
 - Every edit asks Save or Cancel, then offers Undo. Anything destructive or merging asks first.
 - Fields start filled with the text in use, not a placeholder.

@@ -6,7 +6,7 @@ import path from "node:path";
 
 export const TESTS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const WORK = path.join(TESTS, ".work");
-export const ANDROID = path.resolve(TESTS, "../app/native/android");
+export const ANDROID = process.env.APP_PROJECT || path.resolve(TESTS, "../../android");
 export const SDK = process.env.ANDROID_HOME || path.join(homedir(), "Library/Android/sdk");
 export const JAVA_HOME = process.env.JAVA_HOME || "/Applications/Android Studio.app/Contents/jbr/Contents/Home";
 export const PKG = "app.web.yumtumledger";

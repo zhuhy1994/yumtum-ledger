@@ -3,6 +3,7 @@
 // what's done is kept in this browser (localStorage) and another tab sees it, like a second phone.
 (async () => {
   const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)], wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const SAVED = window.YumTumShell ? /^\s*Saved in this app\s*$/ : /^\s*Saved in this browser\s*$/; // what the pill says
   const R = [], t = (id, name, pass, info) => R.push({ id, name, pass: !!pass, info: pass ? undefined : info });
   const until = async (f, ms = 6000) => { const end = Date.now() + ms; while (Date.now() < end) { try { if (f()) return true; } catch (e) {} await wait(50); } return false; };
   const setVal = (s, v) => { const el = typeof s === "string" ? $(s) : s; el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); };
@@ -23,12 +24,13 @@
   t("O1", "no sign-in: the ledger opens with entries, and no gate", $$(".entry").length > 3 && !$("#gate"), $$(".entry").length);
   const app = !!window.YumTumShell; // V15: in the apps it says so, and has its own way out
   t("O2", "the banner: Demo · sample data, saved only in this browser, with Start over", (($("#demo-bar") || {}).textContent || "").startsWith(app ? "Demo · sample data, only in this app" : "Demo · sample data, saved only in this browser") && !!$("#demo-reset") && !!$("#demo-out") === app);
+  if (app) { const b = $("#demo-bar").getBoundingClientRect(); t("O2b", "in the apps the bar fills the top, from side to side", b.left <= 0.5 && b.right >= innerWidth - 0.5 && b.top <= 0.5, [b.left, b.right, b.top, innerWidth]); }
   const all = JSON.stringify(store());
   t("O3", "the made-up people are Both, Alex and Sam, and no one else; no real email", /"Alex"/.test(all) && /"Sam"/.test(all) && !/@gmail/.test(all + text()) && JSON.stringify(window.__demoPeople = (Object.values(store()).map((d) => d && d.people).find(Array.isArray) || []).map((p) => p.name)) === '["Both","Alex","Sam"]', window.__demoPeople);
   t("O4", "none of the test seeds’ places are in it", !/Lantern Coffee|Flint Coffee|Kopi & Crumbs|Bun Parade|Kaya Den/.test(all), all.match(/Lantern Coffee|Flint Coffee|Kopi & Crumbs|Bun Parade|Kaya Den/));
   const ext = performance.getEntriesByType("resource").map((r) => r.name).filter((u) => !u.startsWith(location.origin));
   t("O5", "nothing is loaded from anywhere else (no Firebase, no Google)", ext.length === 0 && !window.firebase, ext);
-  t("O6", "the pill says Saved in this browser, since nothing is synced", /^\s*Saved in this browser\s*$/.test(($("#sync") || {}).textContent || ""), ($("#sync") || {}).textContent);
+  t("O6", "the pill says Saved in this browser, since nothing is synced", SAVED.test(($("#sync") || {}).textContent || ""), ($("#sync") || {}).textContent);
   $('[data-tab="settings"]').click(); await wait(300);
   t("O7", "Settings says nothing about changes waiting to save: the demo sends nothing anywhere (V14.4)", !!$(".appver") && !$("#keepline") && !/waiting to save/.test($("#main").textContent));
   $('[data-tab="log"]').click(); await wait(300);
@@ -40,9 +42,9 @@
   const n0 = month().length;
   $("#fab").click(); await wait(450); setVal("#f-amt", "12.34"); { const ty = $('[data-f-type="lunch"]'); if (ty) ty.click(); } await wait(100);
   { const v = $("#f-venue"); if (v) setVal(v, "Demo Diner"); } $("#sheet").requestSubmit();
-  await until(() => month().some((e) => e.a === 12.34) && /Saved in this browser/.test($("#sync").textContent)); // wait for the save, not a fixed time
+  await until(() => month().some((e) => e.a === 12.34) && SAVED.test($("#sync").textContent)); // wait for the save, not a fixed time
   const added = month().find((e) => e.a === 12.34);
-  t("D1", "an added lunch is saved (kept in this browser)", !!added && month().length === n0 + 1 && /Saved in this browser/.test($("#sync").textContent), [month().length, n0]);
+  t("D1", "an added lunch is saved (kept in this browser)", !!added && month().length === n0 + 1 && SAVED.test($("#sync").textContent), [month().length, n0]);
   await until(() => $(`.entry[data-edit="${added && added.id}"]`));
   $(`.entry[data-edit="${added.id}"]`).click(); await wait(400); setVal("#f-amt", "15.00"); $("#sheet").requestSubmit(); await until(() => (month().find((e) => e.id === added.id) || {}).a === 15);
   t("D2", "editing its amount saves", (month().find((e) => e.id === added.id) || {}).a === 15, month().find((e) => e.id === added.id));

@@ -69,6 +69,7 @@ check("17", "A half-written expense, after Android stops the app in the backgrou
   app.drop();
   await phone.openFromIcon();
   await app.ready();
+  await app.openAdd(); // changed on 24 Dec 2026: the owner chose that it comes back on the next +, not by itself
   assert.deepEqual(await app.ask(form), FORM);
 });
 

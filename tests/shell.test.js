@@ -7,6 +7,7 @@
   const until = async (f, ms = 4000) => { const end = Date.now() + ms; while (Date.now() < end) { try { if (await f()) return true; } catch (e) {} await wait(40); } return false; };
   const phone = window.__phone, S = window.YumTumShell;
   const probe = document.createElement("div"); probe.style.cssText = "position:fixed;top:0;left:0;width:1px;height:env(safe-area-inset-top,0px);visibility:hidden"; document.body.appendChild(probe);
+  await until(() => probe.offsetHeight > 0, 2000); // the phone tells the page a moment after it opens
   const clock = probe.offsetHeight, bottom = () => innerHeight;
 
   t("A1", "the page knows it's in an app, and which", S && ["ios", "android"].includes(S.platform) && S.platform === (/Android/.test(navigator.userAgent) ? "android" : "ios"), S);

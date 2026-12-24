@@ -400,3 +400,14 @@ No spending data in this file: no amounts, places or entries from the real ledge
   - **Tap sizes wait** (the owner, 23 Dec): 48 on Android and the 36-high bubbles are built, tested and released together later, because both change how the bubbles line up.
   - The review's smaller fixes are in, each checked against the code. One was reworded: “~” marks amounts shortened to thousands and estimates, not every rounded figure.
   - `design/README.md` has a demo link and two pictures, made from the demo. The third, the Add sheet with the keyboard up, comes after the experts' tests, which are using both phones.
+
+## 24 Dec 2026
+- **The owner uses the website, not the apps** (no store fees for now), so V15 must work for the website first. `CLAUDE.md` now says so: a change for the apps must not change the site.
+- **The independent tests, taken in.** `docs/v15-expert-tests.md` has a verdict for each finding. Affecting the live website, and fixed on the branch: a second tap on Save opened an
+  empty form; a half-typed expense was gone if the phone closed the page; and on a phone on its side the form's title covered the box.
+- **A half-typed expense comes back on the next +** (the owner, 24 Dec: "Yes, build it"). On that phone only, with Discard and Undo. The builder's pick, open to change: forgotten after 7 days.
+- **Tests are run by need now:** `quick`, `--changed`, an area, or `--all`. By part of the app first and by phone second, and the independent sets stay separate (both agreed by the PM).
+  A full website run takes about 4 minutes instead of 12, and a suite that gives no result counts as a failure.
+- **A mistake of the builder's:** on 23 Dec our own keyboard test failed in the Android app, and the test was changed instead of the app. The independent tests showed the failure was real.
+- **Comments:** one list in `app.html` ("iOS and Android") says what differs between the phones and the apps, and every exception is tagged.
+- **Still to build for V15:** R4 (a tap outside closes an empty form), R5 (larger text), the small wording fixes, and opening offline.

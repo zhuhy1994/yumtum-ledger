@@ -63,7 +63,11 @@ builder's own records. Items marked **checked** were looked at again in the code
   pass either way, so nothing looks wrong. Add it in `build.mjs` with the next website release, so the site is drawn the way it's tested. The apps have it.
 - **Screen reader tests (VoiceOver and TalkBack) are on hold** until a later release (the owner, 23 Dec). The names and roles already in the page stay, and so do the
   quick checks on them. Open question for then: in the iPhone app, an automated tap on "+" with VoiceOver on didn't open the Add sheet. It may only be how the test tapped.
-- **Larger text (R5, on hold):** the Android app already follows the phone's text size, because Android does that for every app's web view. The iPhone app and the
+- **From the independent tests, still open** (the full list, with reasons, is in `docs/v15-expert-tests.md`): an offline save lost if the app dies within about a second (goes with opening
+  offline); the "not protected" line in the apps (the same); Save hanging mid-screen with a physical keyboard on iOS (needs a real keyboard to check); and one Android setting so a
+  phone-to-phone copy leaves the waiting list behind.
+- **Not tested yet:** a small iPhone, and the app on Android 14 or an older web view.
+- **Larger text (R5):** the Android app already follows the phone's text size, because Android does that for every app's web view. The iPhone app and the
   website don't. Whichever way the owner decides, one of the two has to change.
 
 ## Small fix for the next change

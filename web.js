@@ -6,7 +6,8 @@
    - Any other Google account: "This YumTum is private", with nothing read.
    - Anyone (V14): "Try the demo" opens /demo/, the V14 demo (demo.js), a page of its own that never loads Firebase;
      "View screenshots" shows the demo in a full-screen gallery; "See the code on GitHub" (V14.3) opens the public repo.
-   In the iOS and Android apps (V15) the page is the same, with native/shell.js in front: SHELL below.
+   Apps: in the iOS and Android apps (V15) the page is the same, with native/shell.js in front: SHELL below. What differs between
+   the phones is listed in app.html ("iOS and Android").
    Tests: tests/web.test.js on .audit/index-web.html and .audit/site/ (.audit/fb-mock.js stands in for Firebase). */
 (() => {
   "use strict";
@@ -27,6 +28,7 @@
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const css = `#gate{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;padding:24px 16px calc(20px + env(safe-area-inset-bottom,0px));background:var(--bg,#f6f5f1);overflow-y:auto}
 #gate[hidden]{display:none}
+#gate:focus{outline:none}
 #gate::before,#gate::after{content:"";margin:auto} /* centred, and on a short screen the top can still be scrolled to */
 #gate .gfoot{width:100%;max-width:330px;margin:22px 0 0;text-align:center;font-size:13px;line-height:1.5;color:var(--ink-2,#5f6862)}
 #gate .gfoot p{margin:0;font-size:inherit;line-height:inherit;color:inherit} /* not the card's 15 px #gate p */
@@ -65,7 +67,7 @@
 #shots .sv .btn{min-height:48px;justify-content:center;font-size:16px}`;
   const style = document.createElement("style"); style.textContent = css; document.head.appendChild(style);
   const gate = document.createElement("div");
-  gate.id = "gate"; gate.setAttribute("role", "dialog"); gate.setAttribute("aria-modal", "true"); gate.setAttribute("aria-labelledby", "gate-t");
+  gate.id = "gate"; gate.setAttribute("role", "dialog"); gate.setAttribute("aria-modal", "true"); gate.setAttribute("aria-labelledby", "gate-t"); gate.tabIndex = -1;
   document.body.appendChild(gate);
   // the app icon's smiley; dark mode: black with a green smiley (the home-screen icon itself stays green)
   const LOGO = `<svg class="glogo" viewBox="0 0 512 512" aria-hidden="true"><rect class="bg" width="512" height="512" rx="112"/><circle class="ln" cx="256" cy="272" r="150"/><path class="ln" d="M176 272a80 80 0 0 0 160 0" stroke-linecap="round"/><circle class="eye" cx="206" cy="226" r="18"/><circle class="eye" cx="306" cy="226" r="18"/></svg>`;
@@ -86,13 +88,14 @@
       private: `<p>This YumTum is private.<br><span class="gwho">${esc(info)}</span> is not an authorised account.</p><div class="gbtns">${tryBtn(true)}${shotsB}${codeA}<button type="button" class="btn" data-g="signout">Sign out</button></div>`,
       offline: `<p>Can't connect right now.<br>Check your connection and try again.</p><div class="gbtns"><button type="button" class="btn primary" data-g="retry">Try again</button>${tryA}</div>`,
       failed: `<p>Can't connect right now.<br>Check your connection and try again.</p><div class="gbtns"><button type="button" class="btn primary" data-g="signin">Try again</button>${tryA}</div>`,
-      unready: `<p>Sign-in isn't set up in this app yet.</p><div class="gbtns">${tryBtn(true)}${shotsB}</div>`, // V15, apps only, until they're registered
+      unready: `<p>Sign-in isn't set up in this app yet.</p><div class="gbtns">${tryBtn(true)}${shotsB}</div>`, // Apps: until they're registered with Google
     }[state];
     if (state === "failed" && info) console.info("[yumtum] sign-in didn't finish: " + info);
     const foot = state === "checking" ? "" : `<footer class="gfoot"><hr><p class="c">© 2026 Huaying</p><p>YumTum is licensed under the PolyForm Noncommercial License 1.0.0. You may use, change and share it for noncommercial purposes. Any other use needs the owner's permission.</p></footer>`;
     gate.innerHTML = `<div class="gcard">${head}${body}</div>${foot}`;
     gate.hidden = false; lock(true);
-    const first = gate.querySelector(".gbtns .btn"); if (first) first.focus({ preventScroll: true });
+    // the focus goes to the main button; on a touch screen to the card itself, or the button wears a ring meant for keyboards (V15)
+    const first = matchMedia("(pointer: coarse)").matches ? gate : gate.querySelector(".gbtns .btn"); if (first) first.focus({ preventScroll: true });
   };
   const hide = () => { gate.hidden = true; gate.innerHTML = ""; lock(false); };
   // a phone that has been in the ledger opens straight to it ("Connecting…" in the pill); everyone else sees the card
@@ -177,7 +180,7 @@
       fig.addEventListener("pointercancel", () => { swipeX = null; });
     }
     shotAt = 0; paintShot(); shotsEl.hidden = false; gate.inert = true;
-    // Android: Back closes the screenshots (V14.5). iPhone: off, as in app.html ("iPhone and Android")
+    // Android website: Back closes the screenshots (V14.5). iOS: off, as in app.html
     if (!SHELL && window.CloseWatcher && !shotsW && /Android|Chrome\//.test(navigator.userAgent)) { shotsW = new CloseWatcher(); shotsW.onclose = () => { shotsW = null; closeShots(); const again = new CloseWatcher(); setTimeout(() => again.destroy(), 400); }; } // again: catches a second quick swipe
     shotsEl.querySelector('[data-s="close"]').focus({ preventScroll: true });
   }
@@ -188,7 +191,7 @@
     if (shotsW) { const w = shotsW; shotsW = null; w.destroy(); }
     const b = gate.querySelector('[data-g="shots"]'); if (b) b.focus({ preventScroll: true });
   }
-  if (SHELL) SHELL.onBack(() => { if (!shotsEl || shotsEl.hidden) return false; closeShots(); return true; }); // Android app: Back comes from the app
+  if (SHELL) SHELL.onBack(() => { if (!shotsEl || shotsEl.hidden) return false; closeShots(); return true; }); // Android app: Back comes from the app itself
   document.addEventListener("keydown", (e) => {
     if (!shotsEl || shotsEl.hidden) return;
     if (e.key === "Escape") { e.preventDefault(); closeShots(); }
@@ -207,7 +210,7 @@
       fb = /*TEST_HOOK*/ Object.fromEntries(await Promise.all(["app", "auth", "firestore"].map(async (m) => [m, await import(`${SDK}/firebase-${m}.js`)])));
     } catch (e) { show("offline"); return; }
     const app = fb.app.initializeApp({ ...CFG, authDomain: hosted && !SHELL ? host : CFG && CFG.authDomain });
-    // in the apps: no sign-in windows, so none of the code for them (it would try to load Google's pages when the app opens)
+    // Apps: no sign-in windows, so none of the code for them (it would try to load Google's pages when the app opens)
     auth = SHELL ? fb.auth.initializeAuth(app, { persistence: fb.auth.indexedDBLocalPersistence }) : fb.auth.getAuth(app);
     fdb = fb.firestore.initializeFirestore(app, { ignoreUndefinedProperties: true });
     // from the ledger: start clean (reload); from the private screen: straight back to the gate
@@ -231,7 +234,7 @@
     }
   }
   async function signIn() {
-    if (SHELL) { // V15: the phone's own Google sign-in gives a token, and Firebase takes it from there
+    if (SHELL) { // Apps: the phone's own Google sign-in gives a token, and Firebase takes it from there. Google blocks its page inside apps
       try { await fb.auth.signInWithCredential(auth, fb.auth.GoogleAuthProvider.credential(await SHELL.googleToken())); }
       catch (e) { const c = String((e && e.code) || ""); if (c === "cancelled") show("out"); else show(c === "not-set-up" ? "unready" : "failed", c.replace(/^auth\//, "")); }
       return;

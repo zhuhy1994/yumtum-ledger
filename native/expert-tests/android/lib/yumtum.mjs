@@ -84,7 +84,7 @@ export class YumTum {
       const sheet = e.closest(".sheet"), head = sheet && sheet.querySelector(".sh"), foot = sheet && sheet.querySelector(":scope > .btnrow:last-child");
       if ((head && head.contains(e)) || (foot && foot.contains(e)) || e.closest(".tabbar, .confirm, .toast, .sp-head, #gate")) return;
       const r = e.getBoundingClientRect(), top = head ? head.getBoundingClientRect().bottom : 90, dock = document.querySelector(".tabbar .fab");
-      const bottom = foot ? foot.getBoundingClientRect().top : sheet || document.querySelector(".searchpanel") ? innerHeight - 20 : dock.getBoundingClientRect().top - 8;
+      const bottom = foot ? Math.min(foot.getBoundingClientRect().top, innerHeight - 20) : sheet || document.querySelector(".searchpanel") ? innerHeight - 20 : dock.getBoundingClientRect().top - 8;
       if (r.top >= top && r.bottom <= bottom) return;
       (sheet || e.closest(".sp-body") || document.scrollingElement).scrollBy({ top: (r.top + r.bottom) / 2 - (top + bottom) / 2, behavior: "instant" });
     }, sel);

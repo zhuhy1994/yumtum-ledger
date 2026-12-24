@@ -11,7 +11,9 @@
   const tap = async (q) => { await until(() => $(q)); const el = $(q); el.scrollIntoView({ block: "center" }); await wait(300); const r = el.getBoundingClientRect(); await window.__touch([[r.left + r.width / 2, r.top + r.height / 2 - vv.offsetTop]]); await wait(450); };
   const seen = (el) => { const r = el.getBoundingClientRect(); return r.height > 0 && r.top >= vv.offsetTop - 1 && r.bottom <= vv.offsetTop + vv.height + 1; };
   const at = (el) => { const r = el.getBoundingClientRect(); return [root.className, Math.round(r.top), Math.round(r.bottom), Math.round(vv.offsetTop), Math.round(vv.height), innerHeight]; };
-  const up = () => innerHeight - vv.height > 100, dock = () => { const s = getComputedStyle($(".tabbar")); return +s.opacity > 0.9 && $(".tabbar").getBoundingClientRect().top < innerHeight; };
+  // in the app (V15) the whole page gets shorter instead, so it's compared with the height it has without a keyboard, each way round
+  const H0 = innerHeight, W0 = innerWidth, tall = () => (window.YumTumShell ? (innerWidth === W0 ? H0 : W0) : innerHeight);
+  const up = () => tall() - vv.height > 100, dock = () => { const s = getComputedStyle($(".tabbar")); return +s.opacity > 0.9 && $(".tabbar").getBoundingClientRect().top < innerHeight; };
   const turn = async (way) => { const w = innerWidth; await phone("rotate", way); await until(() => innerWidth !== w, 6000); await wait(900); };
   await until(() => $$(".entry").length > 5, 8000); $('[data-tab="log"]').click(); await wait(300);
 
@@ -53,7 +55,8 @@
   // ---- 4. the status bar: brand green, and dimmed with the page behind a sheet or a question, so it never glows above them
   const dims = [["green", 1], ["a sheet", 0.6], ["a question over it", 0.6 * 0.65]], near = (a, b) => a.every((v, i) => Math.abs(v - b[i]) <= 6);
   try {
-    for (const [mode, base] of [["light", [30, 122, 76]], ["dark", null]]) {
+    // the website's only: in the app the page itself is behind the clock, and dims by itself
+    for (const [mode, base] of (window.YumTumShell ? [] : [["light", [30, 122, 76]], ["dark", null]])) {
       if (mode === "dark") { await phone("night", true); await until(() => matchMedia("(prefers-color-scheme: dark)").matches); await wait(900); }
       const want = base && dims.map(([, d]) => base.map((v) => Math.round(v * d))), got = [], look = async () => { await wait(900); got.push(await phone("bar")); };
       await look(); await tap("#fab"); await look();
@@ -75,8 +78,8 @@
   for (let i = 0; i < 3; i++) { await window.__touch([[200, 600], [200, 500], [200, 250]], 200); await wait(400); }
   dispatchEvent(new Event("resize")); await wait(500); // the address bar's own resize, whether or not this Chrome sent one
   t("B1", "the address bar coming and going doesn't redraw an open trend", !!box && !!$(".trend-scroll") && $(".trend-scroll").dataset.mark === "1", [!!box, h, innerHeight]);
-  const man = await (await fetch("/web/manifest.webmanifest")).json();
-  t("I1", "the home-screen icon is offered for Android's own shapes, not shrunk onto white", man.icons.some((i) => /maskable/.test(i.purpose || "") && i.sizes === "512x512") && man.icons.some((i) => !i.purpose || /any/.test(i.purpose)), man.icons);
+  const man = window.YumTumShell ? null : await (await fetch("/web/manifest.webmanifest")).json(); // the website's; the app has an icon of its own
+  if (man) t("I1", "the home-screen icon is offered for Android's own shapes, not shrunk onto white", man.icons.some((i) => /maskable/.test(i.purpose || "") && i.sizes === "512x512") && man.icons.some((i) => !i.purpose || /any/.test(i.purpose)), man.icons);
   $('[data-tab="log"]').click(); await wait(300);
   return done();
 })();
