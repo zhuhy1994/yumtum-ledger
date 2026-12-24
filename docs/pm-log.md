@@ -468,3 +468,10 @@ in the demo. Still to come from the owner: one saved entry that says "Synced".
 **Comments, a blind test** (the owner's idea, 24 Dec). Two fresh experts, one iOS and one Android, get only our comments with the code taken out. They
 explain the hard parts, write the missing code, and show one effect in another setting. The answer key was written first, and their code is run against
 our tests. The readability round waits for this: the experts' findings and the tech lead's list become one list, which the PM sees before any edit.
+
+**The blind test, done.** Explaining the hard parts from our comments alone: iOS 16 of 20, Android 16.5 of 20. Writing the missing code: 13 of 15 and
+15 of 18; every piece passed the tests it was first marked with, but four behaved differently from ours, two of them because a comment was wrong (when the
+guess at the keyboard's height is used, and what a second swipe Back does). Both showed one effect in another setting. The comments say why very well; they
+lose points on how, how long, and what happens when something fails for good. The keyboard part is the least clear (5 of 10 from both).
+- One list, theirs and the tech lead's, waits for the PM before any edit. The experts also named nine points in the code, separate from the comments.
+- Lesson: passing a short list of tests isn't proof. The wider form and search set did catch the wrong keyboard code.
