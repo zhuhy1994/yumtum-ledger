@@ -442,3 +442,7 @@ No spending data in this file: no amounts, places or entries from the real ledge
 - **Android 14 found that Enter in the middle of a word saved the expense by itself.** Fixed (`v15 E1`). The live website has it too in an old Chrome (113), not in 145: a candidate for V14.6.1, if the owner wants it.
 - **The full run on one commit found that the Android app could stay on "Connecting…"** (see `docs/v15-expert-tests.md`). Running only the changed tests had missed it.
 - **For the designer (the PM asked):** when the Add form opens, Save hides fields that need scrolling: Date and everything after it on a 390 by 664 screen, Name too at 375 by 553, and From and Paid with at 440 by 796. Nothing says there's more below. Not changed.
+- **V14.6 confirmed by the owner** ("yep 14.6"): it shows on the owner's phone, and saves made after the release reached the ledger. The save trace has nothing new since.
+- **The Enter fix waits for V15** (the owner: "leave the Enter fix for V15"). No V14.6.1.
+- **The complete run on `7b0dc69`, one part after another:** Mac 93 of 93 (102 suites listed, the other 9 need a phone or an app), website on Android 17, in Safari 59, our suites in the apps 13 and 5, the independent sets
+  28 of 29 on Android 17 and 32 of 32 on iOS, rules 91, real SDK 6, restore 6. The one failure, a door left open by Google's library, was closed afterwards.

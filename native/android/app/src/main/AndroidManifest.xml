@@ -33,6 +33,8 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths"></meta-data>
         </provider>
+        <!-- Also from Google's library, for its older sign-in, which YumTum doesn't use. Only Google Play services could call it, but a door that isn't needed stays shut -->
+        <service android:name="com.google.android.gms.auth.api.signin.RevocationBoundService" tools:node="remove" />
     </application>
 
     <!-- Permissions -->

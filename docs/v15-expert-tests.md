@@ -59,12 +59,13 @@ This page says what became of each finding. The tests are in `native/expert-test
 | Finding | Website? | What was done | Tests |
 |---|---|---|---|
 | Android app: it sometimes stayed on "Connecting…" for good. New that day: the ledger waited for the phone's answer about kept changes, and that answer can get lost when a page opens right after another | No | What gets no answer is asked again, and a second try never writes an older value. Stuck 5 times in 45 before, 0 in 70 after | `keep`; Android 07, 14d, 22 |
-| Android app: Google's sign-in library brought two fingerprint permissions along | No | Both removed: YumTum doesn't use them | Android 25 |
+| Android app: Google's sign-in library brought along two fingerprint permissions, and a service open to Google Play services | No | All three removed: YumTum doesn't use them. To check again once sign-in is set up | Android 25 |
 
 ## The small iPhone, with a Home button (iPhone SE, 24 Dec)
 - **30 of 32 pass.** First 25: six tests expected a big iPhone (a tall clock strip, a home bar, Remarks clear of Save), and the new simulator ignored dark mode until it was restarted, in Apple's Settings too.
 - **Open:** the keyboard's ⌄ arrow doesn't move from Amount to Name (iOS B2, 2 of 2). It does on the big iPhone. Tapping Name works. Not looked into yet.
 - **To run again:** A2, with its last line changed for a phone that has no home bar.
+- **Both wait** (the owner, 24 Dec: is it necessary?). It isn't for the owners' phones. Do them before the app goes to anyone else.
 
 ## Not covered by anyone yet
 Android 15 and 16, and anything that needs a real phone. Google sign-in has never been tried with a real account.
