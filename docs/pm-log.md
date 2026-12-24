@@ -460,3 +460,11 @@ No spending data in this file: no amounts, places or entries from the real ledge
   app was removed from both. Trying it showed that iOS called the app "App" in its sign-in question: now "YumTum".
 - **V15 is described as "built and tested on emulators with sample data"** (the PM).
 - **V15 goes to the website** (the owner, via the PM: "Push the branch", then "Ship, offline in V15.1"). Opening offline moves to V15.1. The apps go along in the code and aren't released.
+
+**V15 is live** (`530bcf9`, 24 Dec, on the owner's word through the PM: "Deploy it"). Backup `v15-pre` first; `main` fast-forwarded and pushed;
+hosting only, the database rules didn't change. Checked live: the page and the demo are byte for byte the tested files, Settings says V15, no errors
+in the demo. Still to come from the owner: one saved entry that says "Synced".
+
+**Comments, a blind test** (the owner's idea, 24 Dec). Two fresh experts, one iOS and one Android, get only our comments with the code taken out. They
+explain the hard parts, write the missing code, and show one effect in another setting. The answer key was written first, and their code is run against
+our tests. The readability round waits for this: the experts' findings and the tech lead's list become one list, which the PM sees before any edit.
